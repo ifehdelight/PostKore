@@ -27,13 +27,15 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 - Chunk 1 complete: Next.js 16 App Router + React 19 + TypeScript + Tailwind v4 scaffold in `frontend/` (npm), `motion@15.0.3` installed and imported from `motion/react` (no direct `framer-motion` dependency; it exists only as Motion's own transitive package). Inter self-hosted via `@fontsource-variable/inter`, primary `#6C4DFF`, light/dark CSS-variable tokens, `MotionConfig reducedMotion="user"` plus CSS `prefers-reduced-motion` guard, theme toggle with stored preference.
   - Verified: `npm run typecheck` passes; `npm run build` passes (webpack — Turbopack has no android/arm64 native binding); production server served `/` with HTTP 200 and the built CSS contains the primary token, reduced-motion guard, and Inter Variable.
 
+- Landing header chunk: `SiteHeader` (brand, Log in, primary Sign up, theme toggle; sticky, responsive) extracted to `frontend/src/components/site-header.tsx`, with minimal `/login` and `/signup` placeholder routes so the header links work. Verified: typecheck + build pass; `/`, `/login`, `/signup` all serve HTTP 200 with correct hrefs/labels.
+
 ## In progress
 
-- None. Chunk 1 verified.
+- None. Header chunk verified, committing it next.
 
 ## Pending tasks
 
-- Landing header, then hero, etc., in later chunks (per `docs/03-frontend-specification.md` §4 order).
+- Landing hero chunk next, then remaining landing sections in later chunks (per `docs/03-frontend-specification.md` §4 order).
 - Visual screenshot QA (mobile/desktop, light/dark) for the scaffold page — no browser binary is available in this Termux environment, so this was verified via served HTML/CSS and build output, not screenshots.
 
 - Git initialised; private remote `ifehdelight/PostKore` created and connected. Initial commit `47d6445` pushed and verified (`main` tracks `origin/main`).
@@ -46,4 +48,4 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 
 ## Latest commit
 
-`47d6445` — chore(repo): initial commit with docs, skills and frontend scaffold (pushed to private `origin/main`)
+`153f321` — docs(status): record git init, private remote and initial push

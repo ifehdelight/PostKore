@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import Link from "next/link";
 import { MotionProvider } from "@/components/motion-provider";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { SiteHeader } from "@/components/site-header";
 import "@fontsource-variable/inter";
 import "./globals.css";
 
@@ -27,23 +26,7 @@ export default function RootLayout({
       <body className="flex min-h-screen flex-col">
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <MotionProvider>
-          <header className="border-b border-border bg-background">
-            <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-6 py-4">
-              <Link
-                href="/"
-                className="flex items-center gap-2 text-lg font-semibold tracking-tight"
-              >
-                <span
-                  aria-hidden="true"
-                  className="grid size-8 place-items-center rounded-lg bg-primary font-semibold text-primary-foreground"
-                >
-                  P
-                </span>
-                PostKore
-              </Link>
-              <ThemeToggle />
-            </div>
-          </header>
+          <SiteHeader />
           {children}
         </MotionProvider>
       </body>
