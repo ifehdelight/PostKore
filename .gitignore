@@ -7,3 +7,13 @@ out/
 .env.*
 !.env.example
 session-*.md
+
+# Local-only documentation and skills (kept on disk, not tracked)
+docs/
+/skills/
+data/
+skills-lock.json
+# All root dot-directories are local tooling/sync areas (.agents/, .opencode/, .claude/, ...)
+# except .github/ if it is ever added.
+.*/
+!.github/

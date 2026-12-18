@@ -41,6 +41,8 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 
 - Git initialised; private remote `ifehdelight/PostKore` created and connected. Initial commit `47d6445` pushed and verified (`main` tracks `origin/main`).
 
+- Local `docs/` and all skills locations (`.agents/`, `.opencode/`, `skills/`, `data/`, tool-mirror dot-directories, `skills-lock.json`) are now gitignored and untracked from HEAD (files remain on disk). They still exist in the initial commit `47d6445` in history; purging history would require a separate force-push decision.
+
 ## Known issues / blockers
 
 - None for repository/version-control setup.
@@ -49,4 +51,4 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 
 ## Latest commit
 
-`ff78632` — feat(landing): add hero with orbiting P tile visual
+`aa019e4` — docs(status): record header and hero pushes
