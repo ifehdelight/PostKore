@@ -70,4 +70,4 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 
 ## Latest commit
 
-`f9a51c6` — docs(status): record landing correction pushes
+`824bea0` — chore(repo): remove skills/docs gitignore and re-track them
