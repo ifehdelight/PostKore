@@ -53,4 +53,4 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 
 ## Latest commit
 
-`86c3619` — chore(repo): gitignore and untrack local skills and docs
+`c6edc9f` — feat(landing): add how it works workflow section
