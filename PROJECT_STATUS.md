@@ -38,9 +38,11 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 
 - Hero redesign chunk: larger display type with staggered copy entrances, brand-coloured official-style platform marks (shared `platform-icons`: X, Instagram gradient, Facebook, LinkedIn, Threads), two-ring orbit with counter-rotated icons plus per-icon float, pointer-parallax 3D tilt on the real logo tile (disabled under reduced motion), dotted/glow backdrop, and redesigned CTAs (primary “Sign up free” with arrow/lift, secondary “See how it works”). Verified: typecheck + build pass; `/` serves HTTP 200 with all hero elements present.
 
+- Capabilities chunk: editorial sticky-heading + divided feature rows (creation modes, controllable AI Persona, Calendar planning, Library/media, independent per-platform publishing, performance learning), copy grounded in Blueprint §§3/6/7. Verified: typecheck + build pass, section present in prerendered HTML.
+
 ## In progress
 
-- None. Hero redesign verified, committing it next.
+- None. Capabilities verified, committing it next.
 
 ## Pending tasks
 
@@ -59,4 +61,4 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 
 ## Latest commit
 
-`a63cf96` — feat(landing): redesign header with real navigation and light default
+`2d89959` — feat(landing): rebuild hero with parallax orbit and brand platform icons
