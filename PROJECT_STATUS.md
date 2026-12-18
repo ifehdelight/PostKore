@@ -36,9 +36,11 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 
 - Header redesign chunk: real primary navigation (How it works / Capabilities / Platforms / FAQ with animated underlines), accessible mobile menu (Motion height animation, Escape closes), 40px real logo lockup, redesigned buttons (12px radius scale, hover lift/shadow, pressed scale, arrow micro-interaction) per `docs/02` §§5–6, scroll-elevated sticky bar, and **light mode as the default theme** (dark only on stored user choice).
 
+- Hero redesign chunk: larger display type with staggered copy entrances, brand-coloured official-style platform marks (shared `platform-icons`: X, Instagram gradient, Facebook, LinkedIn, Threads), two-ring orbit with counter-rotated icons plus per-icon float, pointer-parallax 3D tilt on the real logo tile (disabled under reduced motion), dotted/glow backdrop, and redesigned CTAs (primary “Sign up free” with arrow/lift, secondary “See how it works”). Verified: typecheck + build pass; `/` serves HTTP 200 with all hero elements present.
+
 ## In progress
 
-- None. Header redesign verified, committing it next.
+- None. Hero redesign verified, committing it next.
 
 ## Pending tasks
 
@@ -57,4 +59,4 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 
 ## Latest commit
 
-`8693ee9` — docs(status): record brand logo fix push
+`a63cf96` — feat(landing): redesign header with real navigation and light default
