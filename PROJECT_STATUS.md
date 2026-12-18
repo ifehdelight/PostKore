@@ -34,9 +34,11 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 
 - Brand-logo correction chunk: replaced the fabricated letter “P” tiles with the real PostKore app-icon asset (`frontend/public/brand/app-icons/icon-192.png` in the header, `icon-512.png` as the hero centre tile, clipped `rounded-[24%]` since the PNGs have opaque black corners), and wired the assets as favicon/apple-touch icons in metadata. Verified: typecheck + build pass; `/` serves HTTP 200 with both logo images and icon links in the HTML.
 
+- Header redesign chunk: real primary navigation (How it works / Capabilities / Platforms / FAQ with animated underlines), accessible mobile menu (Motion height animation, Escape closes), 40px real logo lockup, redesigned buttons (12px radius scale, hover lift/shadow, pressed scale, arrow micro-interaction) per `docs/02` §§5–6, scroll-elevated sticky bar, and **light mode as the default theme** (dark only on stored user choice).
+
 ## In progress
 
-- None. Brand-logo correction verified, committing it next.
+- None. Header redesign verified, committing it next.
 
 ## Pending tasks
 
@@ -55,4 +57,4 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 
 ## Latest commit
 
-`812250a` — fix(brand): use real PostKore logo asset in header, hero and icons
+`8693ee9` — docs(status): record brand logo fix push

@@ -1,47 +1,201 @@
+"use client";
+
+import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 
-export function SiteHeader() {
+const navLinks = [
+  { label: "How it works", href: "#how-it-works" },
+  { label: "Capabilities", href: "#capabilities" },
+  { label: "Platforms", href: "#platforms" },
+  { label: "FAQ", href: "#faq" },
+];
+
+function MenuIcon() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur">
-      <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-3">
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      className="size-5"
+    >
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </svg>
+  );
+}
+
+function CloseIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      className="size-5"
+    >
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  );
+}
+
+export function SiteHeader() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    function onScroll() {
+      setIsScrolled(window.scrollY > 8);
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setIsMenuOpen(false);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isMenuOpen]);
+
+  return (
+    <header
+      className={`sticky top-0 z-50 transition-[background-color,box-shadow,border-color] duration-200 ${
+        isScrolled || isMenuOpen
+          ? "border-b border-border bg-background/90 shadow-[0_8px_30px_rgba(25,20,35,0.06)] backdrop-blur"
+          : "border-b border-transparent bg-background"
+      }`}
+    >
+      <div className="mx-auto grid h-[72px] w-full max-w-5xl grid-cols-[1fr_auto_1fr] items-center px-6">
         <Link
           href="/"
-          className="flex items-center gap-2 text-lg font-semibold tracking-tight"
+          className="flex items-center gap-2.5 justify-self-start"
+          aria-label="PostKore home"
         >
           <span
             aria-hidden="true"
-            className="block size-9 shrink-0 overflow-hidden rounded-[24%] shadow-sm"
+            className="block size-10 shrink-0 overflow-hidden rounded-[24%] shadow-sm"
           >
             <Image
               src="/brand/app-icons/icon-192.png"
               alt=""
-              width={36}
-              height={36}
+              width={40}
+              height={40}
               className="size-full object-cover"
             />
           </span>
-          PostKore
+          <span className="text-xl font-bold tracking-tight">PostKore</span>
         </Link>
-        <div className="flex items-center gap-2 sm:gap-3">
-          <nav aria-label="Account" className="flex items-center gap-2 sm:gap-3">
+
+        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+          {navLinks.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="group relative rounded-lg px-3.5 py-2 text-[15px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {link.label}
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-3.5 bottom-1 h-0.5 origin-left scale-x-0 rounded-full bg-primary transition-transform duration-200 group-hover:scale-x-100"
+              />
+            </Link>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2 justify-self-end sm:gap-3">
+          <div className="hidden items-center gap-2 sm:flex">
             <Link
               href="/login"
-              className="rounded-full px-3 py-2 text-sm font-medium transition-colors hover:bg-surface"
+              className="inline-flex cursor-pointer items-center rounded-xl px-4 py-2.5 text-sm font-semibold text-foreground/80 transition-colors hover:bg-surface hover:text-foreground"
             >
               Log in
             </Link>
             <Link
               href="/signup"
-              className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
+              className="group inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-[box-shadow,transform,opacity] duration-200 hover:-translate-y-px hover:shadow-md hover:opacity-95 active:translate-y-0 active:scale-[0.98]"
             >
               Sign up
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
             </Link>
-          </nav>
+          </div>
           <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setIsMenuOpen((open) => !open)}
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-nav"
+            aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+            className="grid size-10 cursor-pointer place-items-center rounded-xl border border-border bg-surface text-foreground transition-colors hover:border-primary/60 hover:text-primary lg:hidden"
+          >
+            {isMenuOpen ? <CloseIcon /> : <MenuIcon />}
+          </button>
         </div>
       </div>
+
+      <AnimatePresence initial={false}>
+        {isMenuOpen && (
+          <motion.nav
+            id="mobile-nav"
+            aria-label="Mobile"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden border-t border-border bg-background lg:hidden"
+          >
+            <ul className="mx-auto w-full max-w-5xl px-6 py-3">
+              {navLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    onClick={() => setIsMenuOpen(false)}
+                    className="block rounded-xl px-3 py-3 text-base font-medium transition-colors hover:bg-surface"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="mx-auto flex w-full max-w-5xl gap-3 px-6 pb-5">
+              <Link
+                href="/login"
+                onClick={() => setIsMenuOpen(false)}
+                className="inline-flex flex-1 items-center justify-center rounded-xl border border-border px-4 py-3 text-sm font-semibold transition-colors hover:bg-surface"
+              >
+                Log in
+              </Link>
+              <Link
+                href="/signup"
+                onClick={() => setIsMenuOpen(false)}
+                className="inline-flex flex-1 items-center justify-center rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-95"
+              >
+                Sign up
+              </Link>
+            </div>
+          </motion.nav>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

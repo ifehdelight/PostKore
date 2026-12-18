@@ -21,7 +21,8 @@ export const viewport: Viewport = {
   ],
 };
 
-const themeInitScript = `try{var t=localStorage.getItem("postkore-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark")}}catch(e){}`;
+// Light mode is the default; dark mode only when the user has chosen it.
+const themeInitScript = `try{var t=localStorage.getItem("postkore-theme");if(t==="dark"){document.documentElement.classList.add("dark")}}catch(e){}`;
 
 export default function RootLayout({
   children,
