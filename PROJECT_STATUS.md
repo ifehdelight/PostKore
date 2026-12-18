@@ -49,4 +49,4 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 
 ## Latest commit
 
-`89bd216` — feat(landing): add site header with login and signup actions
+`ff78632` — feat(landing): add hero with orbiting P tile visual
