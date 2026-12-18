@@ -8,7 +8,12 @@ const faqs = [
   {
     question: "What is PostKore?",
     answer:
-      "PostKore is an AI-powered social media management platform. It helps you plan, create, improve, organise, schedule, publish, and analyse content across supported platforms — with AI assistance, and the final say always in your hands.",
+      "PostKore brings social content planning, creation, drafts, publishing, and learning into one workflow, with AI assistance when you want it.",
+  },
+  {
+    question: "Which social platforms is PostKore designed for?",
+    answer:
+      "The planned social publishing destinations are X, Instagram Professional accounts, LinkedIn, Facebook Pages, and Threads. What is available depends on each platform's current API, permissions, and account eligibility.",
   },
   {
     question: "Does PostKore publish anything without my approval?",
@@ -30,6 +35,11 @@ const faqs = [
     answer:
       "No. Connecting accounts is optional and can be skipped while you explore. Specific publishing features will need a connected account with the right platform permissions.",
   },
+  {
+    question: "Can I use my own writing instead of AI-generated text?",
+    answer:
+      "Yes. You can create and edit content yourself. When you ask for help improving a draft, PostKore keeps your original available so you can review the suggestion and choose what to keep.",
+  },
 ];
 
 export function Faq() {
@@ -37,17 +47,17 @@ export function Faq() {
 
   return (
     <section id="faq" aria-labelledby="faq-heading" className="scroll-mt-20">
-      <div className="mx-auto grid w-full max-w-5xl gap-10 px-6 py-20 sm:py-24 lg:grid-cols-[0.8fr_1.2fr]">
+      <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-[0.75fr_1.25fr] lg:gap-20">
         <Reveal>
           <h2
             id="faq-heading"
-            className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
+            className="max-w-[10ch] text-3xl font-semibold tracking-[-0.045em] text-balance sm:text-4xl"
           >
-            Questions, answered
+            A few good questions.
           </h2>
-          <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-            The essentials on how PostKore works — and who stays in control
-            throughout: you.
+          <p className="mt-5 max-w-sm text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+            Clear answers about the workflow, your content, and the decisions
+            that stay yours.
           </p>
         </Reveal>
         <Reveal>
@@ -65,12 +75,12 @@ export function Faq() {
                       aria-expanded={isOpen}
                       aria-controls={panelId}
                       onClick={() => setOpenIndex(isOpen ? null : index)}
-                      className="flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left text-base font-semibold transition-colors hover:text-primary"
+                      className="flex min-h-16 w-full cursor-pointer items-center justify-between gap-4 py-5 text-left text-base font-semibold transition-colors hover:text-primary"
                     >
                       {faq.question}
                       <span
                         aria-hidden="true"
-                        className={`grid size-8 shrink-0 place-items-center rounded-full border border-border transition-transform duration-200 ${
+                        className={`grid size-9 shrink-0 place-items-center rounded-full border border-border transition-[transform,border-color,color] duration-200 ${
                           isOpen ? "rotate-45 border-primary/50 text-primary" : ""
                         }`}
                       >
@@ -97,7 +107,7 @@ export function Faq() {
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                         className="overflow-hidden"
                       >
                         <p className="max-w-2xl pb-6 leading-relaxed text-muted-foreground">

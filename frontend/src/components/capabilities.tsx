@@ -93,43 +93,85 @@ export function Capabilities() {
     <section
       id="capabilities"
       aria-labelledby="capabilities-heading"
-      className="scroll-mt-20"
+      className="scroll-mt-20 border-b border-border"
     >
-      <div className="mx-auto grid w-full max-w-5xl gap-12 px-6 py-20 sm:py-24 lg:grid-cols-[0.85fr_1.15fr]">
+      <div className="mx-auto grid w-full max-w-7xl gap-12 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-[0.75fr_1.25fr] lg:gap-20">
+        <div>
+          <Reveal>
+            <div className="lg:sticky lg:top-28">
+              <h2
+                id="capabilities-heading"
+                className="max-w-[11ch] text-3xl font-semibold tracking-[-0.045em] text-balance sm:text-4xl"
+              >
+                More room to make it yours.
+              </h2>
+              <p className="mt-5 max-w-md text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+                Your ideas, drafts, media, and publishing plans belong in one
+                considered workflow—not scattered across tabs.
+              </p>
+            </div>
+          </Reveal>
+        </div>
         <Reveal>
-          <div className="lg:sticky lg:top-28">
-            <h2
-              id="capabilities-heading"
-              className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
-            >
-              Everything around the post, handled
-            </h2>
-            <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-              PostKore is more than a caption generator. It brings creation,
-              planning, publishing, and learning together — with you in
-              control throughout.
-            </p>
-          </div>
-        </Reveal>
-        <Reveal>
-          <ul className="divide-y divide-border">
-            {capabilities.map((capability) => (
-              <li key={capability.title} className="flex gap-5 py-6 first:pt-0">
-                <span
-                  aria-hidden="true"
-                  className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary"
-                >
-                  {capability.icon}
-                </span>
-                <div>
-                  <h3 className="text-lg font-semibold">{capability.title}</h3>
-                  <p className="mt-1.5 leading-relaxed text-muted-foreground">
-                    {capability.body}
-                  </p>
+          <div>
+            <article className="overflow-hidden rounded-[1.75rem] border border-border bg-surface shadow-[0_16px_44px_rgba(31,23,56,0.06)]">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-7">
+                <div className="flex items-center gap-2.5">
+                  <span className="grid size-8 place-items-center rounded-lg bg-primary/10 text-primary">
+                    <SparklesIcon />
+                  </span>
+                  <h3 className="text-sm font-semibold">Example writing workspace</h3>
                 </div>
-              </li>
-            ))}
-          </ul>
+                <span className="rounded-full bg-surface-accent px-3 py-1 text-xs font-semibold text-primary">
+                  You approve every change
+                </span>
+              </div>
+              <div className="grid gap-px bg-border sm:grid-cols-2">
+                <div className="bg-surface p-5 sm:p-7">
+                  <p className="text-xs font-semibold text-muted-foreground">Your original</p>
+                  <p className="mt-4 text-[15px] leading-7 text-foreground">
+                    We&apos;ve been working on something new. Can&apos;t wait to share
+                    it with you next week.
+                  </p>
+                  <p className="mt-5 text-xs text-muted-foreground">Kept as written</p>
+                </div>
+                <div className="bg-surface p-5 sm:p-7">
+                  <p className="text-xs font-semibold text-primary">AI suggestion</p>
+                  <p className="mt-4 text-[15px] leading-7 text-foreground">
+                    Something new is on its way. We&apos;ve been putting care into
+                    every detail—and can&apos;t wait to show you next week.
+                  </p>
+                  <p className="mt-5 text-xs text-muted-foreground">Review before keeping</p>
+                </div>
+              </div>
+              <div className="flex flex-col gap-3 bg-surface-muted/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+                <p className="text-sm text-muted-foreground">
+                  Your writing stays intact until you choose otherwise.
+                </p>
+                <span className="inline-flex min-h-10 items-center rounded-full border border-border bg-surface px-4 text-sm font-semibold text-foreground">
+                  Original remains available
+                </span>
+              </div>
+            </article>
+            <ul className="mt-5 divide-y divide-border">
+              {capabilities.slice(1).map((capability) => (
+                <li key={capability.title} className="flex gap-4 py-5 first:pt-5">
+                  <span
+                    aria-hidden="true"
+                    className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-accent text-primary"
+                  >
+                    {capability.icon}
+                  </span>
+                  <div className="pt-0.5">
+                    <h3 className="text-base font-semibold tracking-tight">{capability.title}</h3>
+                    <p className="mt-1 text-sm leading-6 text-muted-foreground sm:text-[15px]">
+                      {capability.body}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         </Reveal>
       </div>
     </section>

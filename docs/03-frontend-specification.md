@@ -43,7 +43,7 @@ API Contracts documents.
 -   TypeScript
 -   Tailwind CSS
 -   shadcn/ui
--   Framer Motion
+-   Motion for React (`motion`, imported from `motion/react`)
 -   Progressive Web App (PWA)
 -   Responsive layouts, including mobile-first workspace interactions
 -   Full light and dark themes
@@ -871,6 +871,7 @@ following states where applicable.
 -   Mobile-first interaction design.
 -   One-handed mobile actions.
 -   Full dark mode.
+-   Light mode is the default; an explicit theme selection is persisted.
 -   Smooth but restrained motion.
 
 ### Requirements

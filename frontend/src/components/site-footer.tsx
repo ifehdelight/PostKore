@@ -13,7 +13,7 @@ export function SiteFooter() {
 
   return (
     <footer className="border-t border-border">
-      <div className="mx-auto w-full max-w-5xl px-6 py-14">
+      <div className="mx-auto w-full max-w-7xl px-5 py-14 sm:px-8">
         <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
           <div>
             <Link href="/" className="flex items-center gap-2.5">
@@ -31,9 +31,9 @@ export function SiteFooter() {
               </span>
               <span className="text-xl font-bold tracking-tight">PostKore</span>
             </Link>
-            <p className="mt-4 max-w-xs leading-relaxed text-muted-foreground">
-              AI-powered social media management — with you in control of
-              every post.
+            <p className="mt-4 max-w-xs text-sm leading-6 text-muted-foreground">
+              A considered space to plan, create, and publish—with you in
+              control of every post.
             </p>
           </div>
           <nav aria-label="Footer" className="flex flex-wrap gap-x-8 gap-y-3">

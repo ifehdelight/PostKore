@@ -300,7 +300,7 @@ The following is the current proposed stack. Items explicitly marked unfinalised
 |---|---|---|
 | Frontend | Next.js, React, TypeScript | Proposed |
 | Styling | Tailwind CSS, shadcn/ui | Proposed |
-| Motion | Framer Motion | Proposed |
+| Motion | Motion for React (`motion`, imported from `motion/react`) | Current frontend implementation |
 | App delivery | PWA | Product direction agreed |
 | Backend | Python + FastAPI | Proposed |
 | Database | PostgreSQL via Supabase | Proposed |

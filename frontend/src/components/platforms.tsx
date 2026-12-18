@@ -12,27 +12,27 @@ const platforms: { name: string; icon: ReactNode; body: string }[] = [
   {
     name: "X",
     icon: <XIcon className="size-8 text-foreground" />,
-    body: "Posts and multi-post threads — drafted, scheduled, and published with your approval.",
+    body: "Social publishing destination",
   },
   {
     name: "Instagram Professional",
     icon: <InstagramIcon className="size-9" />,
-    body: "For eligible Business and Creator accounts: photos, carousels, and Reels using your own media.",
+    body: "Business and Creator accounts",
   },
   {
     name: "LinkedIn",
     icon: <LinkedInIcon className="size-8" />,
-    body: "Text, image, multi-image, and link posts for your professional audience.",
+    body: "Social publishing destination",
   },
   {
     name: "Facebook Pages",
     icon: <FacebookIcon className="size-8" />,
-    body: "Manage content for your Facebook Pages — personal profiles are not publishing targets.",
+    body: "Pages, not personal profiles",
   },
   {
     name: "Threads",
     icon: <ThreadsIcon className="size-8 text-foreground" />,
-    body: "Posts and multi-post sequences built from your drafts and media, on your schedule.",
+    body: "Social publishing destination",
   },
 ];
 
@@ -41,48 +41,51 @@ export function Platforms() {
     <section
       id="platforms"
       aria-labelledby="platforms-heading"
-      className="scroll-mt-20 border-y border-border bg-surface"
+      className="scroll-mt-20 border-b border-border bg-surface"
     >
-      <div className="mx-auto w-full max-w-5xl px-6 py-20 sm:py-24">
+      <div className="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
         <Reveal>
-          <h2
-            id="platforms-heading"
-            className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
-          >
-            Made for the platforms you already use
-          </h2>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-            One idea becomes platform-ready versions — each reviewed, edited,
-            and approved independently. Support for each platform depends on
-            its official API, permissions, and account eligibility, and
-            PostKore works within those rules.
-          </p>
+          <div className="grid gap-5 md:grid-cols-[0.85fr_1.15fr] md:items-end">
+            <h2
+              id="platforms-heading"
+              className="max-w-[13ch] text-3xl font-semibold tracking-[-0.045em] text-balance sm:text-4xl"
+            >
+              One place for your social plans.
+            </h2>
+            <p className="max-w-xl text-base leading-7 text-muted-foreground md:justify-self-end sm:text-lg sm:leading-8">
+              PostKore is designed around the platforms you use. Available
+              actions depend on each platform&apos;s current API, permissions,
+              and account eligibility.
+            </p>
+          </div>
         </Reveal>
         <Reveal>
-          <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-12 grid gap-x-8 gap-y-7 border-y border-border py-8 sm:grid-cols-2 lg:grid-cols-5">
             {platforms.map((platform) => (
               <li
                 key={platform.name}
-                className="rounded-[20px] border border-border bg-background p-6 shadow-sm transition-[box-shadow,transform] duration-200 hover:-translate-y-1 hover:shadow-md"
+                className="flex items-center gap-4"
               >
-                <span aria-hidden="true" className="block">
+                <span
+                  aria-hidden="true"
+                  className="grid size-12 shrink-0 place-items-center rounded-2xl border border-border bg-background"
+                >
                   {platform.icon}
                 </span>
-                <h3 className="mt-5 text-lg font-semibold">{platform.name}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {platform.body}
-                </p>
+                <div>
+                  <h3 className="text-sm font-semibold leading-5">{platform.name}</h3>
+                  <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                    {platform.body}
+                  </p>
+                </div>
               </li>
             ))}
-            <li className="rounded-[20px] bg-primary p-6 text-primary-foreground shadow-md sm:col-span-2 lg:col-span-1">
-              <h3 className="text-lg font-semibold">GitHub, GitLab &amp; Google Drive</h3>
-              <p className="mt-2 text-sm leading-relaxed text-primary-foreground/85">
-                Connect these as sources, not destinations: project activity
-                for content ideas from repositories you choose, and media
-                import from Drive.
-              </p>
-            </li>
           </ul>
+          <p className="mt-5 max-w-3xl text-sm leading-6 text-muted-foreground">
+            GitHub and GitLab are optional read-only sources for content
+            inspiration. Google Drive is a source for importing media. None of
+            these are publishing destinations.
+          </p>
         </Reveal>
       </div>
     </section>

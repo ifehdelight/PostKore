@@ -28,38 +28,40 @@ export function HowItWorks() {
     <section
       id="how-it-works"
       aria-labelledby="how-it-works-heading"
-      className="scroll-mt-20 border-y border-border bg-surface"
+      className="scroll-mt-20 border-b border-border bg-surface"
     >
-      <div className="mx-auto w-full max-w-5xl px-6 py-20 sm:py-24">
+      <div className="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
         <Reveal>
-          <h2
-            id="how-it-works-heading"
-            className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
-          >
-            How it works
-          </h2>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-            PostKore guides every post through one clear workflow — and keeps
-            you in control from the first idea to the final approval.
-          </p>
+          <div className="grid gap-5 md:grid-cols-[0.85fr_1.15fr] md:items-end">
+            <h2
+              id="how-it-works-heading"
+              className="max-w-[12ch] text-3xl font-semibold tracking-[-0.04em] text-balance sm:text-4xl"
+            >
+              A thoughtful process, start to finish.
+            </h2>
+            <p className="max-w-xl text-base leading-7 text-muted-foreground md:justify-self-end sm:text-lg sm:leading-8">
+              PostKore brings the moving parts together without taking the
+              decisions away from you.
+            </p>
+          </div>
         </Reveal>
         <Reveal>
-          <div className="relative mt-14">
+          <div className="relative mt-12 sm:mt-16">
             <div
               aria-hidden="true"
-              className="absolute top-5 right-[10%] left-[10%] hidden h-px bg-border lg:block"
+              className="absolute top-[1.15rem] right-[8%] left-[8%] hidden h-px bg-border lg:block"
             />
-            <ol className="relative grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
+            <ol className="relative grid gap-x-8 gap-y-9 sm:grid-cols-2 lg:grid-cols-5">
               {steps.map((step, index) => (
                 <li key={step.title}>
                   <span
                     aria-hidden="true"
-                    className="relative z-10 grid size-10 place-items-center rounded-full border border-primary/25 bg-surface text-sm font-semibold text-primary"
+                    className="relative z-10 grid size-10 place-items-center rounded-full border border-primary/20 bg-surface text-sm font-semibold text-primary shadow-[0_0_0_7px_var(--surface)]"
                   >
-                    {index + 1}
+                    {String(index + 1).padStart(2, "0")}
                   </span>
-                  <h3 className="mt-5 text-base font-semibold">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  <h3 className="mt-5 text-base font-semibold tracking-tight">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
                     {step.body}
                   </p>
                 </li>
