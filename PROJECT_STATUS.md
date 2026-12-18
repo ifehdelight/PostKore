@@ -36,12 +36,14 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 - Landing header, then hero, etc., in later chunks (per `docs/03-frontend-specification.md` §4 order).
 - Visual screenshot QA (mobile/desktop, light/dark) for the scaffold page — no browser binary is available in this Termux environment, so this was verified via served HTML/CSS and build output, not screenshots.
 
+- Git initialised; private remote `ifehdelight/PostKore` created and connected. Initial commit `47d6445` pushed and verified (`main` tracks `origin/main`).
+
 ## Known issues / blockers
 
-- This directory is not a git repository, so commits/pushes are not possible until a repo is authorised/initialised.
+- None for repository/version-control setup.
 - `docs/03-frontend-specification.md` still says “Framer Motion”; confirmed equivalent to Motion — doc wording to be updated in a later chunk (no duplicate dependency).
 - Network to npm/Google Fonts is flaky (repeated ETIMEDOUT); installs needed retries. Google Fonts fetch failed at build time, hence self-hosted Inter.
 
 ## Latest commit
 
-None — not a git repository.
+`47d6445` — chore(repo): initial commit with docs, skills and frontend scaffold (pushed to private `origin/main`)
