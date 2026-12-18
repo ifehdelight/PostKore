@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { MotionProvider } from "@/components/motion-provider";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import "@fontsource-variable/inter";
 import "./globals.css";
@@ -34,6 +35,7 @@ export default function RootLayout({
         <MotionProvider>
           <SiteHeader />
           {children}
+          <SiteFooter />
         </MotionProvider>
       </body>
     </html>

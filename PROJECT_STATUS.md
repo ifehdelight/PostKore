@@ -46,13 +46,16 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 
 - Final-CTA chunk: primary-violet panel with real logo, confidence/approval copy, and Sign up free / Log in actions. Verified: typecheck + build pass.
 
+- Footer chunk: brand lockup, section/account navigation, and approval-principle sign-off. With this, the full `docs/03` §4 landing sequence exists (header → hero → how it works → capabilities → platforms → FAQ → final CTA → footer) and every header/footer anchor resolves. Verified: typecheck + build pass; `/`, `/login`, `/signup` serve HTTP 200 with all section ids present.
+
 ## In progress
 
-- None. Final CTA verified, committing it next.
+- None. Footer verified, committing it next.
 
 ## Pending tasks
 
-- Remaining landing sections in later chunks (core capabilities, platform support, FAQ, final CTA, footer), per `docs/03-frontend-specification.md` §4 order.
+- Replace `/login`/`/signup` placeholders with real authentication in a later chunk.
+- Screenshot visual QA across mobile/desktop and light/dark once a browser is available.
 - Visual screenshot QA (mobile/desktop, light/dark) for the scaffold page — no browser binary is available in this Termux environment, so this was verified via served HTML/CSS and build output, not screenshots.
 
 - Git initialised; private remote `ifehdelight/PostKore` created and connected. Initial commit `47d6445` pushed and verified (`main` tracks `origin/main`).
@@ -67,4 +70,4 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 
 ## Latest commit
 
-`9d49e95` — feat(landing): add accessible FAQ accordion section
+`72cf411` — feat(landing): add final call-to-action panel
