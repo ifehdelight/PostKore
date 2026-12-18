@@ -1,0 +1,47 @@
+# PostKore — Project Status
+
+_Last updated: 2026-12-18_
+
+## Current phase
+
+Phase 0 — Frontend foundation
+
+## Current milestone
+
+Frontend workspace scaffold + Motion setup (Next.js App Router)
+
+## Chunk plan
+
+1. **Frontend foundation scaffold + Motion (current)**
+   - Next.js App Router + TypeScript + Tailwind CSS in `frontend/` (npm).
+   - Install `motion` only (Motion for React, formerly Framer Motion); import from `motion/react`. Do not install `framer-motion`.
+   - Inter typography, primary `#6C4DFF`, light/dark token foundation, `prefers-reduced-motion` respected.
+   - No product pages, landing sections, authentication, or fake claims in this chunk.
+2. Landing page sections, built and reviewed in pieces (per `docs/03-frontend-specification.md` §4).
+3. Subsequent frontend/backend chunks per `docs/11-development-workflow.md`.
+
+## Completed work
+
+- Project skills copied into `.opencode/skills/`: `frontend-design`, `web-design-guidelines`, `vercel-react-best-practices` (verified identical to sources, skill loads resolve to `.opencode/skills/`).
+- `docs/` verified intact after the skill copy (16,368 lines, timestamps unchanged).
+- Chunk 1 complete: Next.js 16 App Router + React 19 + TypeScript + Tailwind v4 scaffold in `frontend/` (npm), `motion@15.0.3` installed and imported from `motion/react` (no direct `framer-motion` dependency; it exists only as Motion's own transitive package). Inter self-hosted via `@fontsource-variable/inter`, primary `#6C4DFF`, light/dark CSS-variable tokens, `MotionConfig reducedMotion="user"` plus CSS `prefers-reduced-motion` guard, theme toggle with stored preference.
+  - Verified: `npm run typecheck` passes; `npm run build` passes (webpack — Turbopack has no android/arm64 native binding); production server served `/` with HTTP 200 and the built CSS contains the primary token, reduced-motion guard, and Inter Variable.
+
+## In progress
+
+- None. Chunk 1 verified.
+
+## Pending tasks
+
+- Landing header, then hero, etc., in later chunks (per `docs/03-frontend-specification.md` §4 order).
+- Visual screenshot QA (mobile/desktop, light/dark) for the scaffold page — no browser binary is available in this Termux environment, so this was verified via served HTML/CSS and build output, not screenshots.
+
+## Known issues / blockers
+
+- This directory is not a git repository, so commits/pushes are not possible until a repo is authorised/initialised.
+- `docs/03-frontend-specification.md` still says “Framer Motion”; confirmed equivalent to Motion — doc wording to be updated in a later chunk (no duplicate dependency).
+- Network to npm/Google Fonts is flaky (repeated ETIMEDOUT); installs needed retries. Google Fonts fetch failed at build time, hence self-hosted Inter.
+
+## Latest commit
+
+None — not a git repository.
