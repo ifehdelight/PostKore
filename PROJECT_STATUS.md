@@ -27,15 +27,16 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 - Chunk 1 complete: Next.js 16 App Router + React 19 + TypeScript + Tailwind v4 scaffold in `frontend/` (npm), `motion@15.0.3` installed and imported from `motion/react` (no direct `framer-motion` dependency; it exists only as Motion's own transitive package). Inter self-hosted via `@fontsource-variable/inter`, primary `#6C4DFF`, light/dark CSS-variable tokens, `MotionConfig reducedMotion="user"` plus CSS `prefers-reduced-motion` guard, theme toggle with stored preference.
   - Verified: `npm run typecheck` passes; `npm run build` passes (webpack — Turbopack has no android/arm64 native binding); production server served `/` with HTTP 200 and the built CSS contains the primary token, reduced-motion guard, and Inter Variable.
 
-- Landing header chunk: `SiteHeader` (brand, Log in, primary Sign up, theme toggle; sticky, responsive) extracted to `frontend/src/components/site-header.tsx`, with minimal `/login` and `/signup` placeholder routes so the header links work. Verified: typecheck + build pass; `/`, `/login`, `/signup` all serve HTTP 200 with correct hrefs/labels.
+- Landing header chunk: `SiteHeader` (brand, Log in, primary Sign up, theme toggle; sticky, responsive) extracted to `frontend/src/components/site-header.tsx`, with minimal `/login` and `/signup` placeholder routes so the header links work. Verified: typecheck + build pass; `/`, `/login`, `/signup` all serve HTTP 200 with correct hrefs/labels. Committed and pushed as `89bd216`.
+- Landing hero chunk: headline/supporting copy (no invented claims, counts, or testimonials), primary Sign up CTA to `/signup`, Log in link, and the agreed visual — glossy primary “P” tile with X/Instagram/LinkedIn/Facebook/Threads icons on orbital rings, slow counter-rotating orbit via Motion (`motion/react`), decorative layer `aria-hidden`, reduced-motion handled by `MotionConfig`. Verified: typecheck + build pass; `/` serves HTTP 200 with hero heading/CTAs and no scaffold placeholder text.
 
 ## In progress
 
-- None. Header chunk verified, committing it next.
+- None. Hero chunk verified, committing it next.
 
 ## Pending tasks
 
-- Landing hero chunk next, then remaining landing sections in later chunks (per `docs/03-frontend-specification.md` §4 order).
+- Remaining landing sections in later chunks (product explanation / how it works, core capabilities, platform support, FAQ, final CTA, footer), per `docs/03-frontend-specification.md` §4 order.
 - Visual screenshot QA (mobile/desktop, light/dark) for the scaffold page — no browser binary is available in this Termux environment, so this was verified via served HTML/CSS and build output, not screenshots.
 
 - Git initialised; private remote `ifehdelight/PostKore` created and connected. Initial commit `47d6445` pushed and verified (`main` tracks `origin/main`).
@@ -48,4 +49,4 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 
 ## Latest commit
 
-`153f321` — docs(status): record git init, private remote and initial push
+`89bd216` — feat(landing): add site header with login and signup actions
