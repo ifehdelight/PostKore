@@ -70,4 +70,4 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 
 ## Latest commit
 
-`72cf411` — feat(landing): add final call-to-action panel
+`e711271` — feat(landing): add site footer completing landing sequence
