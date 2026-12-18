@@ -32,9 +32,11 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 
 - How-it-works chunk: product-explanation section presenting the confirmed workflow (Idea → Generate/Improve → Edit/Preview → Approve → Schedule/Publish → Analyse/Improve) as five numbered steps with the “nothing published without your approval” principle, plus a reusable scroll `Reveal` (Motion, `whileInView`, reduced-motion safe). Verified: typecheck + build pass; `/` serves HTTP 200 with the section (`#how-it-works`), all five steps, and the hero intact.
 
+- Brand-logo correction chunk: replaced the fabricated letter “P” tiles with the real PostKore app-icon asset (`frontend/public/brand/app-icons/icon-192.png` in the header, `icon-512.png` as the hero centre tile, clipped `rounded-[24%]` since the PNGs have opaque black corners), and wired the assets as favicon/apple-touch icons in metadata. Verified: typecheck + build pass; `/` serves HTTP 200 with both logo images and icon links in the HTML.
+
 ## In progress
 
-- None. How-it-works chunk verified, committing it next.
+- None. Brand-logo correction verified, committing it next.
 
 ## Pending tasks
 
@@ -53,4 +55,4 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 
 ## Latest commit
 
-`c6edc9f` — feat(landing): add how it works workflow section
+`5a45884` — docs(status): record how it works push

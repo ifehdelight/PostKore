@@ -7,6 +7,11 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "PostKore",
   description: "AI-powered social media management.",
+  icons: {
+    icon: "/brand/app-icons/icon-192.png",
+    shortcut: "/brand/app-icons/icon-192.png",
+    apple: "/brand/app-icons/apple-touch-icon.png",
+  },
 };
 
 export const viewport: Viewport = {

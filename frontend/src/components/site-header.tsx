@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/theme-toggle";
 
@@ -11,9 +12,15 @@ export function SiteHeader() {
         >
           <span
             aria-hidden="true"
-            className="grid size-9 place-items-center rounded-xl bg-primary font-semibold text-primary-foreground shadow-sm"
+            className="block size-9 shrink-0 overflow-hidden rounded-[24%] shadow-sm"
           >
-            P
+            <Image
+              src="/brand/app-icons/icon-192.png"
+              alt=""
+              width={36}
+              height={36}
+              className="size-full object-cover"
+            />
           </span>
           PostKore
         </Link>

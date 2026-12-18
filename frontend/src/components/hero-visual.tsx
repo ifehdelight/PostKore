@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import Image from "next/image";
 import type { ReactNode } from "react";
 
 function XIcon() {
@@ -128,10 +129,18 @@ export function HeroVisual() {
             scale: { duration: 0.5 },
             y: { duration: 6, repeat: Infinity, ease: "easeInOut" },
           }}
-          className="relative grid size-28 place-items-center overflow-hidden rounded-[2rem] bg-primary text-6xl font-bold text-primary-foreground shadow-xl sm:size-36 sm:text-7xl"
+          className="relative size-40 sm:size-48"
         >
-          <div className="absolute inset-x-5 top-3 h-8 rounded-full bg-white/25" />
-          <span className="relative">P</span>
+          <div className="size-full overflow-hidden rounded-[24%] shadow-2xl">
+            <Image
+              src="/brand/app-icons/icon-512.png"
+              alt=""
+              width={512}
+              height={512}
+              className="size-full object-cover"
+              priority
+            />
+          </div>
         </motion.div>
       </div>
     </div>
