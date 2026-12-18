@@ -30,13 +30,15 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 - Landing header chunk: `SiteHeader` (brand, Log in, primary Sign up, theme toggle; sticky, responsive) extracted to `frontend/src/components/site-header.tsx`, with minimal `/login` and `/signup` placeholder routes so the header links work. Verified: typecheck + build pass; `/`, `/login`, `/signup` all serve HTTP 200 with correct hrefs/labels. Committed and pushed as `89bd216`.
 - Landing hero chunk: headline/supporting copy (no invented claims, counts, or testimonials), primary Sign up CTA to `/signup`, Log in link, and the agreed visual — glossy primary “P” tile with X/Instagram/LinkedIn/Facebook/Threads icons on orbital rings, slow counter-rotating orbit via Motion (`motion/react`), decorative layer `aria-hidden`, reduced-motion handled by `MotionConfig`. Verified: typecheck + build pass; `/` serves HTTP 200 with hero heading/CTAs and no scaffold placeholder text.
 
+- How-it-works chunk: product-explanation section presenting the confirmed workflow (Idea → Generate/Improve → Edit/Preview → Approve → Schedule/Publish → Analyse/Improve) as five numbered steps with the “nothing published without your approval” principle, plus a reusable scroll `Reveal` (Motion, `whileInView`, reduced-motion safe). Verified: typecheck + build pass; `/` serves HTTP 200 with the section (`#how-it-works`), all five steps, and the hero intact.
+
 ## In progress
 
-- None. Hero chunk verified, committing it next.
+- None. How-it-works chunk verified, committing it next.
 
 ## Pending tasks
 
-- Remaining landing sections in later chunks (product explanation / how it works, core capabilities, platform support, FAQ, final CTA, footer), per `docs/03-frontend-specification.md` §4 order.
+- Remaining landing sections in later chunks (core capabilities, platform support, FAQ, final CTA, footer), per `docs/03-frontend-specification.md` §4 order.
 - Visual screenshot QA (mobile/desktop, light/dark) for the scaffold page — no browser binary is available in this Termux environment, so this was verified via served HTML/CSS and build output, not screenshots.
 
 - Git initialised; private remote `ifehdelight/PostKore` created and connected. Initial commit `47d6445` pushed and verified (`main` tracks `origin/main`).
@@ -51,4 +53,4 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 
 ## Latest commit
 
-`aa019e4` — docs(status): record header and hero pushes
+`86c3619` — chore(repo): gitignore and untrack local skills and docs
