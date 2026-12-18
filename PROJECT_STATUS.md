@@ -40,9 +40,11 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 
 - Capabilities chunk: editorial sticky-heading + divided feature rows (creation modes, controllable AI Persona, Calendar planning, Library/media, independent per-platform publishing, performance learning), copy grounded in Blueprint §§3/6/7. Verified: typecheck + build pass, section present in prerendered HTML.
 
+- Platforms chunk: launch-platform cards (X, Instagram Professional, LinkedIn, Facebook Pages, Threads) with brand marks, official-API/permission caveat, and GitHub/GitLab/Drive correctly framed as sources rather than publishing destinations. Verified: typecheck + build pass, section present in prerendered HTML.
+
 ## In progress
 
-- None. Capabilities verified, committing it next.
+- None. Platforms verified, committing it next.
 
 ## Pending tasks
 
@@ -61,4 +63,4 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 
 ## Latest commit
 
-`2d89959` — feat(landing): rebuild hero with parallax orbit and brand platform icons
+`dc531e0` — feat(landing): add core capabilities section
