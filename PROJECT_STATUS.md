@@ -55,4 +55,4 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 
 ## Latest commit
 
-`5a45884` — docs(status): record how it works push
+`812250a` — fix(brand): use real PostKore logo asset in header, hero and icons
