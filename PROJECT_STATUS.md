@@ -60,7 +60,7 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 
 - Git initialised; private remote `ifehdelight/PostKore` created and connected. Initial commit `47d6445` pushed and verified (`main` tracks `origin/main`).
 
-- Local `docs/` and all skills locations (`.agents/`, `.opencode/`, `skills/`, `data/`, tool-mirror dot-directories, `skills-lock.json`) are now gitignored and untracked from HEAD (files remain on disk). They still exist in the initial commit `47d6445` in history; purging history would require a separate force-push decision.
+- Owner-requested reversal: the `docs/`/skills gitignore entries were removed and `docs/` plus all skills locations (`.agents/`, `.opencode/`, `skills/`, `data/`, tool-mirror dot-directories, `skills-lock.json`) are re-tracked and pushed again.
 
 ## Known issues / blockers
 
@@ -70,4 +70,4 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 
 ## Latest commit
 
-`e711271` — feat(landing): add site footer completing landing sequence
+`f9a51c6` — docs(status): record landing correction pushes
