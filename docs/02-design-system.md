@@ -83,6 +83,13 @@ Choose neutral values that maintain readable contrast in both light and
 dark themes. Do not introduce a large collection of decorative colours
 without a clear purpose.
 
+The current frontend implementation proposes `#FCFBFF` for the page
+background, `#FFFFFF` for the main surface, `#F5F3F9` for the muted
+surface, `#E9E6F0` for borders, `#191423` for primary text, and `#625F70`
+for secondary text. These are implementation values for visual review,
+not locked brand decisions. They are defined as primitive and semantic
+tokens in `frontend/src/app/globals.css`.
+
 ### 2.3 Semantic colours
 
 The implementation should define semantic tokens for:
@@ -434,6 +441,10 @@ Every data-driven component must define its important states.
 
 Full dark-mode support is part of the agreed product direction.
 
+**Confirmed theme behaviour:** Light mode is the default, independent of
+the operating system preference. A user's explicit light or dark
+selection is persisted and takes precedence on later visits.
+
 Dark mode must be designed as a first-class theme, not created by
 mechanically inverting light-mode colours.
 
@@ -449,8 +460,8 @@ Requirements:
 -   Ensure selected, focus, error, warning, and success states remain
     clear.
 
-The exact theme-selection behaviour (system preference, manual choice,
-and persistence) should be finalised in the frontend specification.
+Theme-selection behaviour is specified in `03-frontend-specification.md`:
+light is the default, with a persisted manual light/dark choice.
 
 ------------------------------------------------------------------------
 
@@ -484,7 +495,8 @@ not scatter arbitrary breakpoint values across components.
 
 The agreed direction includes smooth slide and fade transitions.
 
-Use **Framer Motion** as the proposed animation library.
+The frontend uses **Motion for React** (`motion`, imported from
+`motion/react`).
 
 ### Motion principles
 

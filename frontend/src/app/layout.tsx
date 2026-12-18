@@ -6,8 +6,12 @@ import "@fontsource-variable/inter";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "PostKore",
-  description: "AI-powered social media management.",
+  title: {
+    default: "PostKore — social media, in your voice",
+    template: "%s — PostKore",
+  },
+  description:
+    "Plan, create, and publish social content with AI assistance and your approval at every step.",
   icons: {
     icon: "/brand/app-icons/icon-192.png",
     shortcut: "/brand/app-icons/icon-192.png",
@@ -16,10 +20,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#121118" },
-  ],
+  themeColor: "#fcfbff",
 };
 
 // Light mode is the default; dark mode only when the user has chosen it.
@@ -33,6 +34,12 @@ export default function RootLayout({
       <body className="flex min-h-screen flex-col">
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <MotionProvider>
+          <a
+            href="#main-content"
+            className="sr-only fixed top-3 left-3 z-[100] rounded-xl bg-primary px-4 py-3 font-semibold text-primary-foreground focus:not-sr-only"
+          >
+            Skip to content
+          </a>
           <SiteHeader />
           {children}
           <SiteFooter />

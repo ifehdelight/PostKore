@@ -3,37 +3,91 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --primary: #6c4dff;
+  color-scheme: light;
+
+  /* Primitive palette */
+  --violet-600: #6c4dff;
+  --violet-700: #5b3fe8;
+  --violet-50: #f4f1ff;
+  --neutral-0: #ffffff;
+  --neutral-50: #fcfbff;
+  --neutral-100: #f5f3f9;
+  --neutral-200: #e9e6f0;
+  --neutral-500: #625f70;
+  --neutral-950: #191423;
+
+  /* Semantic light theme */
+  --primary: var(--violet-600);
+  --primary-hover: var(--violet-700);
   --primary-foreground: #ffffff;
-  --background: #ffffff;
-  --surface: #fbfbfd;
-  --foreground: #191423;
-  --muted-foreground: #5f5a6b;
-  --border: #e6e2f0;
+  --background: var(--neutral-50);
+  --surface: var(--neutral-0);
+  --surface-muted: var(--neutral-100);
+  --surface-accent: var(--violet-50);
+  --foreground: var(--neutral-950);
+  --muted-foreground: var(--neutral-500);
+  --border: var(--neutral-200);
+  --success: #18764f;
+  --warning: #946200;
+  --destructive: #b42332;
+  --info: #3455a4;
+
+  /* Shared shape and motion */
+  --radius-control: 0.875rem;
+  --radius-card: 1.25rem;
+  --radius-panel: 1.75rem;
+  --duration-fast: 150ms;
+  --duration-normal: 220ms;
 }
 
 .dark {
-  --background: #121118;
-  --surface: #1a1922;
-  --foreground: #f4f2fa;
-  --muted-foreground: #a7a3b8;
-  --border: #2b2938;
+  color-scheme: dark;
+  --primary: #9c88ff;
+  --primary-hover: #b2a3ff;
+  --primary-foreground: #18132a;
+  --background: #15131b;
+  --surface: #1d1a25;
+  --surface-muted: #24212d;
+  --surface-accent: #29233d;
+  --foreground: #f5f2fb;
+  --muted-foreground: #b4afc2;
+  --border: #35313f;
+  --success: #72d3a6;
+  --warning: #f0c46b;
+  --destructive: #ff8994;
+  --info: #9db5ff;
 }
 
 @theme inline {
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-background: var(--background);
   --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-accent: var(--surface-accent);
   --color-foreground: var(--foreground);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-destructive: var(--destructive);
+  --color-info: var(--info);
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
   body {
     @apply bg-background font-sans text-foreground antialiased;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 22%, transparent);
   }
 
   :focus-visible {

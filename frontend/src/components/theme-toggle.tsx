@@ -62,10 +62,11 @@ export function ThemeToggle() {
       type="button"
       onClick={toggleTheme}
       aria-pressed={isMounted ? isDark : undefined}
-      aria-label="Toggle color theme"
+      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+      title={isDark ? "Switch to light theme" : "Switch to dark theme"}
       whileTap={{ scale: 0.96 }}
       transition={{ type: "spring", stiffness: 400, damping: 30 }}
-      className="grid size-10 cursor-pointer place-items-center rounded-xl border border-border bg-surface text-foreground transition-colors hover:border-primary/60 hover:text-primary"
+      className="grid size-11 cursor-pointer place-items-center rounded-xl border border-border bg-surface text-foreground transition-colors hover:border-primary/60 hover:text-primary"
     >
       {isMounted && isDark ? <SunIcon /> : <MoonIcon />}
     </motion.button>

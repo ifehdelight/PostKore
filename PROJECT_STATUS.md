@@ -4,11 +4,11 @@ _Last updated: 2026-12-18_
 
 ## Current phase
 
-Phase 0 — Frontend foundation
+Phase 0 — Frontend foundation and public site
 
 ## Current milestone
 
-Frontend workspace scaffold + Motion setup (Next.js App Router)
+Premium light-first landing-page redesign and visual QA on `redesign/premium-light-theme`
 
 ## Chunk plan
 
@@ -48,15 +48,16 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 
 - Footer chunk: brand lockup, section/account navigation, and approval-principle sign-off. With this, the full `docs/03` §4 landing sequence exists (header → hero → how it works → capabilities → platforms → FAQ → final CTA → footer) and every header/footer anchor resolves. Verified: typecheck + build pass; `/`, `/login`, `/signup` serve HTTP 200 with all section ids present.
 
+- Premium landing-page redesign: added a documented three-layer light/dark token palette, wider editorial layout, approval-first hero, writing-workspace example, reduced repeated card treatment, and clearer platform/API caveats. Kept Inter, the approved violet, brand mark/orbit, and existing section sequence; added skip navigation and explicit theme labels. Updated the product, design, and frontend specs to record proposed neutral values, light-default behavior, and the Motion package/import.
+  - Verified: typecheck and production build pass; production preview returns HTTP 200 with no browser console errors. Checked default-light and persisted dark/light toggle, FAQ expansion, mobile menu/Escape behavior, WCAG AA text/button contrast, and no horizontal overflow at 320px and 390px.
+
 ## In progress
 
-- None. Footer verified, committing it next.
+- None.
 
 ## Pending tasks
 
 - Replace `/login`/`/signup` placeholders with real authentication in a later chunk.
-- Screenshot visual QA across mobile/desktop and light/dark once a browser is available.
-- Visual screenshot QA (mobile/desktop, light/dark) for the scaffold page — no browser binary is available in this Termux environment, so this was verified via served HTML/CSS and build output, not screenshots.
 
 - Git initialised; private remote `ifehdelight/PostKore` created and connected. Initial commit `47d6445` pushed and verified (`main` tracks `origin/main`).
 
@@ -65,7 +66,6 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 ## Known issues / blockers
 
 - None for repository/version-control setup.
-- `docs/03-frontend-specification.md` still says “Framer Motion”; confirmed equivalent to Motion — doc wording to be updated in a later chunk (no duplicate dependency).
 - Network to npm/Google Fonts is flaky (repeated ETIMEDOUT); installs needed retries. Google Fonts fetch failed at build time, hence self-hosted Inter.
 
 ## Latest commit

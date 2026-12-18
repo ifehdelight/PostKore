@@ -71,11 +71,11 @@ export function SiteHeader() {
     <header
       className={`sticky top-0 z-50 transition-[background-color,box-shadow,border-color] duration-200 ${
         isScrolled || isMenuOpen
-          ? "border-b border-border bg-background/90 shadow-[0_8px_30px_rgba(25,20,35,0.06)] backdrop-blur"
-          : "border-b border-transparent bg-background"
+          ? "border-b border-border bg-background/95 shadow-[0_8px_24px_rgba(25,20,35,0.05)] backdrop-blur"
+          : "border-b border-border/70 bg-background"
       }`}
     >
-      <div className="mx-auto grid h-[72px] w-full max-w-5xl grid-cols-[1fr_auto_1fr] items-center px-6">
+      <div className="mx-auto grid h-[72px] w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-5 sm:px-8">
         <Link
           href="/"
           className="flex items-center gap-2.5 justify-self-start"
@@ -93,15 +93,15 @@ export function SiteHeader() {
               className="size-full object-cover"
             />
           </span>
-          <span className="text-xl font-bold tracking-tight">PostKore</span>
+          <span className="text-[1.2rem] font-bold tracking-[-0.04em]">PostKore</span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-1 xl:flex">
           {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="group relative rounded-lg px-3.5 py-2 text-[15px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="group relative rounded-lg px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               {link.label}
               <span
@@ -116,13 +116,13 @@ export function SiteHeader() {
           <div className="hidden items-center gap-2 sm:flex">
             <Link
               href="/login"
-              className="inline-flex cursor-pointer items-center rounded-xl px-4 py-2.5 text-sm font-semibold text-foreground/80 transition-colors hover:bg-surface hover:text-foreground"
+              className="inline-flex min-h-11 cursor-pointer items-center rounded-xl px-4 py-2.5 text-sm font-semibold text-foreground/80 transition-colors hover:bg-surface-muted hover:text-foreground"
             >
               Log in
             </Link>
             <Link
               href="/signup"
-              className="group inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-[box-shadow,transform,opacity] duration-200 hover:-translate-y-px hover:shadow-md hover:opacity-95 active:translate-y-0 active:scale-[0.98]"
+              className="group inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-[box-shadow,transform,background-color] duration-200 hover:-translate-y-px hover:bg-primary-hover hover:shadow-md active:translate-y-0 active:scale-[0.98]"
             >
               Sign up
               <svg
@@ -146,7 +146,7 @@ export function SiteHeader() {
             aria-expanded={isMenuOpen}
             aria-controls="mobile-nav"
             aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-            className="grid size-10 cursor-pointer place-items-center rounded-xl border border-border bg-surface text-foreground transition-colors hover:border-primary/60 hover:text-primary lg:hidden"
+            className="grid size-11 cursor-pointer place-items-center rounded-xl border border-border bg-surface text-foreground transition-colors hover:border-primary/60 hover:text-primary xl:hidden"
           >
             {isMenuOpen ? <CloseIcon /> : <MenuIcon />}
           </button>
@@ -162,22 +162,22 @@ export function SiteHeader() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden border-t border-border bg-background lg:hidden"
+            className="overflow-hidden border-t border-border bg-background xl:hidden"
           >
-            <ul className="mx-auto w-full max-w-5xl px-6 py-3">
+            <ul className="mx-auto w-full max-w-7xl px-5 py-3 sm:px-8">
               {navLinks.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
                     onClick={() => setIsMenuOpen(false)}
-                    className="block rounded-xl px-3 py-3 text-base font-medium transition-colors hover:bg-surface"
+                    className="block min-h-11 rounded-xl px-3 py-3 text-base font-medium transition-colors hover:bg-surface-muted"
                   >
                     {link.label}
                   </Link>
                 </li>
               ))}
             </ul>
-            <div className="mx-auto flex w-full max-w-5xl gap-3 px-6 pb-5">
+            <div className="mx-auto flex w-full max-w-7xl gap-3 px-5 pb-5 sm:px-8">
               <Link
                 href="/login"
                 onClick={() => setIsMenuOpen(false)}
