@@ -42,9 +42,11 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 
 - Platforms chunk: launch-platform cards (X, Instagram Professional, LinkedIn, Facebook Pages, Threads) with brand marks, official-API/permission caveat, and GitHub/GitLab/Drive correctly framed as sources rather than publishing destinations. Verified: typecheck + build pass, section present in prerendered HTML.
 
+- FAQ chunk: accessible accordion (real buttons, `aria-expanded`/`aria-controls`, labelled regions, Motion height) answering only from confirmed rules (approval-before-publishing, review/edit control, AI Persona control, optional account connection) — no pricing/analytics promises. Verified: typecheck + build pass, section present in prerendered HTML.
+
 ## In progress
 
-- None. Platforms verified, committing it next.
+- None. FAQ verified, committing it next.
 
 ## Pending tasks
 
@@ -63,4 +65,4 @@ Frontend workspace scaffold + Motion setup (Next.js App Router)
 
 ## Latest commit
 
-`dc531e0` — feat(landing): add core capabilities section
+`9557dfc` — feat(landing): add platform support section
