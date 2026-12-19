@@ -75,4 +75,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`dcb6930` — feat(landing): rebuild header to agreed clean centred-nav design
+`f5e577a` — fix(landing): give header clusters breathing room with pill nav
