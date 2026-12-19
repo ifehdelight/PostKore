@@ -66,7 +66,7 @@ export function ThemeToggle() {
       title={isDark ? "Switch to light theme" : "Switch to dark theme"}
       whileTap={{ scale: 0.96 }}
       transition={{ type: "spring", stiffness: 400, damping: 30 }}
-      className="grid size-11 cursor-pointer place-items-center rounded-xl border border-border bg-surface text-foreground transition-colors hover:border-primary/60 hover:text-primary"
+      className="grid size-11 cursor-pointer place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
     >
       {isMounted && isDark ? <SunIcon /> : <MoonIcon />}
     </motion.button>

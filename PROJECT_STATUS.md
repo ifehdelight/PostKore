@@ -51,12 +51,15 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 - Premium landing-page redesign: added a documented three-layer light/dark token palette, wider editorial layout, approval-first hero, writing-workspace example, reduced repeated card treatment, and clearer platform/API caveats. Kept Inter, the approved violet, brand mark/orbit, and existing section sequence; added skip navigation and explicit theme labels. Updated the product, design, and frontend specs to record proposed neutral values, light-default behavior, and the Motion package/import.
   - Verified: typecheck and production build pass; production preview returns HTTP 200 with no browser console errors. Checked default-light and persisted dark/light toggle, FAQ expansion, mobile menu/Escape behavior, WCAG AA text/button contrast, and no horizontal overflow at 320px and 390px.
 
+- Header v3 (agreed with owner): clean centred-nav layout on the pulled premium-token system — 80px solid bar, 44px real logo lockup, standard marketing nav (Features / How it works / Pricing / FAQ) visible from `lg`, scrollspy active underlines, ghost theme toggle, mobile menu retained. CTA wording standardised on “Sign up”. Verified: typecheck + build pass, new nav present in prerendered HTML. Note: `#pricing` section is the next chunk (nav link already points to it).
+
 ## In progress
 
-- None.
+- None. Header v3 verified, committing it next.
 
 ## Pending tasks
 
+- Build the Pricing section (`#pricing`) next, then rework the hero together (including “Sign up free” → “Sign up” consistency).
 - Replace `/login`/`/signup` placeholders with real authentication in a later chunk.
 
 - Git initialised; private remote `ifehdelight/PostKore` created and connected. Initial commit `47d6445` pushed and verified (`main` tracks `origin/main`).
@@ -70,4 +73,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`824bea0` — chore(repo): remove skills/docs gitignore and re-track them
+`1bebba1` — Merge pull request #1 from ifehdelight/redesign/premium-light-theme

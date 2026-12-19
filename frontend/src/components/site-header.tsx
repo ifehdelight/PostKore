@@ -7,9 +7,9 @@ import { useEffect, useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 const navLinks = [
+  { label: "Features", href: "#capabilities" },
   { label: "How it works", href: "#how-it-works" },
-  { label: "Capabilities", href: "#capabilities" },
-  { label: "Platforms", href: "#platforms" },
+  { label: "Pricing", href: "#pricing" },
   { label: "FAQ", href: "#faq" },
 ];
 
@@ -48,6 +48,28 @@ function CloseIcon() {
 export function SiteHeader() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [activeHref, setActiveHref] = useState<string | null>(null);
+
+  // Scrollspy: highlight the nav link for the section in the middle of the viewport.
+  useEffect(() => {
+    const sections = navLinks
+      .map((link) => document.getElementById(link.href.slice(1)))
+      .filter((el): el is HTMLElement => el !== null);
+    if (sections.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveHref(`#${entry.target.id}`);
+          }
+        }
+      },
+      { rootMargin: "-40% 0px -55% 0px", threshold: 0 },
+    );
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     function onScroll() {
@@ -71,45 +93,53 @@ export function SiteHeader() {
     <header
       className={`sticky top-0 z-50 transition-[background-color,box-shadow,border-color] duration-200 ${
         isScrolled || isMenuOpen
-          ? "border-b border-border bg-background/95 shadow-[0_8px_24px_rgba(25,20,35,0.05)] backdrop-blur"
-          : "border-b border-border/70 bg-background"
+          ? "border-b border-border bg-surface/95 shadow-[0_8px_24px_rgba(25,20,35,0.05)] backdrop-blur"
+          : "border-b border-border bg-surface"
       }`}
     >
-      <div className="mx-auto grid h-[72px] w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-5 sm:px-8">
+      <div className="mx-auto grid h-20 w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-5 sm:px-8">
         <Link
           href="/"
-          className="flex items-center gap-2.5 justify-self-start"
+          className="flex items-center gap-3 justify-self-start"
           aria-label="PostKore home"
         >
           <span
             aria-hidden="true"
-            className="block size-10 shrink-0 overflow-hidden rounded-[24%] shadow-sm"
+            className="block size-11 shrink-0 overflow-hidden rounded-[24%] shadow-sm"
           >
             <Image
               src="/brand/app-icons/icon-192.png"
               alt=""
-              width={40}
-              height={40}
+              width={44}
+              height={44}
               className="size-full object-cover"
             />
           </span>
-          <span className="text-[1.2rem] font-bold tracking-[-0.04em]">PostKore</span>
+          <span className="text-xl font-bold tracking-tight">PostKore</span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 xl:flex">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="group relative rounded-lg px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              {link.label}
-              <span
-                aria-hidden="true"
-                className="absolute inset-x-3.5 bottom-1 h-0.5 origin-left scale-x-0 rounded-full bg-primary transition-transform duration-200 group-hover:scale-x-100"
-              />
-            </Link>
-          ))}
+        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+          {navLinks.map((link) => {
+            const isActive = activeHref === link.href;
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={isActive ? "true" : undefined}
+                className={`group relative rounded-lg px-3.5 py-2 text-[15px] font-medium transition-colors hover:text-foreground ${
+                  isActive ? "text-foreground" : "text-muted-foreground"
+                }`}
+              >
+                {link.label}
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-x-3.5 bottom-1 h-0.5 origin-left rounded-full bg-primary transition-transform duration-200 group-hover:scale-x-100 ${
+                    isActive ? "scale-x-100" : "scale-x-0"
+                  }`}
+                />
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-2 justify-self-end sm:gap-3">
@@ -146,7 +176,7 @@ export function SiteHeader() {
             aria-expanded={isMenuOpen}
             aria-controls="mobile-nav"
             aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-            className="grid size-11 cursor-pointer place-items-center rounded-xl border border-border bg-surface text-foreground transition-colors hover:border-primary/60 hover:text-primary xl:hidden"
+            className="grid size-11 cursor-pointer place-items-center rounded-xl text-foreground transition-colors hover:bg-surface-muted hover:text-primary lg:hidden"
           >
             {isMenuOpen ? <CloseIcon /> : <MenuIcon />}
           </button>
@@ -162,7 +192,7 @@ export function SiteHeader() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden border-t border-border bg-background xl:hidden"
+            className="overflow-hidden border-t border-border bg-surface lg:hidden"
           >
             <ul className="mx-auto w-full max-w-7xl px-5 py-3 sm:px-8">
               {navLinks.map((link) => (
