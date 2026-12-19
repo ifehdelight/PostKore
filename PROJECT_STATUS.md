@@ -53,9 +53,11 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Header v3 (agreed with owner): clean centred-nav layout on the pulled premium-token system — 80px solid bar, 44px real logo lockup, standard marketing nav (Features / How it works / Pricing / FAQ) visible from `lg`, scrollspy active underlines, ghost theme toggle, mobile menu retained. CTA wording standardised on “Sign up”. Verified: typecheck + build pass, new nav present in prerendered HTML. Note: `#pricing` section is the next chunk (nav link already points to it).
 
+- Header spacing fix (v4): after owner feedback that logo/nav/theme-toggle were crowding each other, restyled following Resend/Vercel/Tokenaires patterns — slimmer 72px bar, smaller 36px logo lockup, centre nav as its own bordered pill capsule with text-roll hover and active-pill scrollspy, pill actions/theme-toggle, and explicit inter-cluster gaps. Verified: typecheck + build pass.
+
 ## In progress
 
-- None. Header v3 verified, committing it next.
+- None. Header v4 verified, committing it next.
 
 ## Pending tasks
 
@@ -73,4 +75,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`1bebba1` — Merge pull request #1 from ifehdelight/redesign/premium-light-theme
+`dcb6930` — feat(landing): rebuild header to agreed clean centred-nav design

@@ -97,62 +97,70 @@ export function SiteHeader() {
           : "border-b border-border bg-surface"
       }`}
     >
-      <div className="mx-auto grid h-20 w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-5 sm:px-8">
+      <div className="mx-auto grid h-[72px] w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-6 px-6 lg:px-10 xl:gap-10">
         <Link
           href="/"
-          className="flex items-center gap-3 justify-self-start"
+          className="flex items-center gap-2.5 justify-self-start"
           aria-label="PostKore home"
         >
           <span
             aria-hidden="true"
-            className="block size-11 shrink-0 overflow-hidden rounded-[24%] shadow-sm"
+            className="block size-9 shrink-0 overflow-hidden rounded-[24%] shadow-sm"
           >
             <Image
               src="/brand/app-icons/icon-192.png"
               alt=""
-              width={44}
-              height={44}
+              width={36}
+              height={36}
               className="size-full object-cover"
             />
           </span>
-          <span className="text-xl font-bold tracking-tight">PostKore</span>
+          <span className="text-lg font-bold tracking-[-0.03em]">PostKore</span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
-          {navLinks.map((link) => {
-            const isActive = activeHref === link.href;
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                aria-current={isActive ? "true" : undefined}
-                className={`group relative rounded-lg px-3.5 py-2 text-[15px] font-medium transition-colors hover:text-foreground ${
-                  isActive ? "text-foreground" : "text-muted-foreground"
-                }`}
-              >
-                {link.label}
-                <span
-                  aria-hidden="true"
-                  className={`absolute inset-x-3.5 bottom-1 h-0.5 origin-left rounded-full bg-primary transition-transform duration-200 group-hover:scale-x-100 ${
-                    isActive ? "scale-x-100" : "scale-x-0"
+        <nav aria-label="Primary" className="hidden lg:block">
+          <div className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-muted p-1.5">
+            {navLinks.map((link) => {
+              const isActive = activeHref === link.href;
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={isActive ? "true" : undefined}
+                  className={`group inline-flex h-9 cursor-pointer items-center rounded-full px-4 text-sm font-medium transition-colors ${
+                    isActive
+                      ? "bg-surface text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
                   }`}
-                />
-              </Link>
-            );
-          })}
+                >
+                  <span className="relative block h-[1.25em] overflow-hidden leading-[1.25em]">
+                    <span className="block transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-full">
+                      {link.label}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 top-full block transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-full"
+                    >
+                      {link.label}
+                    </span>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
         </nav>
 
-        <div className="flex items-center gap-2 justify-self-end sm:gap-3">
-          <div className="hidden items-center gap-2 sm:flex">
+        <div className="flex items-center gap-2.5 justify-self-end sm:gap-3">
+          <div className="hidden items-center gap-2.5 sm:flex">
             <Link
               href="/login"
-              className="inline-flex min-h-11 cursor-pointer items-center rounded-xl px-4 py-2.5 text-sm font-semibold text-foreground/80 transition-colors hover:bg-surface-muted hover:text-foreground"
+              className="inline-flex min-h-11 cursor-pointer items-center rounded-full px-5 py-2.5 text-sm font-semibold text-foreground/80 transition-colors hover:bg-surface-muted hover:text-foreground"
             >
               Log in
             </Link>
             <Link
               href="/signup"
-              className="group inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-[box-shadow,transform,background-color] duration-200 hover:-translate-y-px hover:bg-primary-hover hover:shadow-md active:translate-y-0 active:scale-[0.98]"
+              className="group inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-[box-shadow,transform,background-color] duration-200 hover:-translate-y-px hover:bg-primary-hover hover:shadow-md active:translate-y-0 active:scale-[0.98]"
             >
               Sign up
               <svg
@@ -176,7 +184,7 @@ export function SiteHeader() {
             aria-expanded={isMenuOpen}
             aria-controls="mobile-nav"
             aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-            className="grid size-11 cursor-pointer place-items-center rounded-xl text-foreground transition-colors hover:bg-surface-muted hover:text-primary lg:hidden"
+            className="grid size-10 cursor-pointer place-items-center rounded-full border border-border bg-surface-muted text-foreground transition-colors hover:border-primary/50 hover:text-primary lg:hidden"
           >
             {isMenuOpen ? <CloseIcon /> : <MenuIcon />}
           </button>
@@ -194,7 +202,7 @@ export function SiteHeader() {
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden border-t border-border bg-surface lg:hidden"
           >
-            <ul className="mx-auto w-full max-w-7xl px-5 py-3 sm:px-8">
+            <ul className="mx-auto w-full max-w-7xl px-6 py-3 lg:px-10">
               {navLinks.map((link) => (
                 <li key={link.href}>
                   <Link
@@ -207,18 +215,18 @@ export function SiteHeader() {
                 </li>
               ))}
             </ul>
-            <div className="mx-auto flex w-full max-w-7xl gap-3 px-5 pb-5 sm:px-8">
+            <div className="mx-auto flex w-full max-w-7xl gap-3 px-6 pb-5 lg:px-10">
               <Link
                 href="/login"
                 onClick={() => setIsMenuOpen(false)}
-                className="inline-flex flex-1 items-center justify-center rounded-xl border border-border px-4 py-3 text-sm font-semibold transition-colors hover:bg-surface"
+                className="inline-flex flex-1 items-center justify-center rounded-full border border-border px-4 py-3 text-sm font-semibold transition-colors hover:bg-surface"
               >
                 Log in
               </Link>
               <Link
                 href="/signup"
                 onClick={() => setIsMenuOpen(false)}
-                className="inline-flex flex-1 items-center justify-center rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-95"
+                className="inline-flex flex-1 items-center justify-center rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-95"
               >
                 Sign up
               </Link>
