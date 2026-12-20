@@ -81,4 +81,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`8a2047f` — docs(status): record slim navbar push
+`82e1839` — feat(landing): set floating navbar to 60px total with v5 plate style
