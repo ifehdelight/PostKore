@@ -4,6 +4,7 @@ import Link from "next/link";
 const footerLinks = [
   { label: "How it works", href: "#how-it-works" },
   { label: "Capabilities", href: "#capabilities" },
+  { label: "Pricing", href: "#pricing" },
   { label: "Platforms", href: "#platforms" },
   { label: "FAQ", href: "#faq" },
 ];

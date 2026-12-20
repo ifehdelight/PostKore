@@ -57,9 +57,11 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Header floating-plate rebuild (v5): Slashspace-style sticky plate that is transparent at the top and materialises as a blurred, bordered, rounded-20px plate on scroll (or when the mobile menu opens); 64px inner bar with guaranteed cluster gaps (`gap-5 lg:gap-8`, plate padding `px-4 sm:px-5`), Tokenaires pill-capsule centre nav retained with scrollspy, Log in only from `md` and Sign up from 480px so tablet/mobile clusters cannot crowd, mobile panel restyled as a matching floating card. Verified: typecheck + build pass; served `/` HTML contains the plate/capsule/nav states.
 
+- Slim floating navbar (v6, owner spec): floating plate retained but tightened to 52px mobile / 56px desktop total (`mt-2` + `h-11/sm:h-12`, `rounded-full`), edge-hugging `px-2.5/sm:px-3` with no max-width wrapper, 32px logo with `gap-2`, right cluster ordered Log in (`lg+` only) → theme toggle (`size-9`, `gap-2`) → Sign Up (`h-9`, `px-3.5`, `whitespace-nowrap`, `/signup`). Hamburger menu completely removed (button, panel, state, Escape handler, unused `motion` imports — verified by grep and served HTML). Pricing added to footer links so mobile retains that path; `scroll-padding-top` trimmed to 3.5rem. Verified: typecheck + build pass.
+
 ## In progress
 
-- None. Header v5 verified, committing it next.
+- None. Header v6 verified, committing it next.
 
 ## Pending tasks
 
@@ -77,4 +79,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`c086d88` — feat(landing): rebuild header as floating plate on scroll
+`e1b307b` — docs(status): record floating header push
