@@ -50,9 +50,9 @@ export function SiteHeader() {
     <header className="sticky top-0 z-50">
       <div className="w-full px-3 pb-2 sm:px-6">
         <div
-          className={`mt-3 flex h-12 items-center gap-4 rounded-[20px] px-2.5 transition-[background-color,box-shadow,border-color] duration-300 sm:px-3 lg:gap-6 ${
+          className={`mt-1.5 flex h-12 items-center gap-4 rounded-[20px] px-2.5 transition-[background-color,box-shadow,border-color] duration-300 sm:px-3 lg:gap-6 ${
             isScrolled
-              ? "border border-primary/25 bg-surface-accent/85 shadow-[0_16px_40px_rgba(108,77,255,0.18)] backdrop-blur-xl"
+              ? "border border-primary/15 bg-surface-accent-soft/85 shadow-[0_16px_40px_rgba(66,48,145,0.14)] backdrop-blur-xl"
               : "border border-transparent bg-transparent"
           }`}
         >
@@ -79,7 +79,7 @@ export function SiteHeader() {
           </Link>
 
           <nav aria-label="Primary" className="mx-auto hidden shrink-0 lg:block">
-            <div className="inline-flex items-center gap-1 rounded-full border border-primary/20 bg-surface p-1">
+            <div className="inline-flex items-center gap-1 rounded-full border border-primary/10 bg-surface p-1">
               {navLinks.map((link) => {
                 const isActive = activeHref === link.href;
                 return (

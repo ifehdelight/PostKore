@@ -24,6 +24,7 @@
   --surface: var(--neutral-0);
   --surface-muted: var(--neutral-100);
   --surface-accent: var(--violet-50);
+  --surface-accent-soft: #faf8ff;
   --foreground: var(--neutral-950);
   --muted-foreground: var(--neutral-500);
   --border: var(--neutral-200);
@@ -49,6 +50,7 @@
   --surface: #1d1a25;
   --surface-muted: #24212d;
   --surface-accent: #29233d;
+  --surface-accent-soft: #231e31;
   --foreground: #f5f2fb;
   --muted-foreground: #b4afc2;
   --border: #35313f;
@@ -66,6 +68,7 @@
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
   --color-surface-accent: var(--surface-accent);
+  --color-surface-accent-soft: var(--surface-accent-soft);
   --color-foreground: var(--foreground);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
@@ -79,7 +82,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 4.25rem;
+    scroll-padding-top: 3.875rem;
   }
 
   body {
