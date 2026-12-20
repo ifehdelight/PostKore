@@ -48,7 +48,13 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50">
-      <div className="w-full px-1.5 pb-2 sm:px-3">
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-0 top-0 h-full transition-opacity duration-300 ${
+          isScrolled ? "bg-background/70 opacity-100 backdrop-blur-xl" : "opacity-0"
+        }`}
+      />
+      <div className="relative w-full px-1.5 pb-2 sm:px-3">
         <div
           className={`mt-1.5 flex h-12 items-center gap-4 rounded-[20px] px-2.5 transition-[background-color,box-shadow,border-color] duration-300 sm:px-3 lg:gap-6 ${
             isScrolled

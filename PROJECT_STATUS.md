@@ -83,9 +83,11 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Demo 2 (platforms, Symmetry-inspired): added `platform-demo.tsx` at the bottom of the Capabilities section (static writing-workspace article and list untouched) — pastel panel with layered drifting platform cards behind a central preview, interactive platform tabs (`aria-pressed`) that swap the preview format (X thread / Instagram media+caption / LinkedIn article / Facebook page+link / Threads reply), spring Approved stamp, and a calendar strip with Wed 9:00 AM highlighted. Mechanics deliberately differ from Demo 1 (no browser chrome/loop/pause/progress; scroll-arrive + drift + tab-driven). Reduced motion renders static fan with instant swaps. Verified: typecheck + build pass; served `/` contains Demo 2 tabs/calendar/stamp with the static article and Demo 1 intact.
 
+- Navbar/demo mobile fixes: (1) frosted top backing layer added behind the floating plate (`bg-background/70` + blur, opacity tied to scroll state, `pointer-events-none`) so scrolled content can no longer peek through the 6px top gap; (2) tabs row gained `mb-5` and scene `mt-4` removed, Threads fan card nudged down (`top-[13%]`→`16%`) so no pill is covered; (3) Threads icon replaced with the proper filled Threads glyph (Simple Icons path, `currentColor`, `shrink-0`) and tab icons now render monochrome-white when active (Instagram/Facebook/LinkedIn gained `monochrome` variants; colourful icons kept on fan/badge); (4) preview header meta wrapper is `flex-1`, Instagram meta shortened to “Photo post”, badge padding tightened, status line `whitespace-nowrap` at 11px, calendar strip spacing `mt-2`→`mt-4`. Verified: typecheck + build pass; served HTML/bundles contain the backing layer, new Threads path, spacing and nowrap classes.
+
 ## In progress
 
-- None. Demo 2 verified, committing it next.
+- None. Navbar/demo fixes verified, committing them next.
 
 ## Pending tasks
 
@@ -103,4 +105,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`c01eafe` — feat(landing): add symmetry-style platform demo in capabilities
+`c54b679` — docs(status): record demo two push

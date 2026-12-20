@@ -21,7 +21,7 @@ const platforms: {
   meta: string;
 }[] = [
   { id: "x", name: "X", tint: "#F0EFEC", icon: <XIcon className="size-5 text-foreground" />, meta: "Thread · 3 posts" },
-  { id: "instagram", name: "Instagram", tint: "#FFF1E6", icon: <InstagramIcon className="size-6" />, meta: "Photo · caption" },
+  { id: "instagram", name: "Instagram", tint: "#FFF1E6", icon: <InstagramIcon className="size-6" />, meta: "Photo post" },
   { id: "linkedin", name: "LinkedIn", tint: "#EAF2FD", icon: <LinkedInIcon className="size-6" />, meta: "Article post" },
   { id: "facebook", name: "Facebook", tint: "#EAF1FE", icon: <FacebookIcon className="size-6" />, meta: "Page · link preview" },
   { id: "threads", name: "Threads", tint: "#F3F0FF", icon: <ThreadsIcon className="size-6" />, meta: "Thread · replies open" },
@@ -32,7 +32,7 @@ const fanPositions = [
   { className: "left-[18%] top-[70%] hidden sm:block", rotate: -4, amp: 10, period: 7, delay: 0.6 },
   { className: "left-[84%] top-[24%] hidden md:block", rotate: 7, amp: 9, period: 6.5, delay: 0.3 },
   { className: "left-[82%] top-[72%] hidden sm:block", rotate: 4, amp: 7, period: 7.5, delay: 0.9 },
-  { className: "left-[50%] top-[13%] hidden lg:block", rotate: 1, amp: 6, period: 8, delay: 1.2 },
+  { className: "left-[50%] top-[16%] hidden lg:block", rotate: 1, amp: 6, period: 8, delay: 1.2 },
 ];
 
 const calendarDays = [
@@ -116,6 +116,21 @@ function PreviewBody({ platformId }: { platformId: PlatformId }) {
   }
 }
 
+function renderTabIcon(platformId: PlatformId, isActive: boolean) {
+  switch (platformId) {
+    case "instagram":
+      return <InstagramIcon className="size-4" monochrome={isActive} />;
+    case "linkedin":
+      return <LinkedInIcon className="size-4" monochrome={isActive} />;
+    case "facebook":
+      return <FacebookIcon className="size-4" monochrome={isActive} />;
+    case "threads":
+      return <ThreadsIcon className="size-4" />;
+    default:
+      return <XIcon className="size-4" />;
+  }
+}
+
 export function PlatformDemo() {
   const shouldReduceMotion = useReducedMotion();
   const [activeId, setActiveId] = useState<PlatformId>("x");
@@ -140,7 +155,7 @@ export function PlatformDemo() {
         <div
           role="group"
           aria-label="Choose platform preview"
-          className="mt-7 flex flex-wrap justify-center gap-2"
+          className="mt-7 mb-5 flex flex-wrap justify-center gap-2"
         >
           {platforms.map((platform) => {
             const isActive = platform.id === activeId;
@@ -156,7 +171,7 @@ export function PlatformDemo() {
                     : "border-border bg-surface text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {platform.icon}
+                {renderTabIcon(platform.id, isActive)}
                 {platform.name}
               </button>
             );
@@ -164,7 +179,7 @@ export function PlatformDemo() {
         </div>
 
         {/* Layered card scene */}
-        <div className="relative mx-auto mt-4 h-[340px] w-full max-w-[620px] sm:h-[380px]">
+        <div className="relative mx-auto h-[340px] w-full max-w-[620px] sm:h-[380px]">
           {platforms.map((platform, index) => {
             const fan = fanPositions[index];
             return (
@@ -231,11 +246,11 @@ export function PlatformDemo() {
                     className="size-full object-cover"
                   />
                 </span>
-                <span className="min-w-0">
+                <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold">PostKore</span>
                   <span className="block truncate text-xs text-muted-foreground">{active.meta}</span>
                 </span>
-                <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full bg-surface-muted px-2.5 py-1 text-[11px] font-semibold">
+                <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-semibold">
                   {active.icon}
                   {active.name}
                 </span>
@@ -265,7 +280,7 @@ export function PlatformDemo() {
                         ? { duration: 0 }
                         : { type: "spring", stiffness: 300, damping: 20 }
                     }
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold"
+                    className="inline-flex items-center gap-1.5 text-[11px] font-semibold whitespace-nowrap sm:text-xs"
                   >
                     <span className="grid size-5 place-items-center rounded-full bg-[#DCFCE7] text-[#166534] dark:bg-[#123524] dark:text-[#86EFAC]">
                       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="size-3">
@@ -281,7 +296,7 @@ export function PlatformDemo() {
         </div>
 
         {/* Calendar strip */}
-        <div aria-hidden="true" className="mt-2 flex justify-center">
+        <div aria-hidden="true" className="mt-4 flex justify-center">
           <div className="inline-flex gap-1 rounded-2xl border border-border bg-surface p-1.5 shadow-sm">
             {calendarDays.map((day) => (
               <span
