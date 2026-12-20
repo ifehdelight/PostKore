@@ -107,4 +107,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`c805dee` — docs(status): record navbar demo fixes push
+`639b3d4` — fix(landing): uniform calendar strip with time pill below
