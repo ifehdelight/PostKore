@@ -89,4 +89,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`2b6fb4d` — docs(status): record midway tint push
+`4ad2ea1` — fix(landing): halve floating header side margins
