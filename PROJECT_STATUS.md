@@ -55,9 +55,11 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Header spacing fix (v4): after owner feedback that logo/nav/theme-toggle were crowding each other, restyled following Resend/Vercel/Tokenaires patterns — slimmer 72px bar, smaller 36px logo lockup, centre nav as its own bordered pill capsule with text-roll hover and active-pill scrollspy, pill actions/theme-toggle, and explicit inter-cluster gaps. Verified: typecheck + build pass.
 
+- Header floating-plate rebuild (v5): Slashspace-style sticky plate that is transparent at the top and materialises as a blurred, bordered, rounded-20px plate on scroll (or when the mobile menu opens); 64px inner bar with guaranteed cluster gaps (`gap-5 lg:gap-8`, plate padding `px-4 sm:px-5`), Tokenaires pill-capsule centre nav retained with scrollspy, Log in only from `md` and Sign up from 480px so tablet/mobile clusters cannot crowd, mobile panel restyled as a matching floating card. Verified: typecheck + build pass; served `/` HTML contains the plate/capsule/nav states.
+
 ## In progress
 
-- None. Header v4 verified, committing it next.
+- None. Header v5 verified, committing it next.
 
 ## Pending tasks
 
@@ -75,4 +77,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`f5e577a` — fix(landing): give header clusters breathing room with pill nav
+`addd348` — docs(status): record header spacing fix push

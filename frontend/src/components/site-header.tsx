@@ -90,19 +90,20 @@ export function SiteHeader() {
   }, [isMenuOpen]);
 
   return (
-    <header
-      className={`sticky top-0 z-50 transition-[background-color,box-shadow,border-color] duration-200 ${
-        isScrolled || isMenuOpen
-          ? "border-b border-border bg-surface/95 shadow-[0_8px_24px_rgba(25,20,35,0.05)] backdrop-blur"
-          : "border-b border-border bg-surface"
-      }`}
-    >
-      <div className="mx-auto grid h-[72px] w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-6 px-6 lg:px-10 xl:gap-10">
-        <Link
-          href="/"
-          className="flex items-center gap-2.5 justify-self-start"
-          aria-label="PostKore home"
+    <header className="sticky top-0 z-50">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div
+          className={`mt-3 flex h-16 items-center gap-5 px-4 transition-[background-color,box-shadow,border-color] duration-300 sm:px-5 lg:gap-8 ${
+            isScrolled || isMenuOpen
+              ? "rounded-[20px] border border-border bg-surface/85 shadow-[0_16px_40px_rgba(25,20,35,0.10)] backdrop-blur-xl"
+              : "border border-transparent bg-transparent"
+          }`}
         >
+          <Link
+            href="/"
+            className="flex shrink-0 items-center gap-2.5"
+            aria-label="PostKore home"
+          >
           <span
             aria-hidden="true"
             className="block size-9 shrink-0 overflow-hidden rounded-[24%] shadow-sm"
@@ -118,7 +119,7 @@ export function SiteHeader() {
           <span className="text-lg font-bold tracking-[-0.03em]">PostKore</span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden lg:block">
+        <nav aria-label="Primary" className="mx-auto hidden shrink-0 lg:block">
           <div className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-muted p-1.5">
             {navLinks.map((link) => {
               const isActive = activeHref === link.href;
@@ -150,17 +151,17 @@ export function SiteHeader() {
           </div>
         </nav>
 
-        <div className="flex items-center gap-2.5 justify-self-end sm:gap-3">
-          <div className="hidden items-center gap-2.5 sm:flex">
+        <div className="ml-auto flex shrink-0 items-center gap-2.5 sm:gap-3 lg:ml-0">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <Link
               href="/login"
-              className="inline-flex min-h-11 cursor-pointer items-center rounded-full px-5 py-2.5 text-sm font-semibold text-foreground/80 transition-colors hover:bg-surface-muted hover:text-foreground"
+              className="hidden min-h-11 cursor-pointer items-center rounded-full px-5 py-2.5 text-sm font-semibold text-foreground/80 transition-colors hover:bg-surface-muted hover:text-foreground md:inline-flex"
             >
               Log in
             </Link>
             <Link
               href="/signup"
-              className="group inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-[box-shadow,transform,background-color] duration-200 hover:-translate-y-px hover:bg-primary-hover hover:shadow-md active:translate-y-0 active:scale-[0.98]"
+              className="group hidden min-h-11 cursor-pointer items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-[box-shadow,transform,background-color] duration-200 hover:-translate-y-px hover:bg-primary-hover hover:shadow-md active:translate-y-0 active:scale-[0.98] min-[480px]:inline-flex"
             >
               Sign up
               <svg
@@ -189,7 +190,7 @@ export function SiteHeader() {
             {isMenuOpen ? <CloseIcon /> : <MenuIcon />}
           </button>
         </div>
-      </div>
+        </div>
 
       <AnimatePresence initial={false}>
         {isMenuOpen && (
@@ -200,9 +201,9 @@ export function SiteHeader() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden border-t border-border bg-surface lg:hidden"
+            className="mt-2 overflow-hidden rounded-[20px] border border-border bg-surface shadow-[0_16px_40px_rgba(25,20,35,0.10)] lg:hidden"
           >
-            <ul className="mx-auto w-full max-w-7xl px-6 py-3 lg:px-10">
+            <ul className="w-full px-4 py-3 sm:px-5">
               {navLinks.map((link) => (
                 <li key={link.href}>
                   <Link
@@ -215,7 +216,7 @@ export function SiteHeader() {
                 </li>
               ))}
             </ul>
-            <div className="mx-auto flex w-full max-w-7xl gap-3 px-6 pb-5 lg:px-10">
+            <div className="flex w-full gap-3 px-4 pb-5 sm:px-5">
               <Link
                 href="/login"
                 onClick={() => setIsMenuOpen(false)}
@@ -234,6 +235,7 @@ export function SiteHeader() {
           </motion.nav>
         )}
       </AnimatePresence>
+      </div>
     </header>
   );
 }
