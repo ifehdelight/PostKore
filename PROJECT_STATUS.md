@@ -79,4 +79,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`e1b307b` — docs(status): record floating header push
+`526c159` — feat(landing): slim floating navbar, remove hamburger, edge Sign Up
