@@ -69,9 +69,11 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Header side margins halved (v11): owner applied the same halving to left/right floating insets — container `px-3` (12px) → `px-1.5` (6px) mobile and `sm:px-6` (24px) → `sm:px-3` (12px) desktop. Plate, tint, heights unchanged (top 6px, plate 48px, bottom 8px; 62px total). Verified: typecheck + build pass, served HTML contains `px-1.5` and `mt-1.5`.
 
+- Hero rebuild (agreed with owner): headline “Write once. Sound like you, everywhere.” (pill badge removed), category/approval sub-headline, CTA standardised to “Sign up” (hero + final CTA; “Start for free” removed everywhere), and the orbit visual replaced by a living workspace demo (`hero-demo.tsx`) — browser-framed Create workspace looping Idea → AI Draft → Platform Preview → Approve/Schedule with Post Route progress segments, Pause demo control, and a static Approved state under reduced motion. `hero-visual.tsx` deleted. Verified: typecheck + build pass; served `/` contains the new headline, Sign up CTA, and demo controls/labels, with old headline/badge/CTA text gone.
+
 ## In progress
 
-- None. Header v11 verified, committing it next.
+- None. Hero rebuild verified, committing it next.
 
 ## Pending tasks
 
@@ -89,4 +91,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`4ad2ea1` — fix(landing): halve floating header side margins
+`51eabc2` — docs(status): record halved side margins push

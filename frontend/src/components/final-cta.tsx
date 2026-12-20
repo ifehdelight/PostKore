@@ -28,7 +28,7 @@ export function FinalCta() {
                   href="/signup"
                   className="group inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-xl bg-primary px-6 py-3 text-base font-semibold text-primary-foreground shadow-sm transition-[box-shadow,transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-md active:translate-y-0 active:scale-[0.98]"
                 >
-                  Start for free
+                  Sign up
                   <svg
                     aria-hidden="true"
                     viewBox="0 0 24 24"

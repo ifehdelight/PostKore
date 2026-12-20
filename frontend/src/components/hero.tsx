@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { HeroVisual } from "@/components/hero-visual";
+import { HeroDemo } from "@/components/hero-demo";
 import { MotionEntrance } from "@/components/motion-entrance";
 
 export function Hero() {
@@ -16,22 +16,20 @@ export function Hero() {
       <div className="relative mx-auto grid w-full max-w-7xl items-center gap-9 px-5 pt-14 pb-16 sm:px-8 sm:pt-20 sm:pb-24 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:pt-24 lg:pb-28">
         <div>
           <MotionEntrance delay={0.05}>
-            <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-surface px-3.5 py-2 text-sm font-semibold text-primary shadow-sm">
-              <span aria-hidden="true" className="size-2 rounded-full bg-primary" />
-              Your voice stays yours
-            </p>
             <h1
               id="hero-heading"
-              className="max-w-[13ch] text-[2.9rem] leading-[1.04] font-semibold tracking-[-0.055em] text-balance sm:text-6xl lg:text-[4.5rem]"
+              className="max-w-[15ch] text-[2.9rem] leading-[1.04] font-semibold tracking-[-0.055em] text-balance sm:text-6xl lg:text-[4.5rem]"
             >
-              Make every post sound like you.
+              <span className="block">Write once.</span>
+              <span className="block">Sound like you, everywhere.</span>
             </h1>
           </MotionEntrance>
           <MotionEntrance delay={0.18}>
             <p className="mt-6 max-w-[38rem] text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-              Plan, write, and publish across your connected accounts with AI
-              that helps shape your ideas. Review every word before anything
-              goes out.
+              PostKore is an AI-powered social media workspace to plan, create,
+              schedule, and publish across your connected accounts — drafted
+              in your voice, previewed for each platform, and published only
+              after you approve.
             </p>
           </MotionEntrance>
           <MotionEntrance delay={0.3}>
@@ -40,7 +38,7 @@ export function Hero() {
                 href="/signup"
                 className="group inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-xl bg-primary px-6 py-3 text-base font-semibold text-primary-foreground shadow-[0_10px_24px_rgba(108,77,255,0.24)] transition-[box-shadow,transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-[0_14px_30px_rgba(108,77,255,0.3)] active:translate-y-0 active:scale-[0.98]"
               >
-                Start for free
+                Sign up
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 24 24"
@@ -69,7 +67,7 @@ export function Hero() {
                   strokeLinejoin="round"
                   className="size-4.5 transition-transform duration-200 group-hover:translate-y-0.5"
                 >
-                  <path d="M12 5v14M6 13l6 6 6-6" />
+                  <path d="M12 5v14M6 13l6 6-6 6" />
                 </svg>
               </Link>
             </div>
@@ -84,7 +82,9 @@ export function Hero() {
             </p>
           </MotionEntrance>
         </div>
-        <HeroVisual />
+        <div className="min-w-0">
+          <HeroDemo />
+        </div>
       </div>
       <div className="relative border-y border-border/80 bg-surface/75">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-4 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-8">
