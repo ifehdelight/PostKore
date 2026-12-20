@@ -95,4 +95,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`d4fa82b` — docs(status): record centred hero push
+`9aafb80` — feat(landing): warm paper background with soft hero texture
