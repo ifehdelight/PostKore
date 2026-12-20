@@ -83,4 +83,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`e594d38` — docs(status): record 60px header push
+`12e99de` — fix(landing): add floating plate breathing room and shrink signup
