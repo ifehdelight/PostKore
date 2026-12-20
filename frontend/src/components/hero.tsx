@@ -51,33 +51,38 @@ export function Hero() {
                 Sign up
                 <svg
                   aria-hidden="true"
+                  width={16}
+                  height={16}
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2.2"
+                  strokeWidth={2}
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="size-3.5 transition-transform duration-200 group-hover:translate-x-1"
+                  className="size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1"
                 >
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
               </Link>
               <Link
                 href="#how-it-works"
-                className="group inline-flex h-[38px] cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-surface px-4 text-[13px] font-semibold whitespace-nowrap transition-[border-color,transform,background-color] duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-surface-accent active:translate-y-0"
+                className="group inline-flex h-[38px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 text-[13px] font-semibold whitespace-nowrap transition-[border-color,transform,background-color] duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-surface-accent active:translate-y-0"
               >
                 See how it works
                 <svg
                   aria-hidden="true"
+                  width={16}
+                  height={16}
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2.2"
+                  strokeWidth={2}
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="size-3.5 transition-transform duration-200 group-hover:translate-y-0.5"
+                  className="size-4 shrink-0 transition-transform duration-200 group-hover:translate-y-0.5"
                 >
-                  <path d="M12 5v14M6 13l6 6-6 6" />
+                  <path d="M12 5v14" />
+                  <path d="M5 12l7 7 7-7" />
                 </svg>
               </Link>
             </div>

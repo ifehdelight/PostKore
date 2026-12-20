@@ -79,9 +79,11 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Typo/consistency pass + hero button reduction: full landing copy scanned (no misspellings or doubled words found; British spellings “organise/personalise” match the docs and were kept). Fixed three unspaced em-dashes (`workflow—not`, `detail—and`, `publish—with` → spaced) and polished the demo aria-label. Hero buttons reduced ~20% per owner request: 48px → 38px tall (`h-[38px]`), primary padding 24px → 19px, secondary 20px → 16px, text 16px → 13px, arrows 18px → 14px (final-CTA buttons untouched until that section’s chunk). Verified: typecheck + build pass, no unspaced em-dashes remain in components, served HTML shows the 38px buttons.
 
+- Hero down-arrow fix: “See how it works” icon replaced with the owner-specified clean two-path SVG (`M12 5v14` + `M5 12l7 7 7-7`), 16px, stroke 2, `currentColor`, `shrink-0`; Sign Up arrow matched to 16px/stroke 2. Button now `inline-flex items-center justify-center gap-2 whitespace-nowrap`. No icon library in the project (checked), so inline SVG per spec. Button text/shape/colors/behaviour unchanged. Verified: typecheck + build pass, both arrow paths present in served HTML, old combined path gone.
+
 ## In progress
 
-- None. Typo pass + button reduction verified, committing it next.
+- None. Arrow fix verified, committing it next.
 
 ## Pending tasks
 
@@ -99,4 +101,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`e5fe225` — fix(landing): shrink hero buttons 20 percent and polish copy
+`68ba61d` — docs(status): record typo pass and button reduction push
