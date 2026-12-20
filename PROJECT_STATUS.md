@@ -105,4 +105,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`c54b679` — docs(status): record demo two push
+`f91c010` — fix(landing): navbar backing layer and platform demo spacing icons
