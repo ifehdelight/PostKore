@@ -137,7 +137,7 @@ export function PlatformDemo() {
   const active = platforms.find((platform) => platform.id === activeId) ?? platforms[0];
 
   return (
-    <div className="relative overflow-hidden rounded-[28px] border border-border bg-surface-accent px-4 py-10 sm:px-8 sm:py-12">
+    <div className="relative overflow-hidden rounded-[28px] border border-border bg-surface-accent px-4 pt-10 pb-8 sm:px-8 sm:pt-12 sm:pb-10">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute top-[-8rem] left-1/2 size-[28rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(108,77,255,0.16),transparent_68%)]"
@@ -296,12 +296,12 @@ export function PlatformDemo() {
         </div>
 
         {/* Calendar strip */}
-        <div aria-hidden="true" className="mt-4 flex justify-center">
-          <div className="inline-flex gap-1 rounded-2xl border border-border bg-surface p-1.5 shadow-sm">
+        <div aria-hidden="true" className="mt-4 flex flex-col items-center px-2 sm:px-3">
+          <div className="grid w-full max-w-[480px] grid-cols-7 items-stretch gap-1 rounded-2xl border border-border bg-surface px-1.5 py-2 shadow-sm">
             {calendarDays.map((day) => (
               <span
                 key={day.day}
-                className={`w-11 rounded-xl px-1 py-2 text-center sm:w-14 ${
+                className={`rounded-xl px-1 py-2 text-center sm:py-2.5 ${
                   day.isScheduled
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground"
@@ -311,12 +311,13 @@ export function PlatformDemo() {
                   {day.day}
                 </span>
                 <span className="mt-0.5 block text-sm font-semibold">{day.date}</span>
-                {day.isScheduled && (
-                  <span className="mt-0.5 block text-[10px] font-medium">9:00 AM</span>
-                )}
               </span>
             ))}
           </div>
+          <span className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-primary">
+            <span className="size-1.5 rounded-full bg-primary" />
+            9:00 AM
+          </span>
         </div>
       </div>
     </div>

@@ -85,9 +85,11 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Navbar/demo mobile fixes: (1) frosted top backing layer added behind the floating plate (`bg-background/70` + blur, opacity tied to scroll state, `pointer-events-none`) so scrolled content can no longer peek through the 6px top gap; (2) tabs row gained `mb-5` and scene `mt-4` removed, Threads fan card nudged down (`top-[13%]`→`16%`) so no pill is covered; (3) Threads icon replaced with the proper filled Threads glyph (Simple Icons path, `currentColor`, `shrink-0`) and tab icons now render monochrome-white when active (Instagram/Facebook/LinkedIn gained `monochrome` variants; colourful icons kept on fan/badge); (4) preview header meta wrapper is `flex-1`, Instagram meta shortened to “Photo post”, badge padding tightened, status line `whitespace-nowrap` at 11px, calendar strip spacing `mt-2`→`mt-4`. Verified: typecheck + build pass; served HTML/bundles contain the backing layer, new Threads path, spacing and nowrap classes.
 
+- Calendar strip fix: 7-day row rebuilt as a single `grid-cols-7 items-stretch` container (`px-1.5 py-2`, `max-w-[480px]`) inside a `px-2/sm:px-3` wrapper with `mt-4` separation from the preview card; Wed 16 tile is now uniform height with all corners rounded and text centred; the 9:00 AM label moved out of the tile into a centred nowrap pill directly underneath the row; panel bottom padding trimmed (`pb-8/sm:pb-10`). Verified: typecheck + build pass, served HTML contains the grid strip and time pill.
+
 ## In progress
 
-- None. Navbar/demo fixes verified, committing them next.
+- None. Calendar strip fix verified, committing it next.
 
 ## Pending tasks
 
@@ -105,4 +107,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`f91c010` — fix(landing): navbar backing layer and platform demo spacing icons
+`c805dee` — docs(status): record navbar demo fixes push
