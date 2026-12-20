@@ -73,9 +73,11 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Hero centring pass: layout changed to centred copy over a centred demo (`max-w-3xl`), headline reduced to `text-4xl/sm:text-5xl/lg:text-6xl`, “you” italicised with real Inter italic faces imported, hyphenated wording removed (“AI-powered” → “uses AI…”) plus `hyphens-none` on the H1. Verified: typecheck + build pass, served HTML contains the italic/centred/smaller headline and no “AI-powered”.
 
+- Background/looks pass (warm paper canvas): light neutral tokens warmed (`#FCFBFF`→`#FBFAF8` background, `#F5F3F9`→`#F4F2EE` muted, `#E9E6F0`→`#E8E3DC` borders, ink `#191423`→`#211D26`, secondary `#625F70`→`#6B665E`), hero softened texture strengthened (corner glows 12%/7% → 18%/10%, new centred glow behind the demo, faint violet dot grid at the top fading out), browser `themeColor` matched, and `docs/02` §2.2 updated to the warm values. Dark tokens unchanged. Verified: typecheck + build pass, warm tokens in built CSS, dot-grid/glow classes in served HTML.
+
 ## In progress
 
-- None. Hero centring verified, committing it next.
+- None. Warm paper pass verified, committing it next.
 
 ## Pending tasks
 
@@ -93,4 +95,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`acddf58` — feat(landing): centre hero, reduce headline, italic emphasis
+`d4fa82b` — docs(status): record centred hero push

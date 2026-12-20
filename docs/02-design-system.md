@@ -83,12 +83,12 @@ Choose neutral values that maintain readable contrast in both light and
 dark themes. Do not introduce a large collection of decorative colours
 without a clear purpose.
 
-The current frontend implementation proposes `#FCFBFF` for the page
-background, `#FFFFFF` for the main surface, `#F5F3F9` for the muted
-surface, `#E9E6F0` for borders, `#191423` for primary text, and `#625F70`
-for secondary text. These are implementation values for visual review,
-not locked brand decisions. They are defined as primitive and semantic
-tokens in `frontend/src/app/globals.css`.
+The current frontend implementation proposes a warm paper canvas:
+`#FBFAF8` for the page background, `#FFFFFF` for the main surface,
+`#F4F2EE` for the muted surface, `#E8E3DC` for borders, `#211D26` for
+primary text, and `#6B665E` for secondary text. These are implementation
+values for visual review, not locked brand decisions. They are defined as
+primitive and semantic tokens in `frontend/src/app/globals.css`.
 
 ### 2.3 Semantic colours
 

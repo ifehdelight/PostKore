@@ -7,11 +7,19 @@ export function Hero() {
     <section aria-labelledby="hero-heading" className="relative overflow-hidden">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-56 right-[-8rem] size-[38rem] rounded-full bg-[radial-gradient(circle,rgba(108,77,255,0.12),transparent_68%)]"
+        className="pointer-events-none absolute -top-56 right-[-8rem] size-[38rem] rounded-full bg-[radial-gradient(circle,rgba(108,77,255,0.18),transparent_68%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-48 left-[-10rem] size-[30rem] rounded-full bg-[radial-gradient(circle,rgba(108,77,255,0.07),transparent_68%)]"
+        className="pointer-events-none absolute -bottom-48 left-[-10rem] size-[30rem] rounded-full bg-[radial-gradient(circle,rgba(108,77,255,0.10),transparent_68%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 [background-image:radial-gradient(rgba(108,77,255,0.10)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_top,black,transparent_65%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-[42%] left-1/2 size-[36rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(108,77,255,0.14),transparent_68%)]"
       />
       <div className="relative mx-auto flex w-full max-w-7xl flex-col items-center px-5 pt-14 pb-16 text-center sm:px-8 sm:pt-20 sm:pb-24 lg:pt-24 lg:pb-28">
         <div className="mx-auto w-full max-w-3xl">

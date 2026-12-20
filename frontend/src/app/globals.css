@@ -10,11 +10,11 @@
   --violet-700: #5b3fe8;
   --violet-50: #f4f1ff;
   --neutral-0: #ffffff;
-  --neutral-50: #fcfbff;
-  --neutral-100: #f5f3f9;
-  --neutral-200: #e9e6f0;
-  --neutral-500: #625f70;
-  --neutral-950: #191423;
+  --neutral-50: #fbfaf8;
+  --neutral-100: #f4f2ee;
+  --neutral-200: #e8e3dc;
+  --neutral-500: #6b665e;
+  --neutral-950: #211d26;
 
   /* Semantic light theme */
   --primary: var(--violet-600);

@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#fcfbff",
+  themeColor: "#fbfaf8",
 };
 
 // Light mode is the default; dark mode only when the user has chosen it.
