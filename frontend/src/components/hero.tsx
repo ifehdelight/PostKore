@@ -29,7 +29,7 @@ export function Hero() {
           <MotionEntrance delay={0.18}>
             <p className="mx-auto mt-6 max-w-[38rem] text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
               PostKore uses AI to help you plan, create, schedule, and publish
-              across your connected accounts — drafted in your voice,
+              across your connected accounts, drafted in your voice,
               previewed for each platform, and published only after you
               approve.
             </p>
