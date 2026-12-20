@@ -99,4 +99,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`adf9d4f` — docs(status): record login line removal push
+`e5fe225` — fix(landing): shrink hero buttons 20 percent and polish copy
