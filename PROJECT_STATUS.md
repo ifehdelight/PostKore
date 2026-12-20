@@ -93,4 +93,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`c04526f` — docs(status): record hero rebuild push
+`acddf58` — feat(landing): centre hero, reduce headline, italic emphasis
