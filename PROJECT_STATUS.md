@@ -87,4 +87,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`16df473` — docs(status): record header tint push
+`0393240` — fix(landing): midway header tint and halved top margin
