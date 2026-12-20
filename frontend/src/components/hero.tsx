@@ -81,15 +81,6 @@ export function Hero() {
                 </svg>
               </Link>
             </div>
-            <p className="mt-4 text-sm text-muted-foreground">
-              Already using PostKore?{" "}
-              <Link
-                href="/login"
-                className="font-semibold text-primary underline-offset-4 hover:underline"
-              >
-                Log in
-              </Link>
-            </p>
           </MotionEntrance>
         </div>
         <div className="mt-14 w-full min-w-0 max-w-3xl sm:mt-16">

@@ -75,9 +75,11 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Background/looks pass (warm paper canvas): light neutral tokens warmed (`#FCFBFF`→`#FBFAF8` background, `#F5F3F9`→`#F4F2EE` muted, `#E9E6F0`→`#E8E3DC` borders, ink `#191423`→`#211D26`, secondary `#625F70`→`#6B665E`), hero softened texture strengthened (corner glows 12%/7% → 18%/10%, new centred glow behind the demo, faint violet dot grid at the top fading out), browser `themeColor` matched, and `docs/02` §2.2 updated to the warm values. Dark tokens unchanged. Verified: typecheck + build pass, warm tokens in built CSS, dot-grid/glow classes in served HTML.
 
+- Hero login line removed at owner request (“Already using PostKore? Log in” deleted from `hero.tsx`; Log in remains in header at `lg+` and in the footer). Verified: typecheck + build pass, text absent from source.
+
 ## In progress
 
-- None. Warm paper pass verified, committing it next.
+- None. Login-line removal verified, committing it next.
 
 ## Pending tasks
 
@@ -95,4 +97,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`9aafb80` — feat(landing): warm paper background with soft hero texture
+`5b20ebd` — docs(status): record warm paper push
