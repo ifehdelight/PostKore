@@ -82,11 +82,11 @@
 @layer components {
   .capability-card {
     position: sticky;
-    top: calc(224px + var(--stack-index, 0) * 11px);
+    top: calc(224px + var(--stack-index, 0) * 22px);
   }
   @media (min-width: 640px) {
     .capability-card {
-      top: calc(210px + var(--stack-index, 0) * 11px);
+      top: calc(210px + var(--stack-index, 0) * 22px);
     }
   }
 }
