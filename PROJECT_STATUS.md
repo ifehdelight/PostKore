@@ -61,9 +61,11 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Header height correction (v7): owner approved raising the over-reduced bar to exactly **60px total** (`mt-3` 12px + plate `h-12` 48px at all widths) and restoring the v5 floating-plate look on scroll (`rounded-[20px]`, border, `bg-surface/85`, blur, shadow; transparent at top). Logo restored to 36px; tight edge padding, slim capsule, Sign Up at far right, and hamburger removal all retained. `scroll-padding-top` → 3.75rem (60px). Verified: typecheck + build pass, served HTML contains the 60px plate states.
 
+- Header breathing-room fix (v8): floating plate now has space on all sides when floating — top `mt-3` (12px), sides container `px-3` mobile / `sm:px-6` desktop, bottom `pb-2` (8px transparent gap under the plate while scrolling); total footprint 68px (12 + 48 plate + 8), `scroll-padding-top` → 4.25rem to match. Sign Up reduced per owner feedback to `h-8`, `px-2.5/sm:px-3`, `text-[13px]` with 14px arrow; Log in matched (`h-8`, 13px, desktop only) and theme toggle reduced to `size-8` so the right cluster aligns. Wordmark `text-base` on mobile for the 320px budget. Verified: typecheck + build pass, served HTML contains the new spacing/button classes.
+
 ## In progress
 
-- None. Header v7 verified, committing it next.
+- None. Header v8 verified, committing it next.
 
 ## Pending tasks
 
@@ -81,4 +83,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`82e1839` — feat(landing): set floating navbar to 60px total with v5 plate style
+`e594d38` — docs(status): record 60px header push

@@ -48,9 +48,9 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50">
-      <div className="w-full px-2.5 sm:px-3">
+      <div className="w-full px-3 pb-2 sm:px-6">
         <div
-          className={`mt-3 flex h-12 items-center gap-4 rounded-[20px] px-3 transition-[background-color,box-shadow,border-color] duration-300 lg:gap-6 ${
+          className={`mt-3 flex h-12 items-center gap-4 rounded-[20px] px-2.5 transition-[background-color,box-shadow,border-color] duration-300 sm:px-3 lg:gap-6 ${
             isScrolled
               ? "border border-border bg-surface/85 shadow-[0_16px_40px_rgba(25,20,35,0.10)] backdrop-blur-xl"
               : "border border-transparent bg-transparent"
@@ -73,7 +73,7 @@ export function SiteHeader() {
                 className="size-full object-cover"
               />
             </span>
-            <span className="whitespace-nowrap text-lg font-bold tracking-[-0.03em]">
+            <span className="text-base font-bold tracking-[-0.03em] whitespace-nowrap sm:text-lg">
               PostKore
             </span>
           </Link>
@@ -113,14 +113,14 @@ export function SiteHeader() {
           <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
             <Link
               href="/login"
-              className="hidden h-9 cursor-pointer items-center rounded-full px-3.5 text-sm font-semibold whitespace-nowrap text-foreground/80 transition-colors hover:bg-surface-muted hover:text-foreground lg:inline-flex"
+              className="hidden h-8 cursor-pointer items-center rounded-full px-3 text-[13px] font-semibold whitespace-nowrap text-foreground/80 transition-colors hover:bg-surface-muted hover:text-foreground lg:inline-flex"
             >
               Log in
             </Link>
             <ThemeToggle />
             <Link
               href="/signup"
-              className="group inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-primary px-3.5 text-sm font-semibold whitespace-nowrap text-primary-foreground shadow-sm transition-[box-shadow,transform,background-color] duration-200 hover:-translate-y-px hover:bg-primary-hover hover:shadow-md active:translate-y-0 active:scale-[0.98]"
+              className="group inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-primary px-2.5 text-[13px] font-semibold whitespace-nowrap text-primary-foreground shadow-sm transition-[box-shadow,transform,background-color] duration-200 hover:-translate-y-px hover:bg-primary-hover hover:shadow-md active:translate-y-0 active:scale-[0.98] sm:px-3"
             >
               Sign up
               <svg
@@ -131,7 +131,7 @@ export function SiteHeader() {
                 strokeWidth="2.2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
               >
                 <path d="M5 12h14M13 6l6 6-6 6" />
               </svg>
