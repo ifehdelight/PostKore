@@ -109,4 +109,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`91edf0e` — docs(status): record calendar strip fix push
+`77b2724` — feat(landing): pastel process cards, delete approval strip, remove em dashes
