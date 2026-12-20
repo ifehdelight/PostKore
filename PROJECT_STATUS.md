@@ -97,4 +97,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`5b20ebd` — docs(status): record warm paper push
+`3388f30` — feat(landing): remove already using login line from hero
