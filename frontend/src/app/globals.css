@@ -80,14 +80,25 @@
 }
 
 @layer components {
+  .capability-section {
+    --capability-nav-height: 62px;
+    --capability-title-height: 64px;
+  }
+
+  .capability-heading {
+    position: sticky;
+    top: var(--capability-nav-height);
+    z-index: 30;
+    height: var(--capability-title-height);
+    background: var(--background);
+  }
+
   .capability-card {
     position: sticky;
-    top: calc(224px + var(--stack-index, 0) * 22px);
-  }
-  @media (min-width: 640px) {
-    .capability-card {
-      top: calc(210px + var(--stack-index, 0) * 22px);
-    }
+    top: calc(
+      var(--capability-nav-height) + var(--capability-title-height) +
+        var(--stack-index, 0) * 12px
+    );
   }
 }
 

@@ -314,33 +314,31 @@ export function Capabilities() {
     <section
       id="capabilities"
       aria-labelledby="capabilities-heading"
-      className="scroll-mt-20 border-b border-border"
+      className="capability-section scroll-mt-20 border-b border-border"
     >
       <div className="mx-auto w-full max-w-7xl px-5 pt-16 sm:px-8 sm:pt-20">
-        <div className="sticky top-[62px] z-30 mx-auto w-full max-w-[820px] bg-background/85 py-4 backdrop-blur-xl sm:py-6">
+        <div className="capability-heading mx-auto flex w-full max-w-[820px] items-center">
           <h2
             id="capabilities-heading"
             className="max-w-[20ch] text-[1.65rem] leading-[1.08] font-semibold tracking-[-0.04em] text-balance sm:text-4xl"
           >
             More room to make it yours.
           </h2>
-          <p className="mt-2 max-w-xl text-sm leading-snug text-muted-foreground sm:mt-3 sm:text-base sm:leading-7">
-            Your ideas, drafts, media, and publishing plans belong in one
-            considered workflow, not scattered across tabs.
-          </p>
         </div>
+        <p className="mx-auto mt-2 mb-5 w-full max-w-[820px] text-sm leading-snug text-muted-foreground sm:text-base sm:leading-7">
+          Your ideas, drafts, media, and publishing plans belong in one
+          considered workflow, not scattered across tabs.
+        </p>
 
-        <div className="mx-auto mt-8 flex w-full max-w-[820px] flex-col gap-6 sm:mt-10 sm:gap-8">
+        <div className="mx-auto flex w-full max-w-[820px] flex-col gap-[140px] pb-12">
           {deckCards.map((capability, index) => (
             <article
               key={capability.title}
-              className={`capability-card relative flex min-h-[340px] flex-col overflow-hidden rounded-3xl border border-black/5 p-6 pt-7 pb-0 shadow-[0_18px_44px_rgba(25,20,35,0.10)] dark:border-white/10 sm:min-h-[410px] sm:p-7 sm:pb-0 ${cardTints[index]}`}
+              className={`capability-card relative flex h-[440px] flex-col overflow-hidden rounded-3xl border border-black/5 p-6 pt-7 pb-0 shadow-[0_18px_44px_rgba(25,20,35,0.10)] dark:border-white/10 sm:p-7 sm:pb-0 ${cardTints[index]}`}
               style={
                 {
                   "--stack-index": index,
-                  zIndex: index + 1,
-                  transform: `scale(${0.98 + index * 0.005})`,
-                  transformOrigin: "top center",
+                  zIndex: index + 10,
                 } as CSSProperties
               }
             >
