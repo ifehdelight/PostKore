@@ -77,4 +77,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`addd348` — docs(status): record header spacing fix push
+`c086d88` — feat(landing): rebuild header as floating plate on scroll
