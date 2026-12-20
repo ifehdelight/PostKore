@@ -91,4 +91,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`51eabc2` — docs(status): record halved side margins push
+`7f50c14` — feat(landing): rebuild hero with headline and living workspace demo
