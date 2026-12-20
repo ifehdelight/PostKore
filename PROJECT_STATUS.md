@@ -85,4 +85,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`445f522` — docs(status): record header breathing room push
+`1575ec8` — fix(landing): tint floating header plate violet glass
