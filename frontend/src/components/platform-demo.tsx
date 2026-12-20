@@ -55,7 +55,7 @@ function PreviewBody({ platformId }: { platformId: PlatformId }) {
             className="h-24 rounded-lg bg-gradient-to-br from-amber-200 via-rose-300 to-violet-400"
           />
           <p className="mt-3 text-sm leading-relaxed">
-            We built PostKore so every post starts as one idea — drafted in
+            We built PostKore so every post starts as one idea, drafted in
             your voice, shaped for each platform, and published only when you
             approve it.
           </p>
@@ -67,7 +67,7 @@ function PreviewBody({ platformId }: { platformId: PlatformId }) {
         <div>
           <p className="text-sm font-semibold">What we shipped this week</p>
           <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-            One idea, drafted in your voice and adapted per platform — reviewed
+            One idea, drafted in your voice and adapted per platform, reviewed
             by you, then scheduled in one place. Here is how the workflow
             comes together.
           </p>
@@ -77,12 +77,12 @@ function PreviewBody({ platformId }: { platformId: PlatformId }) {
       return (
         <div>
           <p className="text-sm leading-relaxed">
-            We built PostKore so every post starts as one idea — drafted in
+            We built PostKore so every post starts as one idea, drafted in
             your voice, shaped for each platform, and published only when you
             approve it.
           </p>
           <div className="mt-3 rounded-lg border border-border bg-surface-muted/60 p-2.5">
-            <p className="text-xs font-semibold">PostKore — Write once</p>
+            <p className="text-xs font-semibold">PostKore, Write once</p>
             <p className="text-[11px] text-muted-foreground">postkore.app</p>
           </div>
         </div>
@@ -91,7 +91,7 @@ function PreviewBody({ platformId }: { platformId: PlatformId }) {
       return (
         <div>
           <p className="text-sm leading-relaxed">
-            We built PostKore so every post starts as one idea — drafted in
+            We built PostKore so every post starts as one idea, drafted in
             your voice, shaped for each platform, and published only when you
             approve it.
           </p>
@@ -104,7 +104,7 @@ function PreviewBody({ platformId }: { platformId: PlatformId }) {
       return (
         <div>
           <p className="text-sm leading-relaxed">
-            We built PostKore so every post starts as one idea — drafted in
+            We built PostKore so every post starts as one idea, drafted in
             your voice, shaped for each platform, and published only when you
             approve it.
           </p>
@@ -147,7 +147,7 @@ export function PlatformDemo() {
           One idea, every platform
         </h3>
         <p className="mx-auto mt-2.5 max-w-md text-center text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Choose a platform to see how the same post is shaped for it —
+          Choose a platform to see how the same post is shaped for it,
           approved once, scheduled everywhere.
         </p>
 

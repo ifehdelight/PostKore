@@ -93,7 +93,7 @@ function IdeaPanel() {
         Your idea
       </p>
       <div className="mt-2.5 rounded-xl border border-border bg-surface p-3.5 text-sm leading-relaxed">
-        Launching something new this week — help me explain why it matters
+        Launching something new this week, help me explain why it matters
         <CursorBlink />
       </div>
       <div className="mt-3.5 flex flex-wrap gap-2">
@@ -113,7 +113,7 @@ function IdeaPanel() {
 
 function DraftPanel() {
   const lines = [
-    "We built PostKore so every post starts as one idea —",
+    "We built PostKore so every post starts as one idea,",
     "drafted in your voice, shaped for each platform,",
     "and published only when you approve it.",
   ];
@@ -164,7 +164,7 @@ function PreviewCard({ showApproveRow = false }: { showApproveRow?: boolean }) {
         </span>
       </div>
       <p className="mt-3 text-sm leading-relaxed">
-        We built PostKore so every post starts as one idea — drafted in your
+        We built PostKore so every post starts as one idea, drafted in your
         voice, shaped for each platform, and published only when you approve
         it.
       </p>

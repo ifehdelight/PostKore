@@ -22,7 +22,7 @@ for android/arm64 (Termux), so Next falls back to Webpack with WASM SWC.
 ## Animation
 
 Motion for React is the animation library (package: `motion`, imported from
-`motion/react`). It replaced Framer Motion — do not install `framer-motion`
+`motion/react`). It replaced Framer Motion, so do not install `framer-motion`
 alongside it. `MotionConfig reducedMotion="user"` is applied in
 `src/components/motion-provider.tsx`, and CSS transitions are disabled under
 `prefers-reduced-motion` in `src/app/globals.css`.

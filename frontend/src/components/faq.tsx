@@ -23,7 +23,7 @@ const faqs = [
   {
     question: "Can I review and edit AI-generated content before publishing?",
     answer:
-      "Yes — that is the workflow. Generate or improve a draft, edit it in your own words, and preview it for the platform before approving. Your original writing is never silently overwritten by an improved version.",
+      "Yes, that is the workflow. Generate or improve a draft, edit it in your own words, and preview it for the platform before approving. Your original writing is never silently overwritten by an improved version.",
   },
   {
     question: "How does the AI Persona personalise my content?",

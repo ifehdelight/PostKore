@@ -60,12 +60,12 @@ const capabilities = [
   {
     icon: <SparklesIcon />,
     title: "Create in your voice",
-    body: "Start from an idea, a rough draft, or scattered thoughts. Choose the platform first, then generate or refine content that is shaped for it — never blindly copied everywhere.",
+    body: "Start from an idea, a rough draft, or scattered thoughts. Choose the platform first, then generate or refine content that is shaped for it, never blindly copied everywhere.",
   },
   {
     icon: <PersonaIcon />,
     title: "An AI Persona you control",
-    body: "PostKore progressively learns your writing style, interests, and audience. You can inspect, correct, or delete what it remembers — and reset it at any time.",
+    body: "PostKore progressively learns your writing style, interests, and audience. You can inspect, correct, or delete what it remembers, and reset it at any time.",
   },
   {
     icon: <CalendarIcon />,
@@ -75,7 +75,7 @@ const capabilities = [
   {
     icon: <LibraryIcon />,
     title: "Library and media in one place",
-    body: "Drafts, generated content, reusable pieces, and media assets live together — searchable, organised into collections, and ready to reuse across posts.",
+    body: "Drafts, generated content, reusable pieces, and media assets live together, searchable, organised into collections, and ready to reuse across posts.",
   },
   {
     icon: <SendIcon />,
@@ -85,7 +85,7 @@ const capabilities = [
   {
     icon: <ChartIcon />,
     title: "Learn from performance",
-    body: "Follow how your content performs over time and turn those patterns into your next idea — steadily, without the noise.",
+    body: "Follow how your content performs over time and turn those patterns into your next idea, steadily, without the noise.",
   },
 ];
 
@@ -108,7 +108,7 @@ export function Capabilities() {
               </h2>
               <p className="mt-5 max-w-md text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
                 Your ideas, drafts, media, and publishing plans belong in one
-                considered workflow — not scattered across tabs.
+                considered workflow, not scattered across tabs.
               </p>
             </div>
           </Reveal>
@@ -140,7 +140,7 @@ export function Capabilities() {
                   <p className="text-xs font-semibold text-primary">AI suggestion</p>
                   <p className="mt-4 text-[15px] leading-7 text-foreground">
                     Something new is on its way. We&apos;ve been putting care into
-                    every detail — and can&apos;t wait to show you next week.
+                    every detail, and can&apos;t wait to show you next week.
                   </p>
                   <p className="mt-5 text-xs text-muted-foreground">Review before keeping</p>
                 </div>

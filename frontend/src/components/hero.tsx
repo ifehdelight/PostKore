@@ -92,16 +92,7 @@ export function Hero() {
           <HeroDemo />
         </div>
       </div>
-      <div className="relative border-y border-border/80 bg-surface/75">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-4 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <p className="font-semibold text-foreground">
-            Nothing is published without your approval.
-          </p>
-          <p className="text-muted-foreground">
-            From first idea to final review, you stay in control.
-          </p>
-        </div>
-      </div>
+
     </section>
   );
 }

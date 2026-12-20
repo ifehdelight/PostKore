@@ -8,8 +8,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "PostKore — social media, in your voice",
-    template: "%s — PostKore",
+    default: "PostKore, social media in your voice",
+    template: "%s, PostKore",
   },
   description:
     "Plan, create, and publish social content with AI assistance and your approval at every step.",

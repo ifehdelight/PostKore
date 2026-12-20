@@ -87,9 +87,11 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Calendar strip fix: 7-day row rebuilt as a single `grid-cols-7 items-stretch` container (`px-1.5 py-2`, `max-w-[480px]`) inside a `px-2/sm:px-3` wrapper with `mt-4` separation from the preview card; Wed 16 tile is now uniform height with all corners rounded and text centred; the 9:00 AM label moved out of the tile into a centred nowrap pill directly underneath the row; panel bottom padding trimmed (`pb-8/sm:pb-10`). Verified: typecheck + build pass, served HTML contains the grid strip and time pill.
 
+- Process section redesign + banner deletion + em-dash sweep: deleted the approval strip below the hero (“Nothing is published…” / “From first idea…”); rebuilt “A thoughtful process, start to finish.” as five large pastel cards (sky/mint/lavender/amber/blue-lilac light tints with deep dark equivalents, faint CSS grid texture, step pills, tilted HTML mockups per card — idea+pills, Persona+draft, editor chips+preview, approved+scheduled, insights+next idea) in a 2-column bento with Card 05 spanning full width, centred header; section `overflow-hidden` guards tilted edges. Replaced every em dash in visible frontend copy with commas (23 occurrences in `frontend/src` across hero-demo, platform-demo, capabilities, faq, footer, layout metadata, login/signup titles, plus 1 in `frontend/README.md`); CSS variables/classes untouched. Verified: typecheck + build pass; grep of `frontend/src` and served HTML shows zero em/en dashes or entities; strip text absent; all five card titles/tints/mockup texts present.
+
 ## In progress
 
-- None. Calendar strip fix verified, committing it next.
+- None. Process redesign verified, committing it next.
 
 ## Pending tasks
 
@@ -107,4 +109,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`639b3d4` — fix(landing): uniform calendar strip with time pill below
+`91edf0e` — docs(status): record calendar strip fix push
