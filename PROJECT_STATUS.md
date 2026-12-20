@@ -71,9 +71,11 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Hero rebuild (agreed with owner): headline “Write once. Sound like you, everywhere.” (pill badge removed), category/approval sub-headline, CTA standardised to “Sign up” (hero + final CTA; “Start for free” removed everywhere), and the orbit visual replaced by a living workspace demo (`hero-demo.tsx`) — browser-framed Create workspace looping Idea → AI Draft → Platform Preview → Approve/Schedule with Post Route progress segments, Pause demo control, and a static Approved state under reduced motion. `hero-visual.tsx` deleted. Verified: typecheck + build pass; served `/` contains the new headline, Sign up CTA, and demo controls/labels, with old headline/badge/CTA text gone.
 
+- Hero centring pass: layout changed to centred copy over a centred demo (`max-w-3xl`), headline reduced to `text-4xl/sm:text-5xl/lg:text-6xl`, “you” italicised with real Inter italic faces imported, hyphenated wording removed (“AI-powered” → “uses AI…”) plus `hyphens-none` on the H1. Verified: typecheck + build pass, served HTML contains the italic/centred/smaller headline and no “AI-powered”.
+
 ## In progress
 
-- None. Hero rebuild verified, committing it next.
+- None. Hero centring verified, committing it next.
 
 ## Pending tasks
 
@@ -91,4 +93,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`7f50c14` — feat(landing): rebuild hero with headline and living workspace demo
+`c04526f` — docs(status): record hero rebuild push

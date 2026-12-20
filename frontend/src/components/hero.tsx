@@ -13,27 +13,29 @@ export function Hero() {
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-48 left-[-10rem] size-[30rem] rounded-full bg-[radial-gradient(circle,rgba(108,77,255,0.07),transparent_68%)]"
       />
-      <div className="relative mx-auto grid w-full max-w-7xl items-center gap-9 px-5 pt-14 pb-16 sm:px-8 sm:pt-20 sm:pb-24 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:pt-24 lg:pb-28">
-        <div>
+      <div className="relative mx-auto flex w-full max-w-7xl flex-col items-center px-5 pt-14 pb-16 text-center sm:px-8 sm:pt-20 sm:pb-24 lg:pt-24 lg:pb-28">
+        <div className="mx-auto w-full max-w-3xl">
           <MotionEntrance delay={0.05}>
             <h1
               id="hero-heading"
-              className="max-w-[15ch] text-[2.9rem] leading-[1.04] font-semibold tracking-[-0.055em] text-balance sm:text-6xl lg:text-[4.5rem]"
+              className="mx-auto max-w-[24ch] text-4xl leading-[1.05] font-semibold tracking-[-0.04em] text-balance hyphens-none sm:text-5xl lg:text-6xl"
             >
               <span className="block">Write once.</span>
-              <span className="block">Sound like you, everywhere.</span>
+              <span className="block">
+                Sound like <em>you</em>, everywhere.
+              </span>
             </h1>
           </MotionEntrance>
           <MotionEntrance delay={0.18}>
-            <p className="mt-6 max-w-[38rem] text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-              PostKore is an AI-powered social media workspace to plan, create,
-              schedule, and publish across your connected accounts — drafted
-              in your voice, previewed for each platform, and published only
-              after you approve.
+            <p className="mx-auto mt-6 max-w-[38rem] text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+              PostKore uses AI to help you plan, create, schedule, and publish
+              across your connected accounts — drafted in your voice,
+              previewed for each platform, and published only after you
+              approve.
             </p>
           </MotionEntrance>
           <MotionEntrance delay={0.3}>
-            <div className="mt-9 flex flex-wrap items-center gap-3.5">
+            <div className="mt-9 flex flex-wrap items-center justify-center gap-3.5">
               <Link
                 href="/signup"
                 className="group inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-xl bg-primary px-6 py-3 text-base font-semibold text-primary-foreground shadow-[0_10px_24px_rgba(108,77,255,0.24)] transition-[box-shadow,transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-[0_14px_30px_rgba(108,77,255,0.3)] active:translate-y-0 active:scale-[0.98]"
@@ -82,7 +84,7 @@ export function Hero() {
             </p>
           </MotionEntrance>
         </div>
-        <div className="min-w-0">
+        <div className="mt-14 w-full min-w-0 max-w-3xl sm:mt-16">
           <HeroDemo />
         </div>
       </div>
