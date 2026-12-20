@@ -48,7 +48,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50">
-      <div className="w-full px-3 pb-2 sm:px-6">
+      <div className="w-full px-1.5 pb-2 sm:px-3">
         <div
           className={`mt-1.5 flex h-12 items-center gap-4 rounded-[20px] px-2.5 transition-[background-color,box-shadow,border-color] duration-300 sm:px-3 lg:gap-6 ${
             isScrolled

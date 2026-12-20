@@ -67,9 +67,11 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Header midway tint + top margin (v10): owner asked for the tint midway between v8 (white plate) and v9 (violet plate) — new `--surface-accent-soft` token (`#FAF8FF` light / `#231E31` dark, the midpoint of surface/accent), plate border `primary/15`, shadow `rgba(66,48,145,0.14)`, capsule/toggle borders `primary/10`. Top margin halved `mt-3` (12px) → `mt-1.5` (6px); total footprint 62px (6 + 48 plate + 8 bottom), `scroll-padding-top` → 3.875rem. Verified: typecheck + build pass, midway classes/token in built bundles, served HTML shows `mt-1.5`.
 
+- Header side margins halved (v11): owner applied the same halving to left/right floating insets — container `px-3` (12px) → `px-1.5` (6px) mobile and `sm:px-6` (24px) → `sm:px-3` (12px) desktop. Plate, tint, heights unchanged (top 6px, plate 48px, bottom 8px; 62px total). Verified: typecheck + build pass, served HTML contains `px-1.5` and `mt-1.5`.
+
 ## In progress
 
-- None. Header v10 verified, committing it next.
+- None. Header v11 verified, committing it next.
 
 ## Pending tasks
 
@@ -87,4 +89,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`0393240` — fix(landing): midway header tint and halved top margin
+`2b6fb4d` — docs(status): record midway tint push
