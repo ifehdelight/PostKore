@@ -79,6 +79,18 @@
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
+@layer components {
+  .capability-card {
+    position: sticky;
+    top: calc(224px + var(--stack-index, 0) * 11px);
+  }
+  @media (min-width: 640px) {
+    .capability-card {
+      top: calc(210px + var(--stack-index, 0) * 11px);
+    }
+  }
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;

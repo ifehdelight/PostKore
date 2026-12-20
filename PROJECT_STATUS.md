@@ -89,9 +89,11 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Process section redesign + banner deletion + em-dash sweep: deleted the approval strip below the hero (“Nothing is published…” / “From first idea…”); rebuilt “A thoughtful process, start to finish.” as five large pastel cards (sky/mint/lavender/amber/blue-lilac light tints with deep dark equivalents, faint CSS grid texture, step pills, tilted HTML mockups per card — idea+pills, Persona+draft, editor chips+preview, approved+scheduled, insights+next idea) in a 2-column bento with Card 05 spanning full width, centred header; section `overflow-hidden` guards tilted edges. Replaced every em dash in visible frontend copy with commas (23 occurrences in `frontend/src` across hero-demo, platform-demo, capabilities, faq, footer, layout metadata, login/signup titles, plus 1 in `frontend/README.md`); CSS variables/classes untouched. Verified: typecheck + build pass; grep of `frontend/src` and served HTML shows zero em/en dashes or entities; strip text absent; all five card titles/tints/mockup texts present.
 
+- Capabilities sticky stacking deck: rebuilt “More room to make it yours.” as a pinned frosted header (`sticky top-[62px]`, directly below the 62px navbar) with five opaque pastel cards stacking via per-card sticky offsets (`calc(224px/210px + index*11px)`, z-index 1–5, subtle static scale depth cue 0.98→1.0, diamond-grid texture, tilted HTML mockups per card). No `overflow: hidden` ancestors (verified; only inside cards). Example writing workspace moved below the deck and restyled to the same rounded/grid language (lavender tint wrapper, comparison cards, compact “Original remains available” pill), above the untouched PlatformDemo. Verified: typecheck + build pass; sticky CSS in built stylesheet, served HTML order is deck → article → platform demo, zero em-dashes.
+
 ## In progress
 
-- None. Process redesign verified, committing it next.
+- None. Stacking deck verified, committing it next.
 
 ## Pending tasks
 
@@ -109,4 +111,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`77b2724` — feat(landing): pastel process cards, delete approval strip, remove em dashes
+`7b14f68` — docs(status): record process redesign push
