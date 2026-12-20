@@ -103,4 +103,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`60ea93a` — docs(status): record arrow fix push
+`c01eafe` — feat(landing): add symmetry-style platform demo in capabilities
