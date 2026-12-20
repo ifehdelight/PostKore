@@ -52,7 +52,7 @@ export function SiteHeader() {
         <div
           className={`mt-3 flex h-12 items-center gap-4 rounded-[20px] px-2.5 transition-[background-color,box-shadow,border-color] duration-300 sm:px-3 lg:gap-6 ${
             isScrolled
-              ? "border border-border bg-surface/85 shadow-[0_16px_40px_rgba(25,20,35,0.10)] backdrop-blur-xl"
+              ? "border border-primary/25 bg-surface-accent/85 shadow-[0_16px_40px_rgba(108,77,255,0.18)] backdrop-blur-xl"
               : "border border-transparent bg-transparent"
           }`}
         >
@@ -79,7 +79,7 @@ export function SiteHeader() {
           </Link>
 
           <nav aria-label="Primary" className="mx-auto hidden shrink-0 lg:block">
-            <div className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-muted p-1">
+            <div className="inline-flex items-center gap-1 rounded-full border border-primary/20 bg-surface p-1">
               {navLinks.map((link) => {
                 const isActive = activeHref === link.href;
                 return (
@@ -89,7 +89,7 @@ export function SiteHeader() {
                     aria-current={isActive ? "true" : undefined}
                     className={`group inline-flex h-8 cursor-pointer items-center rounded-full px-3 text-[13px] font-medium transition-colors ${
                       isActive
-                        ? "bg-surface text-foreground shadow-sm"
+                        ? "bg-surface-muted text-foreground shadow-sm"
                         : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
@@ -113,7 +113,7 @@ export function SiteHeader() {
           <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
             <Link
               href="/login"
-              className="hidden h-8 cursor-pointer items-center rounded-full px-3 text-[13px] font-semibold whitespace-nowrap text-foreground/80 transition-colors hover:bg-surface-muted hover:text-foreground lg:inline-flex"
+              className="hidden h-8 cursor-pointer items-center rounded-full px-3 text-[13px] font-semibold whitespace-nowrap text-foreground/80 transition-colors hover:bg-surface hover:text-foreground lg:inline-flex"
             >
               Log in
             </Link>

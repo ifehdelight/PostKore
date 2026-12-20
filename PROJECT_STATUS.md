@@ -63,9 +63,11 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Header breathing-room fix (v8): floating plate now has space on all sides when floating — top `mt-3` (12px), sides container `px-3` mobile / `sm:px-6` desktop, bottom `pb-2` (8px transparent gap under the plate while scrolling); total footprint 68px (12 + 48 plate + 8), `scroll-padding-top` → 4.25rem to match. Sign Up reduced per owner feedback to `h-8`, `px-2.5/sm:px-3`, `text-[13px]` with 14px arrow; Log in matched (`h-8`, 13px, desktop only) and theme toggle reduced to `size-8` so the right cluster aligns. Wordmark `text-base` on mobile for the 320px budget. Verified: typecheck + build pass, served HTML contains the new spacing/button classes.
 
+- Header tint fix (v9, header only): scrolled floating plate changed from near-white `bg-surface/85` to violet-tinted glass `bg-surface-accent/85` (`#F4F1FF` light / `#29233D` dark) with `border-primary/25` and violet shadow `rgba(108,77,255,0.18)`; inner capsule and theme toggle flipped to `bg-surface` with `border-primary/20` so they pop on the tinted plate, active capsule pill inverted to `bg-surface-muted`, Log in hover → `bg-surface`. Page/hero backgrounds untouched per owner scope. Verified: typecheck + build pass; tinted classes confirmed in built JS/CSS (scrolled state is client-applied).
+
 ## In progress
 
-- None. Header v8 verified, committing it next.
+- None. Header v9 verified, committing it next.
 
 ## Pending tasks
 
@@ -83,4 +85,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`12e99de` — fix(landing): add floating plate breathing room and shrink signup
+`445f522` — docs(status): record header breathing room push
