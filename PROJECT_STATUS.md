@@ -77,9 +77,11 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Hero login line removed at owner request (“Already using PostKore? Log in” deleted from `hero.tsx`; Log in remains in header at `lg+` and in the footer). Verified: typecheck + build pass, text absent from source.
 
+- Typo/consistency pass + hero button reduction: full landing copy scanned (no misspellings or doubled words found; British spellings “organise/personalise” match the docs and were kept). Fixed three unspaced em-dashes (`workflow—not`, `detail—and`, `publish—with` → spaced) and polished the demo aria-label. Hero buttons reduced ~20% per owner request: 48px → 38px tall (`h-[38px]`), primary padding 24px → 19px, secondary 20px → 16px, text 16px → 13px, arrows 18px → 14px (final-CTA buttons untouched until that section’s chunk). Verified: typecheck + build pass, no unspaced em-dashes remain in components, served HTML shows the 38px buttons.
+
 ## In progress
 
-- None. Login-line removal verified, committing it next.
+- None. Typo pass + button reduction verified, committing it next.
 
 ## Pending tasks
 
@@ -97,4 +99,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`3388f30` — feat(landing): remove already using login line from hero
+`adf9d4f` — docs(status): record login line removal push

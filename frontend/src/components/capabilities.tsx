@@ -107,7 +107,7 @@ export function Capabilities() {
               </h2>
               <p className="mt-5 max-w-md text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
                 Your ideas, drafts, media, and publishing plans belong in one
-                considered workflow—not scattered across tabs.
+                considered workflow — not scattered across tabs.
               </p>
             </div>
           </Reveal>
@@ -139,7 +139,7 @@ export function Capabilities() {
                   <p className="text-xs font-semibold text-primary">AI suggestion</p>
                   <p className="mt-4 text-[15px] leading-7 text-foreground">
                     Something new is on its way. We&apos;ve been putting care into
-                    every detail—and can&apos;t wait to show you next week.
+                    every detail — and can&apos;t wait to show you next week.
                   </p>
                   <p className="mt-5 text-xs text-muted-foreground">Review before keeping</p>
                 </div>

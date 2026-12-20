@@ -33,7 +33,7 @@ export function SiteFooter() {
               <span className="text-xl font-bold tracking-tight">PostKore</span>
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-6 text-muted-foreground">
-              A considered space to plan, create, and publish—with you in
+              A considered space to plan, create, and publish — with you in
               control of every post.
             </p>
           </div>

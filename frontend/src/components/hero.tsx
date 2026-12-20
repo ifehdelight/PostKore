@@ -46,7 +46,7 @@ export function Hero() {
             <div className="mt-9 flex flex-wrap items-center justify-center gap-3.5">
               <Link
                 href="/signup"
-                className="group inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-xl bg-primary px-6 py-3 text-base font-semibold text-primary-foreground shadow-[0_10px_24px_rgba(108,77,255,0.24)] transition-[box-shadow,transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-[0_14px_30px_rgba(108,77,255,0.3)] active:translate-y-0 active:scale-[0.98]"
+                className="group inline-flex h-[38px] cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-[19px] text-[13px] font-semibold whitespace-nowrap text-primary-foreground shadow-[0_10px_24px_rgba(108,77,255,0.24)] transition-[box-shadow,transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-[0_14px_30px_rgba(108,77,255,0.3)] active:translate-y-0 active:scale-[0.98]"
               >
                 Sign up
                 <svg
@@ -57,14 +57,14 @@ export function Hero() {
                   strokeWidth="2.2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="size-4.5 transition-transform duration-200 group-hover:translate-x-1"
+                  className="size-3.5 transition-transform duration-200 group-hover:translate-x-1"
                 >
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
               </Link>
               <Link
                 href="#how-it-works"
-                className="group inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-border bg-surface px-5 py-3 text-base font-semibold transition-[border-color,transform,background-color] duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-surface-accent active:translate-y-0"
+                className="group inline-flex h-[38px] cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-surface px-4 text-[13px] font-semibold whitespace-nowrap transition-[border-color,transform,background-color] duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-surface-accent active:translate-y-0"
               >
                 See how it works
                 <svg
@@ -75,7 +75,7 @@ export function Hero() {
                   strokeWidth="2.2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="size-4.5 transition-transform duration-200 group-hover:translate-y-0.5"
+                  className="size-3.5 transition-transform duration-200 group-hover:translate-y-0.5"
                 >
                   <path d="M12 5v14M6 13l6 6-6 6" />
                 </svg>

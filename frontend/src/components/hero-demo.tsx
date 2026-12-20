@@ -242,7 +242,7 @@ export function HeroDemo() {
     >
       <div
         role="img"
-        aria-label="PostKore Create workspace demonstrating drafting, previewing, approving and scheduling a post"
+        aria-label="PostKore Create workspace showing a post being drafted, previewed, approved and scheduled"
       >
         <div
           aria-hidden="true"
