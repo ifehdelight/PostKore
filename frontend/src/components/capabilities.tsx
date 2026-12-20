@@ -1,3 +1,4 @@
+import { PlatformDemo } from "@/components/platform-demo";
 import { Reveal } from "@/components/reveal";
 
 function SparklesIcon() {
@@ -95,7 +96,7 @@ export function Capabilities() {
       aria-labelledby="capabilities-heading"
       className="scroll-mt-20 border-b border-border"
     >
-      <div className="mx-auto grid w-full max-w-7xl gap-12 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-[0.75fr_1.25fr] lg:gap-20">
+      <div className="mx-auto grid w-full max-w-7xl gap-12 px-5 pt-20 pb-10 sm:px-8 sm:pt-28 sm:pb-12 lg:grid-cols-[0.75fr_1.25fr] lg:gap-20">
         <div>
           <Reveal>
             <div className="lg:sticky lg:top-28">
@@ -172,6 +173,11 @@ export function Capabilities() {
               ))}
             </ul>
           </div>
+        </Reveal>
+      </div>
+      <div className="mx-auto w-full max-w-7xl px-5 pb-20 sm:px-8 sm:pb-28">
+        <Reveal>
+          <PlatformDemo />
         </Reveal>
       </div>
     </section>

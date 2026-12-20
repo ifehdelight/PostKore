@@ -81,9 +81,11 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Hero down-arrow fix: “See how it works” icon replaced with the owner-specified clean two-path SVG (`M12 5v14` + `M5 12l7 7 7-7`), 16px, stroke 2, `currentColor`, `shrink-0`; Sign Up arrow matched to 16px/stroke 2. Button now `inline-flex items-center justify-center gap-2 whitespace-nowrap`. No icon library in the project (checked), so inline SVG per spec. Button text/shape/colors/behaviour unchanged. Verified: typecheck + build pass, both arrow paths present in served HTML, old combined path gone.
 
+- Demo 2 (platforms, Symmetry-inspired): added `platform-demo.tsx` at the bottom of the Capabilities section (static writing-workspace article and list untouched) — pastel panel with layered drifting platform cards behind a central preview, interactive platform tabs (`aria-pressed`) that swap the preview format (X thread / Instagram media+caption / LinkedIn article / Facebook page+link / Threads reply), spring Approved stamp, and a calendar strip with Wed 9:00 AM highlighted. Mechanics deliberately differ from Demo 1 (no browser chrome/loop/pause/progress; scroll-arrive + drift + tab-driven). Reduced motion renders static fan with instant swaps. Verified: typecheck + build pass; served `/` contains Demo 2 tabs/calendar/stamp with the static article and Demo 1 intact.
+
 ## In progress
 
-- None. Arrow fix verified, committing it next.
+- None. Demo 2 verified, committing it next.
 
 ## Pending tasks
 
@@ -101,4 +103,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`0724707` — fix(landing): replace broken down arrow with clean symmetric svg
+`60ea93a` — docs(status): record arrow fix push
