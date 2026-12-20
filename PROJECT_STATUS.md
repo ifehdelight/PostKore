@@ -101,4 +101,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`68ba61d` — docs(status): record typo pass and button reduction push
+`0724707` — fix(landing): replace broken down arrow with clean symmetric svg
