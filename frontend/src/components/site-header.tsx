@@ -50,7 +50,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-50">
       <div className="w-full px-2.5 sm:px-3">
         <div
-          className={`mt-2 flex h-11 items-center gap-4 rounded-full px-3 transition-[background-color,box-shadow,border-color] duration-300 sm:h-12 lg:gap-6 ${
+          className={`mt-3 flex h-12 items-center gap-4 rounded-[20px] px-3 transition-[background-color,box-shadow,border-color] duration-300 lg:gap-6 ${
             isScrolled
               ? "border border-border bg-surface/85 shadow-[0_16px_40px_rgba(25,20,35,0.10)] backdrop-blur-xl"
               : "border border-transparent bg-transparent"
@@ -63,13 +63,13 @@ export function SiteHeader() {
           >
             <span
               aria-hidden="true"
-              className="block size-8 shrink-0 overflow-hidden rounded-[24%] shadow-sm"
+              className="block size-9 shrink-0 overflow-hidden rounded-[24%] shadow-sm"
             >
               <Image
                 src="/brand/app-icons/icon-192.png"
                 alt=""
-                width={32}
-                height={32}
+                width={36}
+                height={36}
                 className="size-full object-cover"
               />
             </span>
