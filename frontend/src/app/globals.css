@@ -160,6 +160,70 @@
     flex-direction: column;
   }
 
+  .tile-angled-wrap {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 140%;
+    transform: translate(-50%, -50%) rotate(-30deg);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .tile-lane {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+
+  .tile-lane-left {
+    animation: tile-move-left 34s linear infinite;
+  }
+
+  .tile-lane-right {
+    animation: tile-move-right 34s linear infinite;
+  }
+
+  .tile-half {
+    display: flex;
+    gap: 14px;
+    padding-right: 14px;
+  }
+
+  .tile-fade-bottom {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 96px;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent, var(--surface-accent));
+  }
+
+  @keyframes tile-move-left {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes tile-move-right {
+    from {
+      transform: translateX(-50%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tile-lane {
+      animation: none;
+    }
+  }
+
   .whot-card:first-child {
     transform: none;
   }

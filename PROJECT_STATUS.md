@@ -99,9 +99,11 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Shadow-smear/proportion fix: `.whot-card` box-shadow removed entirely (flat opaque cards, 1px border), stage/pile shadows and backgrounds cleaned to seamless page background, track shortened to 360dvh. JS adapted from owner formula with existing dampened smoothing + ease-in-out retained: `buried = clamp(scaled - i, 0, 2)`, `translate3d(0, enterY + rimY, 0) scale(1 - buried*0.03)`, brightness step (`0.035` light / `0.08` dark per level, `none` when front), z-index by index; reduced motion still renders the final deck statically. Card 05 mockup overlap fixed (insight card moved up-left and narrowed, “Next idea ready” card lowered/right-shrunk so “Steady growth” is fully visible) and mockup zones across cards rebalanced (single mockups centred vertically, layered ones spread) to fill the empty middle. Card width alignment and stacking unchanged. Verified: typecheck + build pass, built CSS shows `box-shadow:none` cards and 360dvh track, served HTML intact with zero em-dashes.
 
+- Platforms diagonal lane showcase: replaced the plain platform list with a single rounded showcase card (lavender surface, faint diagonal grid in the visual zone, overflow clipped strictly inside the card). Upper half runs exactly two parallel lanes angled -30deg moving in opposite directions (seamless duplicated halves, 34s linear loops, reduced-motion off): Lane 1 X/Instagram/GitHub/LinkedIn/Threads/Google Drive/Facebook/GitLab moving left, Lane 2 GitLab/Facebook/Google Drive/Threads/LinkedIn/GitHub/Instagram/X moving right; tiles are crisp white rounded squares (56px mobile, 72px desktop) with proper brand SVGs (GitHub/GitLab/Google Drive added from verified Simple Icons paths; existing X/Threads/Instagram/Facebook/LinkedIn reused, dark marks ink-on-white in both modes). Lanes dissolve via bottom fade into the centred headline, API caveat, and sources note (preserved). Verified: typecheck + build pass, lane/keyframe classes in built CSS, all icon paths and copy in served HTML, zero em-dashes.
+
 ## In progress
 
-- None. Smear/proportion fix verified, committing it next.
+- None. Lane showcase verified, committing it next.
 
 ## Pending tasks
 
@@ -119,4 +121,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`c9cba83` — fix(landing): remove card shadow smears, fix card 05 overlap proportions
+`c8dfe46` — docs(status): record smear fix push
