@@ -127,4 +127,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`a4d8f10` — docs(status): record pricing relocation push
+`89d4d3f` — feat(landing): light mode only, remove theme toggle and dark activation
