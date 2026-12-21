@@ -8,7 +8,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 const navLinks = [
   { label: "Features", href: "#capabilities" },
   { label: "How it works", href: "#how-it-works" },
-  { label: "Pricing", href: "/pricing" },
+  { label: "Pricing", href: "/#pricing" },
   { label: "FAQ", href: "#faq" },
 ];
 

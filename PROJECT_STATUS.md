@@ -103,9 +103,11 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Pricing page (`/pricing`): built per owner spec using docs prices (`docs/03`/`09`: Starter $9, Creator $19, Pro $29 monthly; credits 100/400/1,000 provisional, labelled as such). Compact centred hero, Monthly/Yearly pill toggle (`aria-pressed`, Yearly shows editable `Save [X]%` placeholder pill because the docs contain no yearly discount; yearly amounts are 12x monthly totals), three tinted cards (Creator highlighted with 1.5px primary border + Most popular badge, cumulative feature lists, CTAs to `/signup?plan=…`), trust/eligibility card, comparison (desktop 4-column table from the docs matrix; mobile collapsible accordions), and closing CTA. No FAQ section. `lucide-react` installed for Check/ArrowRight/ChevronDown. Header/footer Pricing links now point to `/pricing`. Verified: typecheck + build pass (route static), served `/pricing` HTTP 200 with prices/toggle/trust/comparison/CTA present, no FAQ, zero em-dashes.
 
+- Pricing relocated to homepage: owner asked for pricing on the home page instead of a separate route. The standalone `/pricing` page was deleted and its content (tiers + toggle, trust card, comparison table/accordions) moved into a new `PricingSection` placed between Platforms and FAQ on the landing page (the dedicated page’s closing CTA was dropped there because the homepage Final CTA follows the FAQ). Header/footer Pricing links now point to `/#pricing`. Verified: typecheck + build pass with routes `/`, `/login`, `/signup` only; served home HTML order is Platforms → Pricing → FAQ → Final CTA, `/pricing` returns 404, zero em-dashes.
+
 ## In progress
 
-- None. Pricing page verified, committing it next.
+- None. Pricing relocation verified, committing it next.
 
 ## Pending tasks
 
@@ -123,4 +125,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`a3a5393` — feat(pricing): build pricing page with toggle tiers comparison
+`0ffb7de` — docs(status): record pricing page push

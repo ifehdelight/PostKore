@@ -4,6 +4,7 @@ import { FinalCta } from "@/components/final-cta";
 import { Hero } from "@/components/hero";
 import { HowItWorks } from "@/components/how-it-works";
 import { Platforms } from "@/components/platforms";
+import { PricingSection } from "@/components/pricing-section";
 
 export default function HomePage() {
   return (
@@ -12,6 +13,7 @@ export default function HomePage() {
       <HowItWorks />
       <Capabilities />
       <Platforms />
+      <PricingSection />
       <Faq />
       <FinalCta />
     </main>
