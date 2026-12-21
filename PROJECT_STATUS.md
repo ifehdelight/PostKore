@@ -113,4 +113,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`3143b64` — fix(landing): stack capability cards on scroll
+`f65c8b2` — feat(landing): rebuild capabilities as pinned stage card pile deck
