@@ -105,9 +105,11 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Pricing relocated to homepage: owner asked for pricing on the home page instead of a separate route. The standalone `/pricing` page was deleted and its content (tiers + toggle, trust card, comparison table/accordions) moved into a new `PricingSection` placed between Platforms and FAQ on the landing page (the dedicated page’s closing CTA was dropped there because the homepage Final CTA follows the FAQ). Header/footer Pricing links now point to `/#pricing`. Verified: typecheck + build pass with routes `/`, `/login`, `/signup` only; served home HTML order is Platforms → Pricing → FAQ → Final CTA, `/pricing` returns 404, zero em-dashes.
 
+- Light-mode-only for now: owner asked to disable dark/system modes (palettes do not match yet). Removed the theme toggle from the header, deleted `theme-toggle.tsx`, and removed the localStorage theme-init script from the root layout (no `dark` class is ever applied; stored preferences are ignored). Dark tokens remain dormant in `globals.css` for future re-enablement, and `docs/02`/`docs/03` theme-behaviour notes were updated to match. Verified: typecheck + build pass; served HTML has no toggle, no theme script/storage, and `<html lang="en">` with no dark class.
+
 ## In progress
 
-- None. Pricing relocation verified, committing it next.
+- None. Light-only change verified, committing it next.
 
 ## Pending tasks
 
@@ -125,4 +127,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`bceeca2` — feat(landing): move pricing into homepage between platforms and faq
+`a4d8f10` — docs(status): record pricing relocation push

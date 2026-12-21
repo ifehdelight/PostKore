@@ -441,9 +441,10 @@ Every data-driven component must define its important states.
 
 Full dark-mode support is part of the agreed product direction.
 
-**Confirmed theme behaviour:** Light mode is the default, independent of
-the operating system preference. A user's explicit light or dark
-selection is persisted and takes precedence on later visits.
+**Current theme behaviour:** Light mode only. The dark-mode toggle and
+system-preference following are disabled for now because the dark palette
+does not yet match the light design. Dark tokens remain defined in
+`frontend/src/app/globals.css` but are not activated anywhere.
 
 Dark mode must be designed as a first-class theme, not created by
 mechanically inverting light-mode colours.
@@ -461,7 +462,7 @@ Requirements:
     clear.
 
 Theme-selection behaviour is specified in `03-frontend-specification.md`:
-light is the default, with a persisted manual light/dark choice.
+light mode only for now, with no toggle or system-preference following.
 
 ------------------------------------------------------------------------
 

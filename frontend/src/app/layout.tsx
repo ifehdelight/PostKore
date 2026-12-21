@@ -24,16 +24,12 @@ export const viewport: Viewport = {
   themeColor: "#fbfaf8",
 };
 
-// Light mode is the default; dark mode only when the user has chosen it.
-const themeInitScript = `try{var t=localStorage.getItem("postkore-theme");if(t==="dark"){document.documentElement.classList.add("dark")}}catch(e){}`;
-
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en">
       <body className="flex min-h-screen flex-col">
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <MotionProvider>
           <a
             href="#main-content"

@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ThemeToggle } from "@/components/theme-toggle";
 
 const navLinks = [
   { label: "Features", href: "#capabilities" },
@@ -123,7 +122,6 @@ export function SiteHeader() {
             >
               Log in
             </Link>
-            <ThemeToggle />
             <Link
               href="/signup"
               className="group inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-primary px-2.5 text-[13px] font-semibold whitespace-nowrap text-primary-foreground shadow-sm transition-[box-shadow,transform,background-color] duration-200 hover:-translate-y-px hover:bg-primary-hover hover:shadow-md active:translate-y-0 active:scale-[0.98] sm:px-3"
