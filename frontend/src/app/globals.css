@@ -90,20 +90,18 @@
     position: sticky;
     top: var(--nav-h, 62px);
     height: calc(100vh - var(--nav-h, 62px));
-    height: calc(100svh - var(--nav-h, 62px));
+    height: calc(100dvh - var(--nav-h, 62px));
     display: flex;
     flex-direction: column;
-    padding: 12px 16px 20px;
-    overflow: hidden;
+    padding: 12px 0 0;
+    overflow-x: clip;
+    overflow-y: clip;
     background: var(--background);
   }
 
   @media (min-width: 640px) {
-    .whot-stage {
-      padding-inline: 24px;
-    }
     .whot-pile {
-      max-width: 560px;
+      max-width: 672px;
     }
   }
 
@@ -111,8 +109,8 @@
     position: relative;
     flex: 1;
     width: 100%;
-    max-width: 440px;
-    margin: 40px auto 0;
+    max-width: none;
+    margin: 16px auto 20px;
     min-height: 0;
   }
 

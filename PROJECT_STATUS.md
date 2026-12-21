@@ -95,9 +95,11 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Card-pile smoothness pass: owner reported the deck motion aggressive and the stepped rims/scale obvious. Scroll progress is now dampened (current chases target at 0.14/frame via a settle-stopping rAF loop), drop easing changed to ease-in-out, track lengthened 400svh → 550svh for slower travel, and the per-level burial shift/scale removed so landed cards are perfectly uniform (flush edges, no stepped rims). Verified: typecheck + build pass, built CSS shows the 550svh track, no depth/scale transform code remains.
 
+- Deck viewport/card-width fix: stage now uses `100dvh` (with `100vh` fallback) minus the 62px navbar so it fills the true visible screen on Android Chrome, `padding-bottom: 0` and `overflow-x/y: clip` so rising cards clip only at the real bottom edge instead of at a dead-zone line above a white strip; stage horizontal padding removed (parent container provides it). Pile is now full container width on mobile (`max-width: none`, `margin: 16px auto 20px`) capped at 672px on desktop. Stacking mechanics untouched. Verified: build passes, built CSS contains the dvh/clip/pile rules, served HTML intact.
+
 ## In progress
 
-- None. Smooth/uniform pass verified, committing it next.
+- None. Deck viewport fix verified, committing it next.
 
 ## Pending tasks
 
@@ -115,4 +117,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`1c52778` — fix(landing): smooth card pile motion and uniform landed deck
+`0fd6f85` — docs(status): record smooth pile push
