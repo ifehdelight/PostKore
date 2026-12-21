@@ -101,13 +101,15 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Platforms diagonal lane showcase: replaced the plain platform list with a single rounded showcase card (lavender surface, faint diagonal grid in the visual zone, overflow clipped strictly inside the card). Upper half runs exactly two parallel lanes angled -30deg moving in opposite directions (seamless duplicated halves, 34s linear loops, reduced-motion off): Lane 1 X/Instagram/GitHub/LinkedIn/Threads/Google Drive/Facebook/GitLab moving left, Lane 2 GitLab/Facebook/Google Drive/Threads/LinkedIn/GitHub/Instagram/X moving right; tiles are crisp white rounded squares (56px mobile, 72px desktop) with proper brand SVGs (GitHub/GitLab/Google Drive added from verified Simple Icons paths; existing X/Threads/Instagram/Facebook/LinkedIn reused, dark marks ink-on-white in both modes). Lanes dissolve via bottom fade into the centred headline, API caveat, and sources note (preserved). Verified: typecheck + build pass, lane/keyframe classes in built CSS, all icon paths and copy in served HTML, zero em-dashes.
 
+- Pricing page (`/pricing`): built per owner spec using docs prices (`docs/03`/`09`: Starter $9, Creator $19, Pro $29 monthly; credits 100/400/1,000 provisional, labelled as such). Compact centred hero, Monthly/Yearly pill toggle (`aria-pressed`, Yearly shows editable `Save [X]%` placeholder pill because the docs contain no yearly discount; yearly amounts are 12x monthly totals), three tinted cards (Creator highlighted with 1.5px primary border + Most popular badge, cumulative feature lists, CTAs to `/signup?plan=…`), trust/eligibility card, comparison (desktop 4-column table from the docs matrix; mobile collapsible accordions), and closing CTA. No FAQ section. `lucide-react` installed for Check/ArrowRight/ChevronDown. Header/footer Pricing links now point to `/pricing`. Verified: typecheck + build pass (route static), served `/pricing` HTTP 200 with prices/toggle/trust/comparison/CTA present, no FAQ, zero em-dashes.
+
 ## In progress
 
-- None. Lane showcase verified, committing it next.
+- None. Pricing page verified, committing it next.
 
 ## Pending tasks
 
-- Build the Pricing section (`#pricing`) next, then rework the hero together (including “Sign up free” → “Sign up” consistency).
+- Decide the real yearly discount percentage (toggle currently shows the editable `Save [X]%` placeholder; yearly totals are 12x monthly until then).
 - Replace `/login`/`/signup` placeholders with real authentication in a later chunk.
 
 - Git initialised; private remote `ifehdelight/PostKore` created and connected. Initial commit `47d6445` pushed and verified (`main` tracks `origin/main`).
@@ -121,4 +123,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`58f95ae` — feat(landing): diagonal opposing tile lanes in platforms showcase
+`e64fcaa` — docs(status): record tile lanes push
