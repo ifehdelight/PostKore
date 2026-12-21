@@ -115,4 +115,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`851eddf` — docs(status): record card pile rebuild push
+`1c52778` — fix(landing): smooth card pile motion and uniform landed deck
