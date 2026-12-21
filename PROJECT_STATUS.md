@@ -119,4 +119,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`54908a6` — docs(status): record deck viewport fix push
+`c9cba83` — fix(landing): remove card shadow smears, fix card 05 overlap proportions
