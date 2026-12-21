@@ -121,4 +121,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`c8dfe46` — docs(status): record smear fix push
+`58f95ae` — feat(landing): diagonal opposing tile lanes in platforms showcase
