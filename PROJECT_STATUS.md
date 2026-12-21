@@ -125,4 +125,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`0ffb7de` — docs(status): record pricing page push
+`bceeca2` — feat(landing): move pricing into homepage between platforms and faq
