@@ -91,9 +91,11 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Capabilities sticky stacking deck: rebuilt “More room to make it yours.” as a pinned frosted header (`sticky top-[62px]`, directly below the 62px navbar) with five opaque pastel cards stacking via per-card sticky offsets (`calc(224px/210px + index*11px)`, z-index 1–5, subtle static scale depth cue 0.98→1.0, diamond-grid texture, tilted HTML mockups per card). No `overflow: hidden` ancestors (verified; only inside cards). Example writing workspace moved below the deck and restyled to the same rounded/grid language (lavender tint wrapper, comparison cards, compact “Original remains available” pill), above the untouched PlatformDemo. Verified: typecheck + build pass; sticky CSS in built stylesheet, served HTML order is deck → article → platform demo, zero em-dashes.
 
+- Card-pile rebuild (Whot deck): replaced per-card sticky (which failed, cards scrolling under the header) with the pinned-stage absolute pattern — intro heading/subcopy scroll away, then a 400svh track with one sticky stage (`top: var(--nav-h)` = 62px navbar) containing a duplicate pinned title and all 5 cards as absolute layers in one pile. Scroll progress (rAF, passive) drops each card directly on top of the previous with cubic ease, buried cards shift up 10px per level and scale down 0.01 per level, leaving stepped rims in the 40px pile headroom; reduced motion renders the final deck statically. Cards are direct siblings, the deck is not wrapped in any transformed ancestor, `overflow-x: clip` on body, `overflow: hidden` only on the stage and inside cards. Example writing workspace (restyled) follows the track, then PlatformDemo. Verified: typecheck + build pass; whot CSS in built stylesheet, served HTML order track → article → platform demo, zero em-dashes.
+
 ## In progress
 
-- None. Stacking deck verified, committing it next.
+- None. Card-pile rebuild verified, committing it next.
 
 ## Pending tasks
 
@@ -111,4 +113,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`7b14f68` — docs(status): record process redesign push
+`3143b64` — fix(landing): stack capability cards on scroll

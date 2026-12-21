@@ -1,3 +1,7 @@
+"use client";
+
+import { useReducedMotion } from "motion/react";
+import { useEffect, useRef } from "react";
 import type { CSSProperties } from "react";
 import { PlatformDemo } from "@/components/platform-demo";
 import { Reveal } from "@/components/reveal";
@@ -309,67 +313,135 @@ function renderMockup(index: number) {
 
 export function Capabilities() {
   const deckCards = capabilities.slice(1);
+  const shouldReduceMotion = useReducedMotion();
+  const trackRef = useRef<HTMLDivElement>(null);
+  const pileRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<Array<HTMLElement | null>>([]);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    const pile = pileRef.current;
+    if (!track || !pile) return;
+
+    const applyTransforms = (progress: number) => {
+      const pileHeight = pile.offsetHeight;
+      const segments = progress * 4;
+      cardRefs.current.forEach((card, index) => {
+        if (!card) return;
+        const local =
+          index === 0 ? 1 : Math.min(Math.max(segments - (index - 1), 0), 1);
+        const eased = 1 - Math.pow(1 - local, 3);
+        const drop = index === 0 ? 0 : (1 - eased) * (pileHeight + 40);
+        const depth = Math.min(Math.max(segments - index, 0), Math.max(0, 4 - index));
+        const shiftY = drop - depth * 10;
+        const scale = 1 - depth * 0.01;
+        card.style.transform = `translateY(${shiftY}px) scale(${scale})`;
+      });
+    };
+
+    if (shouldReduceMotion) {
+      applyTransforms(1);
+      return;
+    }
+
+    const computeProgress = () => {
+      const rect = track.getBoundingClientRect();
+      const scrollable = track.offsetHeight - window.innerHeight;
+      if (scrollable <= 0) return 0;
+      return Math.min(Math.max(-rect.top / scrollable, 0), 1);
+    };
+
+    let rafId = 0;
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      rafId = requestAnimationFrame(() => {
+        applyTransforms(computeProgress());
+        ticking = false;
+      });
+    };
+
+    applyTransforms(computeProgress());
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [shouldReduceMotion]);
 
   return (
     <section
       id="capabilities"
       aria-labelledby="capabilities-heading"
-      className="capability-section scroll-mt-20 border-b border-border"
+      className="scroll-mt-20 border-b border-border"
+      style={{ "--nav-h": "62px" } as CSSProperties}
     >
       <div className="mx-auto w-full max-w-7xl px-5 pt-16 sm:px-8 sm:pt-20">
-        <div className="capability-heading mx-auto flex w-full max-w-[820px] items-center">
+        <div className="mx-auto w-full max-w-2xl">
           <h2
             id="capabilities-heading"
-            className="max-w-[20ch] text-[1.65rem] leading-[1.08] font-semibold tracking-[-0.04em] text-balance sm:text-4xl"
+            className="max-w-[20ch] text-3xl font-semibold tracking-[-0.04em] text-balance sm:text-4xl"
           >
             More room to make it yours.
           </h2>
+          <p className="mt-4 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+            Your ideas, drafts, media, and publishing plans belong in one
+            considered workflow, not scattered across tabs.
+          </p>
         </div>
-        <p className="mx-auto mt-2 mb-5 w-full max-w-[820px] text-sm leading-snug text-muted-foreground sm:text-base sm:leading-7">
-          Your ideas, drafts, media, and publishing plans belong in one
-          considered workflow, not scattered across tabs.
-        </p>
 
-        <div className="mx-auto flex w-full max-w-[820px] flex-col gap-[140px] pb-12">
-          {deckCards.map((capability, index) => (
-            <article
-              key={capability.title}
-              className={`capability-card relative flex h-[440px] flex-col overflow-hidden rounded-3xl border border-black/5 p-6 pt-7 pb-0 shadow-[0_18px_44px_rgba(25,20,35,0.10)] dark:border-white/10 sm:p-7 sm:pb-0 ${cardTints[index]}`}
-              style={
-                {
-                  "--stack-index": index,
-                  zIndex: index + 10,
-                } as CSSProperties
-              }
+        <div ref={trackRef} className="whot-track" data-whot-track>
+          <div className="whot-stage" data-whot-stage>
+            <div
+              aria-hidden="true"
+              className="mb-3 shrink-0 text-[clamp(1.35rem,5vw,1.85rem)] leading-[1.15] font-bold tracking-[-0.03em]"
             >
-              <div
-                aria-hidden="true"
-                className={`pointer-events-none absolute inset-0 ${diamondTextureClass}`}
-              />
-              <div className="relative z-[1]">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex rounded-full bg-surface/70 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wider text-muted-foreground">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span className="grid size-10 place-items-center rounded-xl bg-surface/80 text-primary shadow-sm [&_svg]:size-5">
-                    {capability.icon}
-                  </span>
-                </div>
-                <h3 className="mt-4 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-                  {capability.title}
-                </h3>
-                <p className="mt-2.5 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
-                  {capability.body}
-                </p>
-              </div>
-              <div
-                aria-hidden="true"
-                className="pointer-events-none relative mt-6 min-h-[160px] flex-1 overflow-hidden select-none sm:min-h-[190px]"
-              >
-                {renderMockup(index)}
-              </div>
-            </article>
-          ))}
+              More room to make it yours.
+            </div>
+            <div ref={pileRef} className="whot-pile">
+              {deckCards.map((capability, index) => (
+                <article
+                  key={capability.title}
+                  ref={(element) => {
+                    cardRefs.current[index] = element;
+                  }}
+                  data-whot-card
+                  className={`whot-card ${cardTints[index]}`}
+                  style={{ zIndex: index + 1 }}
+                >
+                  <div
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-0 ${diamondTextureClass}`}
+                  />
+                  <div className="relative z-[1] flex min-h-0 flex-1 flex-col p-6 pt-7 pb-0 sm:p-7 sm:pb-0">
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex rounded-full bg-surface/70 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wider text-muted-foreground">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span className="grid size-10 place-items-center rounded-xl bg-surface/80 text-primary shadow-sm [&_svg]:size-5">
+                        {capability.icon}
+                      </span>
+                    </div>
+                    <h3 className="mt-4 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+                      {capability.title}
+                    </h3>
+                    <p className="mt-2.5 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
+                      {capability.body}
+                    </p>
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none relative mt-6 min-h-[160px] flex-1 overflow-hidden select-none sm:min-h-[190px]"
+                    >
+                      {renderMockup(index)}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
         </div>
 
         <Reveal>
