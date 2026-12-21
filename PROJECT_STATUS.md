@@ -117,4 +117,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`0fd6f85` — docs(status): record smooth pile push
+`334bb93` — fix(landing): dvh stage, full-width pile, remove bottom cutoff
