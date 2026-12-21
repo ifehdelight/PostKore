@@ -80,10 +80,17 @@
 }
 
 @layer components {
+  .whot-section {
+    --page-bg: var(--background);
+    position: relative;
+    background: var(--page-bg);
+  }
+
   .whot-track {
     position: relative;
-    height: 550vh;
-    height: 550svh;
+    height: 360vh;
+    height: 360dvh;
+    background: transparent;
   }
 
   .whot-stage {
@@ -93,10 +100,17 @@
     height: calc(100dvh - var(--nav-h, 62px));
     display: flex;
     flex-direction: column;
-    padding: 12px 0 0;
+    padding: 12px 0 20px;
+    border: 0;
+    box-shadow: none;
     overflow-x: clip;
     overflow-y: clip;
-    background: var(--background);
+    background: var(--page-bg);
+  }
+
+  .whot-pinned-title {
+    flex-shrink: 0;
+    margin-bottom: 12px;
   }
 
   @media (min-width: 640px) {
@@ -107,11 +121,26 @@
 
   .whot-pile {
     position: relative;
-    flex: 1;
     width: 100%;
     max-width: none;
-    margin: 16px auto 20px;
-    min-height: 0;
+    height: min(460px, calc(100vh - var(--nav-h, 62px) - 108px));
+    height: min(460px, calc(100dvh - var(--nav-h, 62px) - 108px));
+    margin: 22px auto 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .whot-card-visual {
+    flex: 1;
+    min-height: 170px;
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
   }
 
   .whot-card {
@@ -122,10 +151,8 @@
     max-height: 460px;
     border-radius: 24px;
     background-color: var(--card-solid-bg, var(--surface));
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    box-shadow:
-      0 -10px 28px rgba(15, 10, 40, 0.1),
-      0 14px 36px rgba(15, 10, 40, 0.1);
+    border: 1px solid rgba(15, 10, 40, 0.08);
+    box-shadow: none;
     overflow: hidden;
     transform-origin: top center;
     will-change: transform;

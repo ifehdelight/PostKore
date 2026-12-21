@@ -97,9 +97,11 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Deck viewport/card-width fix: stage now uses `100dvh` (with `100vh` fallback) minus the 62px navbar so it fills the true visible screen on Android Chrome, `padding-bottom: 0` and `overflow-x/y: clip` so rising cards clip only at the real bottom edge instead of at a dead-zone line above a white strip; stage horizontal padding removed (parent container provides it). Pile is now full container width on mobile (`max-width: none`, `margin: 16px auto 20px`) capped at 672px on desktop. Stacking mechanics untouched. Verified: build passes, built CSS contains the dvh/clip/pile rules, served HTML intact.
 
+- Shadow-smear/proportion fix: `.whot-card` box-shadow removed entirely (flat opaque cards, 1px border), stage/pile shadows and backgrounds cleaned to seamless page background, track shortened to 360dvh. JS adapted from owner formula with existing dampened smoothing + ease-in-out retained: `buried = clamp(scaled - i, 0, 2)`, `translate3d(0, enterY + rimY, 0) scale(1 - buried*0.03)`, brightness step (`0.035` light / `0.08` dark per level, `none` when front), z-index by index; reduced motion still renders the final deck statically. Card 05 mockup overlap fixed (insight card moved up-left and narrowed, “Next idea ready” card lowered/right-shrunk so “Steady growth” is fully visible) and mockup zones across cards rebalanced (single mockups centred vertically, layered ones spread) to fill the empty middle. Card width alignment and stacking unchanged. Verified: typecheck + build pass, built CSS shows `box-shadow:none` cards and 360dvh track, served HTML intact with zero em-dashes.
+
 ## In progress
 
-- None. Deck viewport fix verified, committing it next.
+- None. Smear/proportion fix verified, committing it next.
 
 ## Pending tasks
 
@@ -117,4 +119,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`334bb93` — fix(landing): dvh stage, full-width pile, remove bottom cutoff
+`54908a6` — docs(status): record deck viewport fix push

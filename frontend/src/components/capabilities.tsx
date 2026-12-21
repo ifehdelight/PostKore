@@ -124,7 +124,7 @@ const diamondTextureClass =
 
 function PersonaMockup() {
   return (
-    <div className="absolute bottom-4 left-1/2 w-64 max-w-[90%] -translate-x-1/2 rotate-[-5deg] rounded-xl border border-black/5 bg-surface p-3.5 shadow-[0_18px_36px_rgba(25,20,35,0.14)] dark:border-white/10">
+    <div className="absolute top-1/2 left-1/2 w-64 max-w-[90%] -translate-x-1/2 -translate-y-1/2 rotate-[-5deg] rounded-xl border border-black/5 bg-surface p-3.5 shadow-[0_18px_36px_rgba(25,20,35,0.14)] dark:border-white/10">
       <div className="flex items-center gap-2.5">
         <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/10 text-primary [&_svg]:size-4">
           <PersonaIcon />
@@ -157,7 +157,7 @@ function PersonaMockup() {
 
 function CalendarMockup() {
   return (
-    <div className="absolute bottom-4 left-1/2 w-64 max-w-[90%] -translate-x-1/2 rotate-[-4deg] rounded-xl border border-black/5 bg-surface p-3.5 shadow-[0_18px_36px_rgba(25,20,35,0.14)] dark:border-white/10">
+    <div className="absolute top-1/2 left-1/2 w-64 max-w-[90%] -translate-x-1/2 -translate-y-1/2 rotate-[-4deg] rounded-xl border border-black/5 bg-surface p-3.5 shadow-[0_18px_36px_rgba(25,20,35,0.14)] dark:border-white/10">
       <div className="flex items-center gap-1.5">
         <span className="rounded-full bg-surface-muted px-2 py-1 text-[10px] font-semibold text-muted-foreground">
           Month
@@ -195,7 +195,7 @@ function LibraryMockup() {
     <>
       <div
         aria-hidden="true"
-        className="absolute right-1 bottom-16 w-44 rotate-[6deg] rounded-xl border border-black/5 bg-surface p-3 shadow-[0_14px_30px_rgba(25,20,35,0.10)] dark:border-white/10"
+        className="absolute right-1 bottom-24 w-44 rotate-[6deg] rounded-xl border border-black/5 bg-surface p-3 shadow-[0_14px_30px_rgba(25,20,35,0.10)] dark:border-white/10"
       >
         <div className="flex flex-wrap gap-1.5">
           {["Drafts", "Media", "Reusable"].map((tag) => (
@@ -212,7 +212,7 @@ function LibraryMockup() {
           <div className="h-1.5 w-3/5 rounded-full bg-foreground/10" />
         </div>
       </div>
-      <div className="absolute bottom-3 left-3 w-60 max-w-[85%] rotate-[-3deg] rounded-xl border border-black/5 bg-surface p-3.5 shadow-[0_18px_36px_rgba(25,20,35,0.14)] dark:border-white/10">
+      <div className="absolute bottom-5 left-3 w-60 max-w-[85%] rotate-[-3deg] rounded-xl border border-black/5 bg-surface p-3.5 shadow-[0_18px_36px_rgba(25,20,35,0.14)] dark:border-white/10">
         <div className="flex items-center gap-2 rounded-full border border-border px-3 py-2">
           <svg
             aria-hidden="true"
@@ -251,7 +251,7 @@ function PublishingMockup() {
     { platform: "Instagram", offset: "-translate-x-2" },
   ];
   return (
-    <div className="absolute bottom-4 left-1/2 flex w-60 max-w-[88%] -translate-x-1/2 rotate-[-3deg] flex-col gap-2">
+    <div className="absolute top-1/2 left-1/2 flex w-60 max-w-[88%] -translate-x-1/2 -translate-y-1/2 rotate-[-3deg] flex-col gap-2">
       {rows.map((row) => (
         <div
           key={row.platform}
@@ -272,7 +272,7 @@ function PublishingMockup() {
 function LearnMockup() {
   return (
     <>
-      <div className="absolute bottom-10 left-2 w-48 rotate-[-6deg] rounded-xl border border-black/5 bg-surface p-3.5 shadow-[0_14px_30px_rgba(25,20,35,0.10)] dark:border-white/10">
+      <div className="absolute bottom-24 left-0 w-44 rotate-[-6deg] rounded-xl border border-black/5 bg-surface p-3.5 shadow-[0_14px_30px_rgba(25,20,35,0.10)] dark:border-white/10">
         <div className="flex h-10 items-end gap-1.5" aria-hidden="true">
           {[40, 60, 50, 85, 70].map((height, index) => (
             <span
@@ -286,7 +286,7 @@ function LearnMockup() {
           Steady growth
         </span>
       </div>
-      <div className="absolute right-2 bottom-3 flex w-44 rotate-[4deg] items-center gap-2 rounded-xl border border-black/5 bg-surface p-3 shadow-[0_18px_36px_rgba(25,20,35,0.14)] dark:border-white/10">
+      <div className="absolute right-0 bottom-3 flex w-40 rotate-[4deg] items-center gap-2 rounded-xl border border-black/5 bg-surface p-3 shadow-[0_18px_36px_rgba(25,20,35,0.14)] dark:border-white/10">
         <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary/10 text-primary [&_svg]:size-3.5">
           <SparklesIcon />
         </span>
@@ -315,28 +315,41 @@ export function Capabilities() {
   const deckCards = capabilities.slice(1);
   const shouldReduceMotion = useReducedMotion();
   const trackRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const pileRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Array<HTMLElement | null>>([]);
 
   useEffect(() => {
     const track = trackRef.current;
+    const stage = stageRef.current;
     const pile = pileRef.current;
-    if (!track || !pile) return;
+    if (!track || !stage || !pile) return;
 
     const applyTransforms = (progress: number) => {
-      const pileHeight = pile.offsetHeight;
-      const segments = progress * 4;
+      const stageHeight = stage.offsetHeight;
+      const scaled = progress * 4;
+      const isDarkMode = document.documentElement.classList.contains("dark");
       cardRefs.current.forEach((card, index) => {
         if (!card) return;
-        const local =
-          index === 0 ? 1 : Math.min(Math.max(segments - (index - 1), 0), 1);
+        const enterRaw =
+          index === 0
+            ? 1
+            : Math.min(Math.max(scaled - (index - 1), 0), 1);
         // Ease-in-out so each card accelerates gently and lands softly.
-        const eased =
-          local < 0.5
-            ? 4 * local * local * local
-            : 1 - Math.pow(-2 * local + 2, 3) / 2;
-        const drop = index === 0 ? 0 : (1 - eased) * (pileHeight + 40);
-        card.style.transform = `translateY(${drop}px)`;
+        const enter =
+          enterRaw < 0.5
+            ? 4 * enterRaw * enterRaw * enterRaw
+            : 1 - Math.pow(-2 * enterRaw + 2, 3) / 2;
+        const buried = Math.min(Math.max(scaled - index, 0), 2);
+        const enterY = (1 - enter) * stageHeight;
+        const rimY = -buried * 9;
+        const scale = 1 - buried * 0.03;
+        card.style.zIndex = String(index + 1);
+        card.style.transform = `translate3d(0, ${enterY + rimY}px, 0) scale(${scale})`;
+        card.style.filter =
+          buried > 0
+            ? `brightness(${isDarkMode ? 1 - buried * 0.08 : 1 - buried * 0.035})`
+            : "none";
       });
     };
 
@@ -393,7 +406,7 @@ export function Capabilities() {
     <section
       id="capabilities"
       aria-labelledby="capabilities-heading"
-      className="scroll-mt-20 border-b border-border"
+      className="whot-section scroll-mt-20 border-b border-border"
       style={{ "--nav-h": "62px" } as CSSProperties}
     >
       <div className="mx-auto w-full max-w-7xl px-5 pt-16 sm:px-8 sm:pt-20">
@@ -411,10 +424,10 @@ export function Capabilities() {
         </div>
 
         <div ref={trackRef} className="whot-track" data-whot-track>
-          <div className="whot-stage" data-whot-stage>
+          <div ref={stageRef} className="whot-stage" data-whot-stage>
             <div
               aria-hidden="true"
-              className="mb-3 shrink-0 text-[clamp(1.35rem,5vw,1.85rem)] leading-[1.15] font-bold tracking-[-0.03em]"
+              className="whot-pinned-title mb-3 shrink-0 text-[clamp(1.35rem,5vw,1.85rem)] leading-[1.15] font-bold tracking-[-0.03em]"
             >
               More room to make it yours.
             </div>
@@ -450,7 +463,7 @@ export function Capabilities() {
                     </p>
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none relative mt-6 min-h-[160px] flex-1 overflow-hidden select-none sm:min-h-[190px]"
+                      className="whot-card-visual pointer-events-none select-none"
                     >
                       {renderMockup(index)}
                     </div>
