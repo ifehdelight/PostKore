@@ -93,9 +93,11 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Card-pile rebuild (Whot deck): replaced per-card sticky (which failed, cards scrolling under the header) with the pinned-stage absolute pattern — intro heading/subcopy scroll away, then a 400svh track with one sticky stage (`top: var(--nav-h)` = 62px navbar) containing a duplicate pinned title and all 5 cards as absolute layers in one pile. Scroll progress (rAF, passive) drops each card directly on top of the previous with cubic ease, buried cards shift up 10px per level and scale down 0.01 per level, leaving stepped rims in the 40px pile headroom; reduced motion renders the final deck statically. Cards are direct siblings, the deck is not wrapped in any transformed ancestor, `overflow-x: clip` on body, `overflow: hidden` only on the stage and inside cards. Example writing workspace (restyled) follows the track, then PlatformDemo. Verified: typecheck + build pass; whot CSS in built stylesheet, served HTML order track → article → platform demo, zero em-dashes.
 
+- Card-pile smoothness pass: owner reported the deck motion aggressive and the stepped rims/scale obvious. Scroll progress is now dampened (current chases target at 0.14/frame via a settle-stopping rAF loop), drop easing changed to ease-in-out, track lengthened 400svh → 550svh for slower travel, and the per-level burial shift/scale removed so landed cards are perfectly uniform (flush edges, no stepped rims). Verified: typecheck + build pass, built CSS shows the 550svh track, no depth/scale transform code remains.
+
 ## In progress
 
-- None. Card-pile rebuild verified, committing it next.
+- None. Smooth/uniform pass verified, committing it next.
 
 ## Pending tasks
 
@@ -113,4 +115,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`f65c8b2` — feat(landing): rebuild capabilities as pinned stage card pile deck
+`851eddf` — docs(status): record card pile rebuild push

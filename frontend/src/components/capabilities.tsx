@@ -330,12 +330,13 @@ export function Capabilities() {
         if (!card) return;
         const local =
           index === 0 ? 1 : Math.min(Math.max(segments - (index - 1), 0), 1);
-        const eased = 1 - Math.pow(1 - local, 3);
+        // Ease-in-out so each card accelerates gently and lands softly.
+        const eased =
+          local < 0.5
+            ? 4 * local * local * local
+            : 1 - Math.pow(-2 * local + 2, 3) / 2;
         const drop = index === 0 ? 0 : (1 - eased) * (pileHeight + 40);
-        const depth = Math.min(Math.max(segments - index, 0), Math.max(0, 4 - index));
-        const shiftY = drop - depth * 10;
-        const scale = 1 - depth * 0.01;
-        card.style.transform = `translateY(${shiftY}px) scale(${scale})`;
+        card.style.transform = `translateY(${drop}px)`;
       });
     };
 
@@ -351,18 +352,34 @@ export function Capabilities() {
       return Math.min(Math.max(-rect.top / scrollable, 0), 1);
     };
 
+    // Dampened follow: current progress chases the scroll target so card
+    // motion glides smoothly instead of locking 1:1 to raw scroll position.
+    let targetProgress = computeProgress();
+    let currentProgress = targetProgress;
     let rafId = 0;
-    let ticking = false;
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      rafId = requestAnimationFrame(() => {
-        applyTransforms(computeProgress());
-        ticking = false;
-      });
+    let isLooping = false;
+
+    const loop = () => {
+      currentProgress += (targetProgress - currentProgress) * 0.14;
+      if (Math.abs(targetProgress - currentProgress) < 0.0005) {
+        currentProgress = targetProgress;
+        applyTransforms(currentProgress);
+        isLooping = false;
+        return;
+      }
+      applyTransforms(currentProgress);
+      rafId = requestAnimationFrame(loop);
     };
 
-    applyTransforms(computeProgress());
+    const onScroll = () => {
+      targetProgress = computeProgress();
+      if (!isLooping) {
+        isLooping = true;
+        rafId = requestAnimationFrame(loop);
+      }
+    };
+
+    applyTransforms(currentProgress);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {

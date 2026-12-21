@@ -82,8 +82,8 @@
 @layer components {
   .whot-track {
     position: relative;
-    height: 400vh;
-    height: 400svh;
+    height: 550vh;
+    height: 550svh;
   }
 
   .whot-stage {
