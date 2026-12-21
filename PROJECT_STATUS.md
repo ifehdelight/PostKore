@@ -123,4 +123,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`e64fcaa` — docs(status): record tile lanes push
+`a3a5393` — feat(pricing): build pricing page with toggle tiers comparison
