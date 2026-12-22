@@ -33,7 +33,9 @@ test.describe("auth screens (UI wired to real API, email/Google need env)", () =
 
     const positions: Record<string, number> = {};
     positions.heading = await docTop(page, "Create account");
-    positions.switchLine = await docTop(page, "Already have an account?");
+    positions.switchLine = await page
+      .getByText(/Already have an account\?/)
+      .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
     positions.google = await page
       .getByRole("link", { name: "Continue with Google" })
       .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
@@ -84,7 +86,11 @@ test.describe("auth screens (UI wired to real API, email/Google need env)", () =
       .getByRole("heading", { name: "Create account" })
       .evaluate((el) => getComputedStyle(el).fontFamily);
     expect(headingFont.toLowerCase()).toContain("inter");
-    expect(headingFont.toLowerCase()).not.toContain("serif");
+    const fontFamilies = headingFont
+      .toLowerCase()
+      .split(",")
+      .map((family) => family.trim().replaceAll('"', ""));
+    expect(fontFamilies).not.toContain("serif");
   });
 
   test("password meter and checklist track the 3 rules without layout jump", async ({
@@ -135,6 +141,8 @@ test.describe("auth screens (UI wired to real API, email/Google need env)", () =
     await username.fill("admin");
     await expect(page.getByText("That username is reserved.")).toBeVisible();
 
+    // Let the card entrance animation fully settle before measuring layout.
+    await page.waitForTimeout(800);
     const emailTopBefore = await email.evaluate(
       (el) => el.getBoundingClientRect().top + window.scrollY,
     );
