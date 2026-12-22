@@ -475,7 +475,7 @@ export function Capabilities() {
         </div>
 
         <Reveal>
-          <article className="relative mx-auto mt-12 w-full max-w-[820px] overflow-hidden rounded-3xl border border-black/5 bg-[#F1EFF7] p-5 shadow-[0_16px_44px_rgba(31,23,56,0.06)] dark:border-white/10 dark:bg-[#252133] sm:mt-16 sm:p-7">
+          <article id="writing-workspace" className="relative mx-auto mt-12 w-full max-w-[820px] overflow-hidden rounded-3xl border border-black/5 bg-[#F1EFF7] p-5 shadow-[0_16px_44px_rgba(31,23,56,0.06)] dark:border-white/10 dark:bg-[#252133] sm:mt-16 sm:p-7">
             <div
               aria-hidden="true"
               className={`pointer-events-none absolute inset-0 ${diamondTextureClass}`}

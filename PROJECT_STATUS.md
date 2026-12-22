@@ -115,7 +115,9 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Final CTA redesign: replaced the split left-aligned panel with the specified centred lavender finale (`#F2EFFB` light / `#1B1829` dark, 1.5px purple-tinted border, `box-shadow: none`, fading diagonal grid, single `px-4` mobile gutter, `mt-10/sm:mt-14` + `mb-8/sm:mb-12` spacing). Added three trust micro-chips, inline 32px P logo with “Ready to publish on your terms?”, spec subcopy, Sign up primary (Lucide ArrowRight) + “See pricing” secondary to `/#pricing` (pricing now lives on the homepage), and the quiet control line. Previous copilot wording and Log in secondary replaced per spec. Verified: typecheck + build pass, served HTML contains the new headline/chips/buttons in FAQ → CTA → footer order, zero em-dashes.
 
-- None. Final CTA redesign verified, committing it next.
+- Footer flagship redesign: single rounded lavender card below the Final CTA (`#F5F4F8` light / `#14131D` dark, 1px border, `shadow-none`, masked diagonal grid, single `px-4` mobile gutter) with brand row (32px logo, positioning line, three trust chips) plus a no-fake-form mini action card (Sign up + Pricing), a 4-column link directory wired only to audited real routes/anchors (added `id="writing-workspace"` to the example article for the Workspace & editing link; Platforms are non-clickable labels with sources sub-label), eligibility strip, utility bar with dynamic copyright and Back-to-top (Lucide ArrowUp, smooth unless reduced motion), and a clipped oversized PostKore watermark. Theme toggle intentionally omitted because light mode is currently the only active theme (previous owner decision); dark variants remain coded dormant. Missing pages flagged, not linked: Privacy Policy, Terms of Service, Security page, Contact support (no route or mailto exists). Verified: typecheck + build pass, served HTML contains columns/chips/mini-card/eligibility/watermark with zero em-dashes and no fake legal/support links.
+
+- None. Footer redesign verified, committing it next.
 
 ## Pending tasks
 
@@ -133,4 +135,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`d5fa554` — feat(landing): redesign final cta as lavender finale card
+`485f3f1` — docs(status): record final cta redesign push
