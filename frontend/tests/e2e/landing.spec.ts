@@ -292,10 +292,11 @@ test.describe("platform preview tabs", () => {
     const instagramTab = page.getByRole("button", { name: "Instagram", exact: true });
     await instagramTab.click();
     await expect(instagramTab).toHaveAttribute("aria-pressed", "true");
-    const instagramColor = await instagramTab.evaluate(
-      (el) => getComputedStyle(el).color,
-    );
-    expect(instagramColor).toBe("rgb(255, 255, 255)");
+    await expect
+      .poll(() =>
+        instagramTab.evaluate((el) => getComputedStyle(el).color),
+      )
+      .toBe("rgb(255, 255, 255)");
     const instagramIconBox = await instagramTab.locator("svg").boundingBox();
     expect(instagramIconBox?.width).toBeGreaterThanOrEqual(12);
 
