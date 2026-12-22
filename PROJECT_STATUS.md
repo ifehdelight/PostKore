@@ -135,4 +135,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`485f3f1` — docs(status): record final cta redesign push
+`5a59611` — feat(landing): redesign footer as flagship closing card
