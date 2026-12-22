@@ -131,4 +131,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`51b1942` — docs(status): record faq tray push
+`1fc6c8e` — feat(landing): restore hamburger menu and monthly only pricing
