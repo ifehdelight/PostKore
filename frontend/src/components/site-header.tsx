@@ -1,5 +1,7 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
+import { Menu, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -12,6 +14,7 @@ const navLinks = [
 ];
 
 export function SiteHeader() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeHref, setActiveHref] = useState<string | null>(null);
 
@@ -45,18 +48,27 @@ export function SiteHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setIsMenuOpen(false);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isMenuOpen]);
+
   return (
     <header className="sticky top-0 z-50">
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-x-0 top-0 h-full transition-opacity duration-300 ${
-          isScrolled ? "bg-background/70 opacity-100 backdrop-blur-xl" : "opacity-0"
+          isScrolled || isMenuOpen ? "bg-background/70 opacity-100 backdrop-blur-xl" : "opacity-0"
         }`}
       />
       <div className="relative w-full px-1.5 pb-2 sm:px-3">
         <div
           className={`mt-1.5 flex h-12 items-center gap-4 rounded-[20px] px-2.5 transition-[background-color,box-shadow,border-color] duration-300 sm:px-3 lg:gap-6 ${
-            isScrolled
+            isScrolled || isMenuOpen
               ? "border border-primary/15 bg-surface-accent-soft/85 shadow-[0_16px_40px_rgba(66,48,145,0.14)] backdrop-blur-xl"
               : "border border-transparent bg-transparent"
           }`}
@@ -140,8 +152,66 @@ export function SiteHeader() {
                 <path d="M5 12h14M13 6l6 6-6 6" />
               </svg>
             </Link>
+            <button
+              type="button"
+              onClick={() => setIsMenuOpen((open) => !open)}
+              aria-expanded={isMenuOpen}
+              aria-controls="mobile-nav"
+              aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+              className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border border-border bg-surface text-foreground transition-colors hover:border-primary/50 hover:text-primary lg:hidden"
+            >
+              {isMenuOpen ? (
+                <X aria-hidden="true" className="size-4.5" />
+              ) : (
+                <Menu aria-hidden="true" className="size-4.5" />
+              )}
+            </button>
           </div>
         </div>
+
+        <AnimatePresence initial={false}>
+          {isMenuOpen && (
+            <motion.nav
+              id="mobile-nav"
+              aria-label="Mobile"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-2 overflow-hidden rounded-[20px] border border-primary/15 bg-surface-accent-soft/95 shadow-[0_16px_40px_rgba(66,48,145,0.14)] backdrop-blur-xl lg:hidden"
+            >
+              <ul className="px-4 py-3 sm:px-5">
+                {navLinks.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      onClick={() => setIsMenuOpen(false)}
+                      className="block rounded-xl px-3 py-3 text-base font-medium transition-colors hover:bg-surface"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <div className="flex gap-3 px-4 pb-5 sm:px-5">
+                <Link
+                  href="/login"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="inline-flex flex-1 items-center justify-center rounded-full border border-border bg-surface px-4 py-3 text-sm font-semibold transition-colors hover:bg-surface-muted"
+                >
+                  Log in
+                </Link>
+                <Link
+                  href="/signup"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="inline-flex flex-1 items-center justify-center rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-95"
+                >
+                  Sign up
+                </Link>
+              </div>
+            </motion.nav>
+          )}
+        </AnimatePresence>
       </div>
     </header>
   );

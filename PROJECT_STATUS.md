@@ -109,13 +109,15 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - FAQ stacked pill tray: rebuilt the FAQ (all 7 Q&As and first-open behaviour verbatim) as one soft lavender `rounded-3xl` tray (diagonal grid fading from the header zone, `shadow-none`) with individual rounded question cards (`gap-2.5`), zero-padded index pills, `items-start` button rows, Lucide `Plus` in 32px circular toggles rotating 45deg when open, pale lavender active state with 1.5px purple border, and the exact CSS-grid `0fr→1fr` answer animation with reduced-motion override. Closed panels are `aria-hidden` + `inert`. Placement unchanged between Compare plans and the closing CTA; section uses `overflow-x: clip` and a single `px-4` mobile gutter. Verified: typecheck + build pass, served HTML contains all 7 questions, exactly one `data-open=true`, grid animation CSS in built stylesheet, zero em-dashes.
 
+- Hamburger restored + monthly-only pricing: owner asked for the hamburger back at the right of Sign Up (Lucide Menu/X in a 32px pill, `lg:hidden`) with a floating mobile panel (nav links + Log in/Sign up, Motion height animation, Escape closes, plate/backing activate with menu state), and for the billing toggle removed entirely since only monthly was ever proposed in the docs. Pricing cards now always show the monthly docs prices ($9/$19/$29, "/ month", "Billed monthly"); `yearlyPrice`/`BillingCycle` removed from pricing data. Verified: typecheck + build pass; served HTML has the Open menu button, no Yearly/Save placeholder text, monthly prices present, zero em-dashes.
+
 ## In progress
 
-- None. FAQ tray verified, committing it next.
+- None. Hamburger/monthly-only verified, committing next.
 
 ## Pending tasks
 
-- Decide the real yearly discount percentage (toggle currently shows the editable `Save [X]%` placeholder; yearly totals are 12x monthly until then).
+- Yearly billing/discount is not in the docs and the toggle was removed per owner (monthly only until a yearly offer is proposed).
 - Replace `/login`/`/signup` placeholders with real authentication in a later chunk.
 
 - Git initialised; private remote `ifehdelight/PostKore` created and connected. Initial commit `47d6445` pushed and verified (`main` tracks `origin/main`).
@@ -129,4 +131,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`b245f74` — feat(landing): restyle faq as stacked pill tray accordion
+`51b1942` — docs(status): record faq tray push

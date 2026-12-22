@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useState } from "react";
 import {
   tiers,
-  type BillingCycle,
   type ComparisonCell,
   type ComparisonGroup,
 } from "@/components/pricing-data";
@@ -15,49 +14,10 @@ const diamondTextureClass =
   "[background-image:repeating-linear-gradient(45deg,rgba(0,0,0,0.035)_1px,transparent_1px,transparent_26px),repeating-linear-gradient(-45deg,rgba(0,0,0,0.035)_1px,transparent_1px,transparent_26px)] dark:[background-image:repeating-linear-gradient(45deg,rgba(255,255,255,0.04)_1px,transparent_1px,transparent_26px),repeating-linear-gradient(-45deg,rgba(255,255,255,0.04)_1px,transparent_1px,transparent_26px)]";
 
 export function PricingTiers() {
-  const [billing, setBilling] = useState<BillingCycle>("monthly");
-
   return (
     <div>
-      <div className="mt-8 flex justify-center">
-        <div
-          role="group"
-          aria-label="Billing period"
-          className="inline-flex items-center gap-1 rounded-full border border-black/[0.08] bg-surface p-1 shadow-sm dark:border-white/10"
-        >
-          <button
-            type="button"
-            aria-pressed={billing === "monthly"}
-            onClick={() => setBilling("monthly")}
-            className={`h-9 cursor-pointer rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors duration-200 ${
-              billing === "monthly"
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Monthly
-          </button>
-          <button
-            type="button"
-            aria-pressed={billing === "yearly"}
-            onClick={() => setBilling("yearly")}
-            className={`inline-flex h-9 cursor-pointer items-center rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors duration-200 ${
-              billing === "yearly"
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Yearly
-            <span className="ml-1.5 rounded-full bg-[#DCFCE7] px-1.5 py-0.5 text-[10px] font-bold whitespace-nowrap text-[#166534] dark:bg-[#123524] dark:text-[#86EFAC]">
-              Save [X]%
-            </span>
-          </button>
-        </div>
-      </div>
-
       <div className="mt-8 grid gap-5 lg:grid-cols-3 lg:items-stretch">
         {tiers.map((tier) => {
-          const price = billing === "monthly" ? tier.monthlyPrice : tier.yearlyPrice;
           return (
             <article
               key={tier.id}
@@ -92,27 +52,18 @@ export function PricingTiers() {
                 >
                   <div className="flex items-baseline gap-1.5 whitespace-nowrap">
                     <motion.span
-                      key={billing}
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
                       className="text-4xl font-bold tracking-tight tabular-nums"
                     >
-                      {`$${price}`}
+                      {`$${tier.monthlyPrice}`}
                     </motion.span>
-                    <span className="text-sm text-muted-foreground">
-                      {billing === "monthly" ? "/ month" : "/ year"}
-                    </span>
+                    <span className="text-sm text-muted-foreground">/ month</span>
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {billing === "monthly" ? "Billed monthly" : "Billed yearly"} ·{" "}
-                    {tier.creditsLabel}
+                    Billed monthly · {tier.creditsLabel}
                   </p>
-                  {tier.id === "creator" && billing === "yearly" && (
-                    <p className="mt-0.5 text-xs font-semibold text-primary">
-                      Save [X]% vs monthly
-                    </p>
-                  )}
                 </div>
 
                 <ul className="mt-6 space-y-3">

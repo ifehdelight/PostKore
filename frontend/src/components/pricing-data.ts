@@ -1,5 +1,3 @@
-export type BillingCycle = "monthly" | "yearly";
-
 export type TierId = "starter" | "creator" | "pro";
 
 export interface Tier {
@@ -8,7 +6,6 @@ export interface Tier {
   name: string;
   tagline: string;
   monthlyPrice: number;
-  yearlyPrice: number;
   creditsLabel: string;
   features: string[];
   ctaLabel: string;
@@ -25,7 +22,6 @@ export const tiers: Tier[] = [
     name: "Starter",
     tagline: "For trying the workflow and staying in control of every draft.",
     monthlyPrice: 9,
-    yearlyPrice: 108,
     creditsLabel: "100 AI credits/month",
     features: [
       "Writing workspace where your original stays intact",
@@ -47,7 +43,6 @@ export const tiers: Tier[] = [
     name: "Creator",
     tagline: "For consistent creators planning and publishing across platforms.",
     monthlyPrice: 19,
-    yearlyPrice: 228,
     creditsLabel: "400 AI credits/month",
     features: [
       "Everything in Starter",
@@ -71,7 +66,6 @@ export const tiers: Tier[] = [
     name: "Pro",
     tagline: "For heavier publishing schedules, deeper history, and flexible scale.",
     monthlyPrice: 29,
-    yearlyPrice: 348,
     creditsLabel: "1,000 AI credits/month",
     features: [
       "Everything in Creator",
