@@ -137,4 +137,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`05f7f10` — docs(status): record flagship footer push
+`e0e524c` — fix(landing): header nav anchors work cross-page, plus e2e audit
