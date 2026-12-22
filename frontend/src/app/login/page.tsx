@@ -1,30 +1,51 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { AuthCard } from "@/components/auth-form";
+import { AuthShell } from "@/components/auth-form";
 import { LoginForm } from "@/components/login-form";
+import { validateNextPath, validatePlan } from "@/lib/auth-validation";
 
 export const metadata: Metadata = {
   title: "Log in",
 };
 
-export default function LoginPage() {
+const errorMessages: Record<string, string> = {
+  oauth_failed: "Google sign-in did not complete. Please try again.",
+  oauth_denied: "Google sign-in was cancelled.",
+  oauth_not_configured: "Google sign-in is not available right now.",
+  state_mismatch: "Google sign-in could not be verified. Please try again.",
+  email_not_verified: "That Google account email is not verified.",
+  account_link_required:
+    "An account with this email already exists but is not verified. Log in with your password to continue, then verify your email.",
+};
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const errorCode = typeof params.error === "string" ? params.error : undefined;
+  const initialError = errorCode
+    ? (errorMessages[errorCode] ?? "Something went wrong. Please try again.")
+    : null;
+  const nextPath = validateNextPath(
+    typeof params.next === "string" ? params.next : null,
+  );
+  const plan = validatePlan(
+    typeof params.plan === "string" ? params.plan : null,
+  );
+  const isVerified = params.verified === "1";
+
   return (
-    <AuthCard
-      title="Log in"
-      description="Welcome back to PostKore."
-      footer={
-        <>
-          No account yet?{" "}
-          <Link
-            href="/signup"
-            className="font-semibold text-primary underline-offset-4 hover:underline"
-          >
-            Sign up
-          </Link>
-        </>
-      }
-    >
-      <LoginForm />
-    </AuthCard>
+    <AuthShell>
+      {isVerified && (
+        <div
+          role="status"
+          className="mb-5 rounded-xl border border-[#16A34A]/25 bg-[#DCFCE7] px-4 py-3 text-sm text-[#166534] dark:bg-[#123524] dark:text-[#86EFAC]"
+        >
+          Email verified. Log in to continue.
+        </div>
+      )}
+      <LoginForm nextPath={nextPath} plan={plan} initialError={initialError} />
+    </AuthShell>
   );
 }

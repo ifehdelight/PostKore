@@ -1,56 +1,22 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-test.describe("auth screens (UI only, backend not connected)", () => {
-  test("login page renders fields and validates inline", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    const response = await page.goto("/login");
-    expect(response?.ok()).toBe(true);
+const UNIQUE_SUFFIX = Date.now().toString().slice(-6);
 
-    await expect(
-      page.getByRole("heading", { name: "Log in", exact: true }),
-    ).toBeVisible();
-    await expect(page.getByLabel("Email", { exact: true })).toBeVisible();
-    await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Forgot password?" }),
-    ).toHaveAttribute("href", "/forgot-password");
-    await expect(
-      page.locator("main").getByRole("link", { name: "Sign up" }),
-    ).toHaveAttribute("href", "/signup");
+async function docTop(page: Page, locatorText: string) {
+  return page.evaluate((text) => {
+    const all = Array.from(document.querySelectorAll("body *"));
+    const el = all.find(
+      (node) =>
+        node.children.length === 0 &&
+        node.textContent?.trim() === text,
+    );
+    if (!el) return -1;
+    return el.getBoundingClientRect().top + window.scrollY;
+  }, locatorText);
+}
 
-    await page.screenshot({ path: "test-results/verify/auth-login-390.png" });
-
-    await page.getByRole("button", { name: "Log in", exact: true }).click();
-    await expect(page.getByText("Enter your email.")).toBeVisible();
-    await expect(page.getByText("Enter your password.")).toBeVisible();
-  });
-
-  test("password visibility toggle works", async ({ page }) => {
-    await page.goto("/login");
-    const password = page.getByLabel("Password", { exact: true });
-    await password.fill("secret123");
-    await expect(password).toHaveAttribute("type", "password");
-
-    await page.getByRole("button", { name: "Show password" }).click();
-    await expect(password).toHaveAttribute("type", "text");
-
-    await page.getByRole("button", { name: "Hide password" }).click();
-    await expect(password).toHaveAttribute("type", "password");
-  });
-
-  test("valid login submit shows the honest not-connected error, no fake success", async ({
-    page,
-  }) => {
-    await page.goto("/login");
-    await page.getByLabel("Email", { exact: true }).fill("you@example.com");
-    await page.getByLabel("Password", { exact: true }).fill("secret123");
-    await page.getByRole("button", { name: "Log in", exact: true }).click();
-
-    await expect(page.getByText(/not connected/)).toBeVisible();
-    expect(new URL(page.url()).pathname).toBe("/login");
-  });
-
-  test("signup validates password length, confirmation, and terms", async ({
+test.describe("auth screens (UI wired to real API, email/Google need env)", () => {
+  test("signup order: headline, switch, Google, OR, fields, checklist, terms, Continue", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -58,31 +24,322 @@ test.describe("auth screens (UI only, backend not connected)", () => {
     expect(response?.ok()).toBe(true);
 
     await expect(
-      page.getByRole("heading", { name: "Sign up", exact: true }),
+      page.getByText("Selected plan: Creator", { exact: true }),
     ).toBeVisible();
-    await page.screenshot({ path: "test-results/verify/auth-signup-390.png" });
-
-    await page.getByLabel("Email", { exact: true }).fill("you@example.com");
-    await page.getByLabel("Password", { exact: true }).fill("short");
-    await page
-      .getByLabel("Confirm password", { exact: true })
-      .fill("different");
-    await page
-      .getByRole("button", { name: "Create account" })
-      .click();
-    await expect(page.getByText("Use at least 8 characters.")).toBeVisible();
-    await expect(page.getByText("Passwords do not match.")).toBeVisible();
     await expect(
-      page.getByText("Please agree to the terms and privacy policy to continue."),
+      page.getByRole("link", { name: "Continue with Google" }),
+    ).toBeVisible();
+    await expect(page.getByText("OR", { exact: true })).toBeVisible();
+
+    const positions: Record<string, number> = {};
+    positions.heading = await docTop(page, "Create account");
+    positions.switchLine = await docTop(page, "Already have an account?");
+    positions.google = await page
+      .getByRole("link", { name: "Continue with Google" })
+      .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    positions.username = await page
+      .getByLabel("Username", { exact: true })
+      .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    positions.email = await page
+      .getByLabel("Email", { exact: true })
+      .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    positions.password = await page
+      .getByLabel("Password", { exact: true })
+      .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    positions.checklist = await docTop(page, "At least 8 characters");
+    positions.terms = await page
+      .getByLabel(/I agree to the Terms of Service/)
+      .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    positions.continueButton = await page
+      .getByRole("button", { name: "Continue", exact: true })
+      .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+
+    const ordered = [
+      positions.heading,
+      positions.switchLine,
+      positions.google,
+      positions.username,
+      positions.email,
+      positions.password,
+      positions.checklist,
+      positions.terms,
+      positions.continueButton,
+    ];
+    for (let i = 1; i < ordered.length; i++) {
+      expect(ordered[i]).toBeGreaterThan(ordered[i - 1]);
+    }
+
+    await page.screenshot({ path: "test-results/verify/auth-signup-390.png" });
+  });
+
+  test("fake plan is dropped and no Apple, reCAPTCHA, language, or serif appears", async ({
+    page,
+  }) => {
+    await page.goto("/signup?plan=fake");
+    await expect(page.getByText(/Selected plan:/)).toHaveCount(0);
+    await expect(page.getByText(/Continue with Apple/)).toHaveCount(0);
+    await expect(page.getByText(/recaptcha/i)).toHaveCount(0);
+    await expect(page.locator("select")).toHaveCount(0);
+    const headingFont = await page
+      .getByRole("heading", { name: "Create account" })
+      .evaluate((el) => getComputedStyle(el).fontFamily);
+    expect(headingFont.toLowerCase()).toContain("inter");
+    expect(headingFont.toLowerCase()).not.toContain("serif");
+  });
+
+  test("password meter and checklist track the 3 rules without layout jump", async ({
+    page,
+  }) => {
+    await page.goto("/signup");
+    const password = page.getByLabel("Password", { exact: true });
+    const readChecks = () =>
+      page.evaluate(() =>
+        Array.from(document.querySelectorAll<HTMLElement>("[data-met]")).map(
+          (el) => el.dataset.met,
+        ),
+      );
+
+    await password.fill("abc");
+    await expect.poll(readChecks).toEqual(["false", "false", "false"]);
+    await expect(page.getByText(/0 of 3 requirements met/)).toBeVisible();
+
+    await password.fill("abcdefg1");
+    await expect.poll(readChecks).toEqual(["true", "true", "false"]);
+    await expect(page.getByText(/2 of 3 requirements met/)).toBeVisible();
+
+    await password.fill("abcdefg1!");
+    await expect.poll(readChecks).toEqual(["true", "true", "true"]);
+    await expect(page.getByText(/3 of 3 requirements met/)).toBeVisible();
+  });
+
+  test("username availability: reserved, format, taken (case-insensitive), available without layout jump", async ({
+    page,
+  }) => {
+    await page.goto("/signup");
+    const username = page.getByLabel("Username", { exact: true });
+    const email = page.getByLabel("Email", { exact: true });
+
+    await username.fill("ab");
+    await expect(page.getByText("Use 3 to 20 characters.")).toBeVisible();
+
+    await username.fill("a b");
+    await expect(
+      page.getByText(/starting and ending with a letter or number/),
     ).toBeVisible();
 
-    await page.getByLabel("Password", { exact: true }).fill("longenough1");
+    await username.fill("alice@x");
+    await expect(
+      page.getByText(/starting and ending with a letter or number/),
+    ).toBeVisible();
+
+    await username.fill("admin");
+    await expect(page.getByText("That username is reserved.")).toBeVisible();
+
+    const emailTopBefore = await email.evaluate(
+      (el) => el.getBoundingClientRect().top + window.scrollY,
+    );
+    await username.fill("Alice_22");
+    await expect(page.getByText("Available", { exact: true })).toBeVisible();
+    const emailTopAfter = await email.evaluate(
+      (el) => el.getBoundingClientRect().top + window.scrollY,
+    );
+    expect(Math.abs(emailTopAfter - emailTopBefore)).toBeLessThanOrEqual(1);
+
+    // Case-insensitive duplicate: create alice_22 via the API, then recheck.
+    const created = await page.request.post("/api/auth/signup", {
+      data: {
+        username: "alice_22",
+        email: `alice22-${UNIQUE_SUFFIX}@example.com`,
+        password: "Password1!",
+        termsAccepted: true,
+      },
+    });
+    expect(created.ok()).toBe(true);
+
+    await username.fill("ALICE_22");
+    await expect(
+      page.getByText("That username is already taken."),
+    ).toBeVisible();
+  });
+
+  test("unchecked terms block signup with an inline error", async ({ page }) => {
+    await page.goto("/signup");
+    await page.getByLabel("Email", { exact: true }).fill("you@example.com");
+    await page.getByLabel("Password", { exact: true }).fill("Password1!");
     await page
       .getByLabel("Confirm password", { exact: true })
-      .fill("longenough1");
-    await page.getByLabel(/I agree to the Terms of Service/).check();
-    await page.getByRole("button", { name: "Create account" }).click();
-    await expect(page.getByText(/not connected/)).toBeVisible();
+      .fill("Password1!");
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await expect(
+      page.getByText("Please agree to the terms to continue."),
+    ).toBeVisible();
     expect(new URL(page.url()).pathname).toBe("/signup");
+  });
+
+  test("password visibility toggle works on login", async ({ page }) => {
+    await page.goto("/login");
+    const password = page.getByLabel("Password", { exact: true });
+    await password.fill("secret123");
+    await expect(password).toHaveAttribute("type", "password");
+    await page.getByRole("button", { name: "Show password" }).click();
+    await expect(password).toHaveAttribute("type", "text");
+    await page.getByRole("button", { name: "Hide password" }).click();
+    await expect(password).toHaveAttribute("type", "password");
+  });
+
+  test("full signup flow lands on dashboard signed in, logout returns signed out", async ({
+    page,
+  }) => {
+    await page.goto("/signup");
+    const username = `test_${UNIQUE_SUFFIX}`;
+    await page
+      .getByLabel("Username", { exact: true })
+      .fill(username);
+    await expect(page.getByText("Available", { exact: true })).toBeVisible();
+    await page
+      .getByLabel("Email", { exact: true })
+      .fill(`e2e${UNIQUE_SUFFIX}@example.com`);
+    await page.getByLabel("Password", { exact: true }).fill("Password1!");
+    await page
+      .getByLabel("Confirm password", { exact: true })
+      .fill("Password1!");
+    await page.getByLabel(/I agree to the Terms of Service/).check();
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+
+    await page.waitForURL("**/dashboard");
+    await expect(
+      page.getByRole("heading", { name: "Dashboard", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.locator("header").getByText(`@${username}`),
+    ).toBeVisible();
+
+    await page.locator("header").getByRole("button", { name: "Log out" }).click();
+    await page.waitForURL("**/");
+    await expect(
+      page.locator("header").getByRole("link", { name: "Sign up" }),
+    ).toBeVisible();
+  });
+
+  test("login accepts username, and external next values fall back to dashboard", async ({
+    page,
+  }) => {
+    const username = `login_${UNIQUE_SUFFIX}`;
+    const created = await page.request.post("/api/auth/signup", {
+      data: {
+        username,
+        email: `login${UNIQUE_SUFFIX}@example.com`,
+        password: "Password1!",
+        termsAccepted: true,
+      },
+    });
+    expect(created.ok()).toBe(true);
+
+    await page.goto("/login?next=https://evil.example");
+    await page
+      .getByLabel("Email or username", { exact: true })
+      .fill(username);
+    await page.getByLabel("Password", { exact: true }).fill("Password1!");
+    await page.getByRole("button", { name: "Log in", exact: true }).click();
+    await page.waitForURL("**/dashboard");
+    expect(new URL(page.url()).hostname).not.toBe("evil.example");
+
+    await page.locator("header").getByRole("button", { name: "Log out" }).click();
+    await page.waitForURL("**/");
+
+    await page.goto("/login?next=//evil.example");
+    await page
+      .getByLabel("Email or username", { exact: true })
+      .fill(username);
+    await page.getByLabel("Password", { exact: true }).fill("Password1!");
+    await page.getByRole("button", { name: "Log in", exact: true }).click();
+    await page.waitForURL("**/dashboard");
+  });
+
+  test("forgot password shows the generic non-enumerating success state", async ({
+    page,
+  }) => {
+    await page.goto("/forgot-password");
+    await page
+      .getByLabel("Email", { exact: true })
+      .fill(`nobody${UNIQUE_SUFFIX}@example.com`);
+    await page.getByRole("button", { name: "Send reset link" }).click();
+    await expect(
+      page.getByText(/If an account exists for that email, we sent a password reset link\./),
+    ).toBeVisible();
+  });
+
+  test("reset password without a token shows the expired fallback", async ({
+    page,
+  }) => {
+    await page.goto("/reset-password");
+    await expect(
+      page.getByText("This link has expired or is no longer valid."),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Request a new link" }),
+    ).toHaveAttribute("href", "/forgot-password");
+  });
+
+  test("google start redirects with PKCE when configured, or a safe login error when not", async ({
+    page,
+  }) => {
+    await page.goto("/api/auth/google/start?plan=creator&next=/dashboard");
+    const url = new URL(page.url());
+    if (process.env.GOOGLE_CLIENT_ID) {
+      expect(url.hostname).toBe("accounts.google.com");
+      expect(url.searchParams.get("code_challenge")).toBeTruthy();
+      expect(url.searchParams.get("code_challenge_method")).toBe("S256");
+      expect(url.searchParams.get("state")).toBeTruthy();
+      expect(url.searchParams.get("nonce")).toBeTruthy();
+      expect(url.searchParams.get("scope")).toBe("openid email profile");
+    } else {
+      expect(url.pathname).toBe("/login");
+      expect(url.searchParams.get("error")).toBe("oauth_not_configured");
+    }
+  });
+
+  test("protected routes redirect signed-out visitors to login with next", async ({
+    page,
+  }) => {
+    await page.goto("/dashboard");
+    expect(new URL(page.url()).pathname).toBe("/login");
+    expect(new URL(page.url()).searchParams.get("next")).toBe("/dashboard");
+
+    await page.goto("/onboarding/username");
+    expect(new URL(page.url()).pathname).toBe("/login");
+    expect(new URL(page.url()).searchParams.get("next")).toBe(
+      "/onboarding/username",
+    );
+  });
+
+  test("reduced motion disables auth entrance animations", async ({ browser }) => {
+    const context = await browser.newContext({
+      reducedMotion: "reduce",
+      viewport: { width: 390, height: 844 },
+    });
+    const page = await context.newPage();
+    await page.goto("/signup");
+    const animationName = await page
+      .locator(".auth-rise")
+      .first()
+      .evaluate((el) => getComputedStyle(el).animationName);
+    expect(animationName).toBe("none");
+    await context.close();
+  });
+
+  test("auth pages have no horizontal overflow at mobile width", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const path of ["/login", "/signup", "/forgot-password", "/reset-password", "/verify-email"]) {
+      await page.goto(path);
+      const overflow = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      }));
+      expect(
+        overflow.scrollWidth,
+        `${path}: scrollWidth ${overflow.scrollWidth} > ${overflow.innerWidth}`,
+      ).toBeLessThanOrEqual(overflow.innerWidth);
+    }
   });
 });

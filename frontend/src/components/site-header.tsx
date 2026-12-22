@@ -13,7 +13,11 @@ const navLinks = [
   { label: "FAQ", href: "/#faq" },
 ];
 
-export function SiteHeader() {
+export function SiteHeader({
+  user = null,
+}: {
+  user?: { username: string | null; email: string } | null;
+}) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeHref, setActiveHref] = useState<string | null>(null);
@@ -128,30 +132,63 @@ export function SiteHeader() {
           </nav>
 
           <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
-            <Link
-              href="/login"
-              className="hidden h-8 cursor-pointer items-center rounded-full px-3 text-[13px] font-semibold whitespace-nowrap text-foreground/80 transition-colors hover:bg-surface hover:text-foreground lg:inline-flex"
-            >
-              Log in
-            </Link>
-            <Link
-              href="/signup"
-              className="group inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-primary px-2.5 text-[13px] font-semibold whitespace-nowrap text-primary-foreground shadow-sm transition-[box-shadow,transform,background-color] duration-200 hover:-translate-y-px hover:bg-primary-hover hover:shadow-md active:translate-y-0 active:scale-[0.98] sm:px-3"
-            >
-              Sign up
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
-              >
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </Link>
+            {user ? (
+              <>
+                {user.username ? (
+                  <span className="hidden h-8 items-center rounded-full border border-black/[0.06] bg-surface px-3.5 text-[13px] font-semibold whitespace-nowrap dark:border-white/10 md:inline-flex">
+                    @{user.username}
+                  </span>
+                ) : (
+                  <Link
+                    href="/onboarding/username"
+                    className="hidden h-8 items-center rounded-full bg-primary/10 px-3.5 text-[13px] font-semibold whitespace-nowrap text-primary md:inline-flex"
+                  >
+                    Finish setup
+                  </Link>
+                )}
+                <form action="/api/auth/logout" method="post">
+                  <button
+                    type="submit"
+                    className="inline-flex h-8 cursor-pointer items-center rounded-full px-3 text-[13px] font-semibold whitespace-nowrap text-foreground/80 transition-colors hover:bg-surface hover:text-foreground"
+                  >
+                    Log out
+                  </button>
+                </form>
+                <Link
+                  href="/dashboard"
+                  className="inline-flex h-8 cursor-pointer items-center rounded-full bg-primary px-4 text-[13px] font-semibold whitespace-nowrap text-primary-foreground shadow-sm transition-[background-color,opacity] duration-200 hover:bg-primary-hover"
+                >
+                  Open app
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="hidden h-8 cursor-pointer items-center rounded-full px-3 text-[13px] font-semibold whitespace-nowrap text-foreground/80 transition-colors hover:bg-surface hover:text-foreground lg:inline-flex"
+                >
+                  Log in
+                </Link>
+                <Link
+                  href="/signup"
+                  className="group inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-primary px-2.5 text-[13px] font-semibold whitespace-nowrap text-primary-foreground shadow-sm transition-[box-shadow,transform,background-color] duration-200 hover:-translate-y-px hover:bg-primary-hover hover:shadow-md active:translate-y-0 active:scale-[0.98] sm:px-3"
+                >
+                  Sign up
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="size-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+                  >
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </Link>
+              </>
+            )}
             <button
               type="button"
               onClick={() => setIsMenuOpen((open) => !open)}
@@ -193,22 +230,42 @@ export function SiteHeader() {
                   </li>
                 ))}
               </ul>
-              <div className="flex gap-3 px-4 pb-5 sm:px-5">
-                <Link
-                  href="/login"
-                  onClick={() => setIsMenuOpen(false)}
-                  className="inline-flex flex-1 items-center justify-center rounded-full border border-border bg-surface px-4 py-3 text-sm font-semibold transition-colors hover:bg-surface-muted"
-                >
-                  Log in
-                </Link>
-                <Link
-                  href="/signup"
-                  onClick={() => setIsMenuOpen(false)}
-                  className="inline-flex flex-1 items-center justify-center rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-95"
-                >
-                  Sign up
-                </Link>
-              </div>
+              {user ? (
+                <div className="flex gap-3 px-4 pb-5 sm:px-5">
+                  <Link
+                    href="/dashboard"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="inline-flex flex-1 items-center justify-center rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-95"
+                  >
+                    Open app
+                  </Link>
+                  <form action="/api/auth/logout" method="post" className="flex-1">
+                    <button
+                      type="submit"
+                      className="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full border border-border bg-surface px-4 py-3 text-sm font-semibold transition-colors hover:bg-surface-muted"
+                    >
+                      Log out
+                    </button>
+                  </form>
+                </div>
+              ) : (
+                <div className="flex gap-3 px-4 pb-5 sm:px-5">
+                  <Link
+                    href="/login"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="inline-flex flex-1 items-center justify-center rounded-full border border-border bg-surface px-4 py-3 text-sm font-semibold transition-colors hover:bg-surface-muted"
+                  >
+                    Log in
+                  </Link>
+                  <Link
+                    href="/signup"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="inline-flex flex-1 items-center justify-center rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-95"
+                  >
+                    Sign up
+                  </Link>
+                </div>
+              )}
             </motion.nav>
           )}
         </AnimatePresence>

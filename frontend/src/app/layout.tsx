@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { getCurrentUser } from "@/lib/auth";
 import { MotionProvider } from "@/components/motion-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -24,9 +25,10 @@ export const viewport: Viewport = {
   themeColor: "#fbfaf8",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const user = await getCurrentUser();
   return (
     <html lang="en">
       <body className="flex min-h-screen flex-col">
@@ -37,7 +39,9 @@ export default function RootLayout({
           >
             Skip to content
           </a>
-          <SiteHeader />
+          <SiteHeader
+            user={user ? { username: user.username, email: user.email } : null}
+          />
           {children}
           <SiteFooter />
         </MotionProvider>

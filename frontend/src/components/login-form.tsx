@@ -1,94 +1,162 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   AuthErrorBanner,
   AuthField,
+  AuthLogoRow,
   AuthSubmitButton,
+  GoogleButton,
+  OrDivider,
   PasswordField,
   authInputClassName,
-  validateEmail,
+  withAuthParams,
 } from "@/components/auth-form";
-import { signIn } from "@/lib/auth";
+import { signIn } from "@/lib/auth-client";
 
-export function LoginForm() {
-  const router = useRouter();
-  const [email, setEmail] = useState("");
+export function LoginForm({
+  nextPath,
+  plan,
+  initialError,
+}: {
+  nextPath?: string | null;
+  plan?: string | null;
+  initialError?: string | null;
+}) {
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
-  const [emailError, setEmailError] = useState<string | undefined>(undefined);
+  const [identifierError, setIdentifierError] = useState<string | undefined>(undefined);
   const [passwordError, setPasswordError] = useState<string | undefined>(undefined);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(initialError ?? null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const nextEmailError = validateEmail(email);
+    const nextIdentifierError = identifier.trim()
+      ? undefined
+      : "Enter your email or username.";
     const nextPasswordError = password ? undefined : "Enter your password.";
-    setEmailError(nextEmailError);
+    setIdentifierError(nextIdentifierError);
     setPasswordError(nextPasswordError);
     setFormError(null);
-    if (nextEmailError || nextPasswordError) {
+    if (nextIdentifierError || nextPasswordError) {
       document
-        .getElementById(nextEmailError ? "email" : "password")
+        .getElementById(nextIdentifierError ? "identifier" : "password")
         ?.focus();
       return;
     }
 
     setIsSubmitting(true);
-    const result = await signIn({ email: email.trim(), password });
+    const result = await signIn({
+      identifier: identifier.trim(),
+      password,
+      next: nextPath,
+      plan,
+    });
     setIsSubmitting(false);
     if (!result.ok) {
+      if (result.code === "verify_email" && result.email) {
+        window.location.assign(
+          `/verify-email?email=${encodeURIComponent(result.email)}`,
+        );
+        return;
+      }
       setFormError(result.message);
       return;
     }
-    router.push("/");
+    if (!result.username) {
+      window.location.assign(
+        withAuthParams("/onboarding/username", { plan, next: nextPath }),
+      );
+      return;
+    }
+    window.location.assign(result.next ?? nextPath ?? "/dashboard");
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-4">
-      <AuthErrorBanner message={formError} />
-      <AuthField id="email" label="Email" error={emailError}>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          placeholder="you@example.com"
-          value={email}
-          onChange={(event) => {
-            setEmail(event.target.value);
-            setEmailError(undefined);
-          }}
-          aria-invalid={emailError ? true : undefined}
-          aria-describedby={emailError ? "email-error" : undefined}
-          className={authInputClassName}
-        />
-      </AuthField>
-      <PasswordField
-        id="password"
-        label="Password"
-        value={password}
-        onChange={(value) => {
-          setPassword(value);
-          setPasswordError(undefined);
-        }}
-        autoComplete="current-password"
-        placeholder="Your password"
-        error={passwordError}
-      />
-      <div className="flex justify-end">
-        <Link
-          href="/forgot-password"
-          className="text-sm font-medium text-primary underline-offset-4 hover:underline"
-        >
-          Forgot password?
-        </Link>
+    <div>
+      <div className="auth-rise-item">
+        <AuthLogoRow />
+        <h1 className="mt-5 text-2xl font-semibold tracking-tight sm:text-3xl">
+          Log in
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          New to PostKore?{" "}
+          <Link
+            href={withAuthParams("/signup", { plan, next: nextPath })}
+            className="font-semibold text-primary underline-offset-4 hover:underline"
+          >
+            Sign up
+          </Link>
+        </p>
       </div>
-      <AuthSubmitButton isSubmitting={isSubmitting}>
-        {isSubmitting ? "Logging in..." : "Log in"}
-      </AuthSubmitButton>
-    </form>
+      <div className="auth-rise-item mt-6" style={{ animationDelay: "40ms" }}>
+        <GoogleButton next={nextPath} plan={plan} />
+      </div>
+      <div className="auth-rise-item my-5" style={{ animationDelay: "80ms" }}>
+        <OrDivider />
+      </div>
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="auth-rise-item space-y-4"
+        style={{ animationDelay: "120ms" }}
+      >
+        <AuthErrorBanner message={formError} />
+        <AuthField id="identifier" label="Email or username" error={identifierError}>
+          <input
+            id="identifier"
+            name="identifier"
+            type="text"
+            autoComplete="username"
+            spellCheck={false}
+            placeholder="you@example.com or yourname"
+            value={identifier}
+            onChange={(event) => {
+              setIdentifier(event.target.value);
+              setIdentifierError(undefined);
+            }}
+            aria-invalid={identifierError ? true : undefined}
+            aria-describedby={identifierError ? "identifier-error" : undefined}
+            className={authInputClassName}
+          />
+        </AuthField>
+        <PasswordField
+          id="password"
+          label="Password"
+          value={password}
+          onChange={(value) => {
+            setPassword(value);
+            setPasswordError(undefined);
+          }}
+          autoComplete="current-password"
+          placeholder="Your password"
+          error={passwordError}
+          labelAccessory={
+            <Link
+              href="/forgot-password"
+              className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+            >
+              Forgot password?
+            </Link>
+          }
+        />
+        <AuthSubmitButton isSubmitting={isSubmitting}>
+          {isSubmitting ? (
+            "Logging in..."
+          ) : (
+            <>
+              Log in
+              <ArrowRight
+                aria-hidden="true"
+                className="size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+              />
+            </>
+          )}
+        </AuthSubmitButton>
+      </form>
+    </div>
   );
 }

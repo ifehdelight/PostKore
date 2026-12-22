@@ -86,6 +86,99 @@
     background: var(--page-bg);
   }
 
+  @keyframes auth-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes auth-rise-item {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes auth-float {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, -4px, 0);
+    }
+  }
+
+  @keyframes auth-grid-drift {
+    from {
+      background-position: 0 0;
+    }
+    to {
+      background-position: 26px 26px;
+    }
+  }
+
+  @keyframes auth-pop {
+    0% {
+      transform: scale(0.75);
+    }
+    60% {
+      transform: scale(1.08);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  .auth-rise {
+    animation: auth-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .auth-rise-item {
+    animation: auth-rise-item 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .auth-grid-drift {
+    animation: auth-grid-drift 30s linear infinite;
+  }
+
+  .auth-float-1 {
+    animation: auth-float 6.5s ease-in-out infinite;
+  }
+
+  .auth-float-2 {
+    animation: auth-float 7.5s ease-in-out 0.6s infinite;
+  }
+
+  .auth-float-3 {
+    animation: auth-float 8s ease-in-out 1.2s infinite;
+  }
+
+  .auth-check-pop {
+    animation: auth-pop 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .auth-rise,
+    .auth-rise-item,
+    .auth-grid-drift,
+    .auth-float-1,
+    .auth-float-2,
+    .auth-float-3,
+    .auth-check-pop {
+      animation: none;
+    }
+  }
+
   .faq-answer-panel {
     display: grid;
     grid-template-rows: 0fr;
