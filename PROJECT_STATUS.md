@@ -117,7 +117,9 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Footer flagship redesign: single rounded lavender card below the Final CTA (`#F5F4F8` light / `#14131D` dark, 1px border, `shadow-none`, masked diagonal grid, single `px-4` mobile gutter) with brand row (32px logo, positioning line, three trust chips) plus a no-fake-form mini action card (Sign up + Pricing), a 4-column link directory wired only to audited real routes/anchors (added `id="writing-workspace"` to the example article for the Workspace & editing link; Platforms are non-clickable labels with sources sub-label), eligibility strip, utility bar with dynamic copyright and Back-to-top (Lucide ArrowUp, smooth unless reduced motion), and a clipped oversized PostKore watermark. Theme toggle intentionally omitted because light mode is currently the only active theme (previous owner decision); dark variants remain coded dormant. Missing pages flagged, not linked: Privacy Policy, Terms of Service, Security page, Contact support (no route or mailto exists). Verified: typecheck + build pass, served HTML contains columns/chips/mini-card/eligibility/watermark with zero em-dashes and no fake legal/support links.
 
-- None. Footer redesign verified, committing it next.
+- E2E/link audit: production build + served-DOM programmatic audit (no browser binary exists in this Android/Termux environment and Playwright Chromium linux binaries cannot run here, so click/scroll/console/viewport-layout checks are programmatic + code inspection, flagged as such). Found and fixed one real bug: header nav used bare `#capabilities`/`#how-it-works`/`#faq` hashes that break from `/login` and `/signup`; changed to `/#…` (matching footer) and fixed scrollspy id extraction (`href.replace("/#", "")`, active comparison `/#id`). Routes `/`, `/login`, `/signup` return 200 (`/pricing` 404 by design after relocation), all anchor ids present, no duplicate ids, single h1, landmarks present, images 200, no dead-link patterns, zero em-dashes in served HTML. Intentional deviations from the audit spec retained per owner decisions: hamburger present (restored), dark mode off (no toggle, light only), navbar footprint 62px (48px plate). Missing pages remain unlinked: Privacy, Terms, Security, Contact support.
+
+- None. Audit fix verified, committing it next.
 
 ## Pending tasks
 
@@ -135,4 +137,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`5a59611` — feat(landing): redesign footer as flagship closing card
+`05f7f10` — docs(status): record flagship footer push

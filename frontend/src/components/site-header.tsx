@@ -7,10 +7,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 const navLinks = [
-  { label: "Features", href: "#capabilities" },
-  { label: "How it works", href: "#how-it-works" },
+  { label: "Features", href: "/#capabilities" },
+  { label: "How it works", href: "/#how-it-works" },
   { label: "Pricing", href: "/#pricing" },
-  { label: "FAQ", href: "#faq" },
+  { label: "FAQ", href: "/#faq" },
 ];
 
 export function SiteHeader() {
@@ -21,7 +21,7 @@ export function SiteHeader() {
   // Scrollspy: highlight the nav link for the section in the middle of the viewport.
   useEffect(() => {
     const sections = navLinks
-      .map((link) => document.getElementById(link.href.slice(1)))
+      .map((link) => document.getElementById(link.href.replace("/#", "")))
       .filter((el): el is HTMLElement => el !== null);
     if (sections.length === 0) return;
 
@@ -29,7 +29,7 @@ export function SiteHeader() {
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            setActiveHref(`#${entry.target.id}`);
+            setActiveHref(`/#${entry.target.id}`);
           }
         }
       },
