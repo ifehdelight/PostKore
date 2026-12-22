@@ -86,6 +86,40 @@
     background: var(--page-bg);
   }
 
+  .faq-answer-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 240ms ease,
+      opacity 200ms ease;
+  }
+
+  .faq-item[data-open="true"] .faq-answer-panel {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .faq-answer-inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .faq-toggle-icon {
+    transition: transform 220ms ease;
+  }
+
+  .faq-item[data-open="true"] .faq-toggle-icon {
+    transform: rotate(45deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .faq-answer-panel,
+    .faq-toggle-icon {
+      transition: none;
+    }
+  }
+
   .whot-track {
     position: relative;
     height: 360vh;

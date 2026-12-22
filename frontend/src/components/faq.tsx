@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Reveal } from "@/components/reveal";
 
@@ -46,79 +46,90 @@ export function Faq() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section id="faq" aria-labelledby="faq-heading" className="scroll-mt-20">
-      <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-[0.75fr_1.25fr] lg:gap-20">
+    <section
+      id="faq"
+      aria-labelledby="faq-heading"
+      className="scroll-mt-20 overflow-x-clip"
+    >
+      <div className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-8 sm:py-28">
         <Reveal>
-          <h2
-            id="faq-heading"
-            className="max-w-[10ch] text-3xl font-semibold tracking-[-0.045em] text-balance sm:text-4xl"
-          >
-            A few good questions.
-          </h2>
-          <p className="mt-5 max-w-sm text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-            Clear answers about the workflow, your content, and the decisions
-            that stay yours.
-          </p>
-        </Reveal>
-        <Reveal>
-          <div className="border-t border-border">
-            {faqs.map((faq, index) => {
-              const isOpen = openIndex === index;
-              const buttonId = `faq-button-${index}`;
-              const panelId = `faq-panel-${index}`;
-              return (
-                <div key={faq.question} className="border-b border-border">
-                  <h3>
-                    <button
-                      type="button"
-                      id={buttonId}
-                      aria-expanded={isOpen}
-                      aria-controls={panelId}
-                      onClick={() => setOpenIndex(isOpen ? null : index)}
-                      className="flex min-h-16 w-full cursor-pointer items-center justify-between gap-4 py-5 text-left text-base font-semibold transition-colors hover:text-primary"
-                    >
-                      {faq.question}
-                      <span
-                        aria-hidden="true"
-                        className={`grid size-9 shrink-0 place-items-center rounded-full border border-border transition-[transform,border-color,color] duration-200 ${
-                          isOpen ? "rotate-45 border-primary/50 text-primary" : ""
-                        }`}
+          <div className="relative mx-auto w-full max-w-3xl overflow-hidden rounded-3xl border border-black/[0.06] bg-[#F5F4F8] p-4 shadow-none dark:border-white/10 dark:bg-[#24212D] sm:p-6 lg:p-8">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-56 [background-image:repeating-linear-gradient(45deg,rgba(0,0,0,0.035)_1px,transparent_1px,transparent_26px),repeating-linear-gradient(-45deg,rgba(0,0,0,0.035)_1px,transparent_1px,transparent_26px)] [mask-image:linear-gradient(to_bottom,black,transparent)] dark:[background-image:repeating-linear-gradient(45deg,rgba(255,255,255,0.04)_1px,transparent_1px,transparent_26px),repeating-linear-gradient(-45deg,rgba(255,255,255,0.04)_1px,transparent_1px,transparent_26px)]"
+            />
+            <div className="relative z-[1] mb-5 text-center sm:mb-6">
+              <h2
+                id="faq-heading"
+                className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl"
+              >
+                A few good questions.
+              </h2>
+              <p className="mx-auto mt-2.5 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+                Clear answers about the workflow, your content, and the
+                decisions that stay yours.
+              </p>
+            </div>
+            <div className="relative z-[1] flex flex-col gap-2.5">
+              {faqs.map((faq, index) => {
+                const isOpen = openIndex === index;
+                const buttonId = `faq-button-${index}`;
+                const panelId = `faq-panel-${index}`;
+                return (
+                  <div
+                    key={faq.question}
+                    data-open={isOpen}
+                    className={`faq-item rounded-2xl border-[1.5px] shadow-none transition-colors duration-200 ${
+                      isOpen
+                        ? "border-[#C8B6F6] bg-[#F7F4FE] dark:border-primary/40 dark:bg-[#272038]"
+                        : "border-[rgba(15,10,40,0.08)] bg-white dark:border-white/10 dark:bg-[#2C2938]"
+                    }`}
+                  >
+                    <h3>
+                      <button
+                        type="button"
+                        id={buttonId}
+                        aria-expanded={isOpen}
+                        aria-controls={panelId}
+                        onClick={() => setOpenIndex(isOpen ? null : index)}
+                        className="flex w-full cursor-pointer items-start justify-between gap-3 px-4 py-4 text-left sm:px-5 sm:py-4.5"
                       >
-                        <svg
+                        <span className="mt-0.5 inline-flex shrink-0 items-center rounded-full bg-surface-muted px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-muted-foreground">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <span className="min-w-0 flex-1 text-[15px] leading-[1.35] font-semibold sm:text-base">
+                          {faq.question}
+                        </span>
+                        <span
                           aria-hidden="true"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          className="size-4"
+                          className={`grid size-8 shrink-0 place-items-center rounded-full border transition-colors duration-200 ${
+                            isOpen
+                              ? "border-primary/30 bg-primary/10 text-primary"
+                              : "border-border bg-surface text-muted-foreground"
+                          }`}
                         >
-                          <path d="M12 5v14M5 12h14" />
-                        </svg>
-                      </span>
-                    </button>
-                  </h3>
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        id={panelId}
-                        role="region"
-                        aria-labelledby={buttonId}
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                        className="overflow-hidden"
-                      >
-                        <p className="max-w-2xl pb-6 leading-relaxed text-muted-foreground">
+                          <Plus className="faq-toggle-icon size-4" />
+                        </span>
+                      </button>
+                    </h3>
+                    <div
+                      id={panelId}
+                      role="region"
+                      aria-labelledby={buttonId}
+                      aria-hidden={!isOpen}
+                      inert={!isOpen}
+                      className="faq-answer-panel"
+                    >
+                      <div className="faq-answer-inner">
+                        <p className="max-w-[65ch] px-4 pt-0.5 pb-4 text-[14px] leading-[1.6] text-muted-foreground sm:px-5 sm:pb-5 sm:text-[15px]">
                           {faq.answer}
                         </p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </Reveal>
       </div>

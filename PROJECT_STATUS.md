@@ -107,9 +107,11 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Light-mode-only for now: owner asked to disable dark/system modes (palettes do not match yet). Removed the theme toggle from the header, deleted `theme-toggle.tsx`, and removed the localStorage theme-init script from the root layout (no `dark` class is ever applied; stored preferences are ignored). Dark tokens remain dormant in `globals.css` for future re-enablement, and `docs/02`/`docs/03` theme-behaviour notes were updated to match. Verified: typecheck + build pass; served HTML has no toggle, no theme script/storage, and `<html lang="en">` with no dark class.
 
+- FAQ stacked pill tray: rebuilt the FAQ (all 7 Q&As and first-open behaviour verbatim) as one soft lavender `rounded-3xl` tray (diagonal grid fading from the header zone, `shadow-none`) with individual rounded question cards (`gap-2.5`), zero-padded index pills, `items-start` button rows, Lucide `Plus` in 32px circular toggles rotating 45deg when open, pale lavender active state with 1.5px purple border, and the exact CSS-grid `0fr→1fr` answer animation with reduced-motion override. Closed panels are `aria-hidden` + `inert`. Placement unchanged between Compare plans and the closing CTA; section uses `overflow-x: clip` and a single `px-4` mobile gutter. Verified: typecheck + build pass, served HTML contains all 7 questions, exactly one `data-open=true`, grid animation CSS in built stylesheet, zero em-dashes.
+
 ## In progress
 
-- None. Light-only change verified, committing it next.
+- None. FAQ tray verified, committing it next.
 
 ## Pending tasks
 
@@ -127,4 +129,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`89d4d3f` — feat(landing): light mode only, remove theme toggle and dark activation
+`9574059` — docs(status): record light only push
