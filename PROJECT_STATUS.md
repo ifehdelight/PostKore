@@ -139,4 +139,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`2e421fa` — docs(status): record e2e audit fix push
+`2199c92` — test(e2e): add playwright landing suite for local browser runs
