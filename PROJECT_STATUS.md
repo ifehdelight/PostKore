@@ -113,7 +113,9 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## In progress
 
-- None. Hamburger/monthly-only verified, committing next.
+- Final CTA redesign: replaced the split left-aligned panel with the specified centred lavender finale (`#F2EFFB` light / `#1B1829` dark, 1.5px purple-tinted border, `box-shadow: none`, fading diagonal grid, single `px-4` mobile gutter, `mt-10/sm:mt-14` + `mb-8/sm:mb-12` spacing). Added three trust micro-chips, inline 32px P logo with “Ready to publish on your terms?”, spec subcopy, Sign up primary (Lucide ArrowRight) + “See pricing” secondary to `/#pricing` (pricing now lives on the homepage), and the quiet control line. Previous copilot wording and Log in secondary replaced per spec. Verified: typecheck + build pass, served HTML contains the new headline/chips/buttons in FAQ → CTA → footer order, zero em-dashes.
+
+- None. Final CTA redesign verified, committing it next.
 
 ## Pending tasks
 
@@ -131,4 +133,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`1fc6c8e` — feat(landing): restore hamburger menu and monthly only pricing
+`7fb3669` — docs(status): record hamburger and monthly only push
