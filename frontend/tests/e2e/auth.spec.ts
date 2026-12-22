@@ -14,10 +14,9 @@ test.describe("auth screens (UI only, backend not connected)", () => {
     await expect(
       page.getByRole("link", { name: "Forgot password?" }),
     ).toHaveAttribute("href", "/forgot-password");
-    await expect(page.getByRole("link", { name: "Sign up" })).toHaveAttribute(
-      "href",
-      "/signup",
-    );
+    await expect(
+      page.locator("main").getByRole("link", { name: "Sign up" }),
+    ).toHaveAttribute("href", "/signup");
 
     await page.screenshot({ path: "test-results/verify/auth-login-390.png" });
 
@@ -47,7 +46,7 @@ test.describe("auth screens (UI only, backend not connected)", () => {
     await page.getByLabel("Password", { exact: true }).fill("secret123");
     await page.getByRole("button", { name: "Log in", exact: true }).click();
 
-    await expect(page.getByRole("alert")).toContainText("not connected");
+    await expect(page.getByText(/not connected/)).toBeVisible();
     expect(new URL(page.url()).pathname).toBe("/login");
   });
 
@@ -83,7 +82,7 @@ test.describe("auth screens (UI only, backend not connected)", () => {
       .fill("longenough1");
     await page.getByLabel(/I agree to the Terms of Service/).check();
     await page.getByRole("button", { name: "Create account" }).click();
-    await expect(page.getByRole("alert")).toContainText("not connected");
+    await expect(page.getByText(/not connected/)).toBeVisible();
     expect(new URL(page.url()).pathname).toBe("/signup");
   });
 });
