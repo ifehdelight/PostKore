@@ -129,4 +129,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`9574059` — docs(status): record light only push
+`b245f74` — feat(landing): restyle faq as stacked pill tray accordion
