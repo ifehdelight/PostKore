@@ -133,4 +133,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`7fb3669` — docs(status): record hamburger and monthly only push
+`d5fa554` — feat(landing): redesign final cta as lavender finale card
