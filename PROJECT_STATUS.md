@@ -121,12 +121,14 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - E2E suite added (browser blocked in sandbox): attempted real Playwright execution; `playwright-core` throws “Unsupported platform: android” on this Termux/Android host and no Chromium/Chrome/Firefox binary exists, so no browser results were faked. Wrote the complete reusable suite at `frontend/tests/e2e/landing.spec.ts` (console/hydration/network/image assertions, navbar/anchor checks, deck scroll/overlap/shadow checks, platform tab + Threads hit-test, tile animation + reduced-motion, FAQ, footer links/back-to-top, light-only theme assertion, overflow sweep at 360/390/768/1280, screenshot journey at 390/1280), plus `frontend/playwright.config.ts` (production webServer on port 3100), `test:e2e` script, `@playwright/test` devDependency, and gitignored `test-results/`. The suite typechecks clean; run locally with `npx playwright install chromium` then `npm run test:e2e` from `frontend/`. Executed for real via GitHub Actions (`.github/workflows/e2e.yml`, run 51045933549): first run exposed 3 test-only issues (lazy images checked before scroll, ambiguous locators, active colour sampled mid-transition) fixed in the suite; final run **14/14 passed** in Chromium (console/network/images, navbar/anchors, deck stacking + shadows + Card 05 pills, platform tabs, tiles + reduced motion, FAQ, footer links/back-to-top, light-only theme, overflow at all 4 viewports, screenshot journeys at 390/1280).
 
-- None. E2E suite verified (typecheck), committing it next.
+- Auth screens Chunk A1 (UI only): replaced `/login` and `/signup` placeholders with real forms on a shared auth kit (labelled fields with inline `aria-invalid`/`aria-describedby` errors, password show/hide, loading/disabled submit, safe error banner), backed by a provider-independent `lib/auth.ts` stub that returns an honest not-connected result (no fake success; swap in Supabase later without UI changes). Signup preserves `?plan=` from pricing CTAs, enforces interim 8-character minimum, password confirmation, and a required terms checkbox (no links until legal pages exist); Google sign-in excluded (unresolved in docs). `auth-placeholder.tsx` deleted. Verified locally: typecheck + build pass, `/login` and `/signup?plan=creator` serve 200 with fields/autocomplete/toggle present and no “coming soon” text; new `tests/e2e/auth.spec.ts` covers validation, visibility toggle, and honest-error behaviour in CI.
+
+- None. Auth Chunk A1 verified, committing it next.
 
 ## Pending tasks
 
 - Yearly billing/discount is not in the docs and the toggle was removed per owner (monthly only until a yearly offer is proposed).
-- Replace `/login`/`/signup` placeholders with real authentication in a later chunk.
+- Wire the `/login`/`/signup` UI to real authentication (Supabase) once project keys are provided; recovery/verify screens are Chunk A2.
 
 - Git initialised; private remote `ifehdelight/PostKore` created and connected. Initial commit `47d6445` pushed and verified (`main` tracks `origin/main`).
 
@@ -139,4 +141,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`957b8e3` — test(e2e): poll active tab colour until transition settles (CI run 51045933549: 14/14 passed)
+`9d67f87` — docs(status): record e2e suite push
