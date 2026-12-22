@@ -71,7 +71,23 @@ test.describe("console, hydration, network and images", () => {
     });
 
     await page.goto("/");
-    await page.waitForTimeout(1500);
+    await page.waitForLoadState("networkidle");
+    // Scroll through the page so lazy-loaded images below the fold load.
+    await page.evaluate(async () => {
+      await new Promise<void>((resolve) => {
+        let y = 0;
+        const timer = setInterval(() => {
+          y += 600;
+          window.scrollTo(0, y);
+          if (y >= document.documentElement.scrollHeight) {
+            clearInterval(timer);
+            resolve();
+          }
+        }, 120);
+      });
+    });
+    await page.waitForTimeout(800);
+    await page.evaluate(() => window.scrollTo(0, 0));
 
     const imagesOk = await page.evaluate(() =>
       Array.from(document.images).every(
@@ -159,7 +175,10 @@ test.describe("navbar, anchors and hero", () => {
     // Logo returns to top.
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await page.waitForTimeout(200);
-    await page.getByRole("link", { name: "PostKore home" }).click();
+    await page
+      .getByRole("banner")
+      .getByRole("link", { name: "PostKore home" })
+      .click();
     await expect
       .poll(() => page.evaluate(() => window.scrollY))
       .toBeLessThanOrEqual(1);
@@ -223,8 +242,9 @@ test.describe("stacking card deck", () => {
     expect(endCards[4].top).toBeLessThan(endCards[3].bottom);
     expect(endCards[4].top).toBeGreaterThanOrEqual(endCards[3].top - 25);
 
-    const steadyBox = await page.getByText("Steady growth", { exact: true }).boundingBox();
-    const nextIdeaBox = await page.getByText("Next idea ready", { exact: true }).boundingBox();
+    const deck = page.locator("#capabilities");
+    const steadyBox = await deck.getByText("Steady growth", { exact: true }).boundingBox();
+    const nextIdeaBox = await deck.getByText("Next idea ready", { exact: true }).boundingBox();
     expect(steadyBox).not.toBeNull();
     expect(nextIdeaBox).not.toBeNull();
     expect(boxesOverlap(steadyBox!, nextIdeaBox!)).toBe(false);
@@ -271,6 +291,7 @@ test.describe("platform preview tabs", () => {
 
     const instagramTab = page.getByRole("button", { name: "Instagram", exact: true });
     await instagramTab.click();
+    await expect(instagramTab).toHaveAttribute("aria-pressed", "true");
     const instagramColor = await instagramTab.evaluate(
       (el) => getComputedStyle(el).color,
     );
