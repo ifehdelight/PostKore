@@ -119,7 +119,9 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - E2E/link audit: production build + served-DOM programmatic audit (no browser binary exists in this Android/Termux environment and Playwright Chromium linux binaries cannot run here, so click/scroll/console/viewport-layout checks are programmatic + code inspection, flagged as such). Found and fixed one real bug: header nav used bare `#capabilities`/`#how-it-works`/`#faq` hashes that break from `/login` and `/signup`; changed to `/#…` (matching footer) and fixed scrollspy id extraction (`href.replace("/#", "")`, active comparison `/#id`). Routes `/`, `/login`, `/signup` return 200 (`/pricing` 404 by design after relocation), all anchor ids present, no duplicate ids, single h1, landmarks present, images 200, no dead-link patterns, zero em-dashes in served HTML. Intentional deviations from the audit spec retained per owner decisions: hamburger present (restored), dark mode off (no toggle, light only), navbar footprint 62px (48px plate). Missing pages remain unlinked: Privacy, Terms, Security, Contact support.
 
-- None. Audit fix verified, committing it next.
+- E2E suite added (browser blocked in sandbox): attempted real Playwright execution; `playwright-core` throws “Unsupported platform: android” on this Termux/Android host and no Chromium/Chrome/Firefox binary exists, so no browser results were faked. Wrote the complete reusable suite at `frontend/tests/e2e/landing.spec.ts` (console/hydration/network/image assertions, navbar/anchor checks, deck scroll/overlap/shadow checks, platform tab + Threads hit-test, tile animation + reduced-motion, FAQ, footer links/back-to-top, light-only theme assertion, overflow sweep at 360/390/768/1280, screenshot journey at 390/1280), plus `frontend/playwright.config.ts` (production webServer on port 3100), `test:e2e` script, `@playwright/test` devDependency, and gitignored `test-results/`. The suite typechecks clean; run locally with `npx playwright install chromium` then `npm run test:e2e` from `frontend/`.
+
+- None. E2E suite verified (typecheck), committing it next.
 
 ## Pending tasks
 
@@ -137,4 +139,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`e0e524c` — fix(landing): header nav anchors work cross-page, plus e2e audit
+`2e421fa` — docs(status): record e2e audit fix push

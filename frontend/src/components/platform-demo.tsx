@@ -234,6 +234,7 @@ export function PlatformDemo() {
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              data-testid="platform-preview-card"
               className="rounded-[20px] border border-border bg-surface p-4 shadow-[0_24px_50px_rgba(25,20,35,0.16)] sm:p-5"
             >
               <div className="flex items-center gap-2.5">
