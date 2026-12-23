@@ -239,7 +239,11 @@ test.describe("auth screens (UI wired to real API, email/Google need env)", () =
     // /dashboard is a redirect shim to the authenticated homepage.
     await page.waitForURL("**/app/home");
     await expect(
-      page.getByRole("heading", { name: new RegExp(`Welcome back, @${username}`) }),
+      page.getByRole("heading", {
+        name: new RegExp(
+          `(Good morning|Good afternoon|Good evening|Hey there), ${username}`,
+        ),
+      }),
     ).toBeVisible();
     await expect(
       page.locator("aside").getByText(`@${username}`),
