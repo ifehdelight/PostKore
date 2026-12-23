@@ -5,22 +5,24 @@ import type { NextRequest } from "next/server";
 // import the Node-only auth module on the Edge runtime).
 const SESSION_COOKIE = "postkore_session";
 
-// Presence-only guard for protected routes; pages re-validate the session
-// server-side via getCurrentUser().
 export function middleware(request: NextRequest) {
-  if (!request.cookies.has(SESSION_COOKIE)) {
+  const { pathname } = request.nextUrl;
+  const isProtected =
+    pathname.startsWith("/dashboard") || pathname.startsWith("/onboarding/");
+
+  if (isProtected && !request.cookies.has(SESSION_COOKIE)) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.search = "";
-    loginUrl.searchParams.set(
-      "next",
-      `${request.nextUrl.pathname}${request.nextUrl.search}`,
-    );
+    loginUrl.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
     return NextResponse.redirect(loginUrl);
   }
-  return NextResponse.next();
+
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-pathname", pathname);
+  return NextResponse.next({ request: { headers: requestHeaders } });
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/onboarding/:path*"],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
 };

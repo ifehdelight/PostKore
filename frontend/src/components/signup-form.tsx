@@ -7,7 +7,6 @@ import { useRef, useState } from "react";
 import {
   AuthErrorBanner,
   AuthField,
-  AuthLogoRow,
   AuthSubmitButton,
   GoogleButton,
   OrDivider,
@@ -122,8 +121,7 @@ export function SignupForm({ plan }: { plan?: PlanId | null }) {
         </div>
       )}
       <div className="auth-rise-item" style={{ animationDelay: "40ms" }}>
-        <AuthLogoRow />
-        <h1 className="mt-5 text-2xl font-semibold tracking-tight sm:text-3xl">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
           Create account
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
@@ -166,7 +164,7 @@ export function SignupForm({ plan }: { plan?: PlanId | null }) {
             inputMode="email"
             autoComplete="email"
             spellCheck={false}
-            placeholder="you@example.com"
+            placeholder="Email address"
             value={email}
             onChange={(event) => {
               setEmail(event.target.value);
@@ -201,7 +199,7 @@ export function SignupForm({ plan }: { plan?: PlanId | null }) {
             setConfirmError(undefined);
           }}
           autoComplete="new-password"
-          placeholder="Repeat your password"
+          placeholder="Confirm password"
           error={confirmError}
         />
         <div>

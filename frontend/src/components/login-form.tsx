@@ -6,7 +6,6 @@ import { useRef, useState } from "react";
 import {
   AuthErrorBanner,
   AuthField,
-  AuthLogoRow,
   AuthSubmitButton,
   GoogleButton,
   OrDivider,
@@ -82,8 +81,7 @@ export function LoginForm({
   return (
     <div>
       <div className="auth-rise-item">
-        <AuthLogoRow />
-        <h1 className="mt-5 text-2xl font-semibold tracking-tight sm:text-3xl">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
           Log in
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
@@ -117,7 +115,7 @@ export function LoginForm({
             type="text"
             autoComplete="username"
             spellCheck={false}
-            placeholder="you@example.com or yourname"
+            placeholder="Email or username"
             value={identifier}
             onChange={(event) => {
               setIdentifier(event.target.value);
@@ -137,7 +135,7 @@ export function LoginForm({
             setPasswordError(undefined);
           }}
           autoComplete="current-password"
-          placeholder="Your password"
+          placeholder="Password"
           error={passwordError}
           labelAccessory={
             <Link

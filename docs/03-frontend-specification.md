@@ -871,7 +871,7 @@ following states where applicable.
 -   Mobile-first interaction design.
 -   One-handed mobile actions.
 -   Full dark mode.
--   Light mode only for now; dark mode and system preference are disabled.
+-   Light mode is the default; an explicit theme selection is persisted.
 -   Smooth but restrained motion.
 
 ### Requirements

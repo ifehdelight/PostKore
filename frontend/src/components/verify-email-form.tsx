@@ -6,7 +6,6 @@ import { useState } from "react";
 import {
   AuthErrorBanner,
   AuthField,
-  AuthLogoRow,
   authInputClassName,
 } from "@/components/auth-form";
 import { resendVerification } from "@/lib/auth-client";
@@ -52,7 +51,6 @@ export function VerifyEmailForm({
   return (
     <div>
       <div className="auth-rise-item">
-        <AuthLogoRow />
         <span
           aria-hidden="true"
           className="mt-6 grid size-11 place-items-center rounded-full bg-primary/10 text-primary"
@@ -92,7 +90,7 @@ export function VerifyEmailForm({
             inputMode="email"
             autoComplete="email"
             spellCheck={false}
-            placeholder="you@example.com"
+            placeholder="Email address"
             value={email}
             onChange={(event) => {
               setEmail(event.target.value);

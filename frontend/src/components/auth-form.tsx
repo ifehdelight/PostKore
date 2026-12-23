@@ -28,7 +28,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
     <main className="flex-1 overflow-x-clip">
       <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
         <div className="auth-rise mx-auto grid overflow-hidden rounded-3xl border border-black/5 bg-surface shadow-none dark:border-white/10 lg:grid-cols-2">
-          <div className="relative p-6 sm:p-8 lg:p-10">
+          <div className="relative px-5 pt-5 pb-6 sm:p-8 lg:p-10">
             <div
               aria-hidden="true"
               className={`pointer-events-none absolute inset-x-0 top-0 h-28 [mask-image:linear-gradient(to_bottom,black,transparent)] lg:hidden ${diamondTextureClass}`}
@@ -74,26 +74,6 @@ export function AuthShell({ children }: { children: ReactNode }) {
   );
 }
 
-export function AuthLogoRow() {
-  return (
-    <div className="flex items-center gap-2">
-      <span
-        aria-hidden="true"
-        className="block size-8 shrink-0 overflow-hidden rounded-[24%] shadow-sm"
-      >
-        <Image
-          src="/brand/app-icons/icon-192.png"
-          alt=""
-          width={32}
-          height={32}
-          className="size-full object-cover"
-        />
-      </span>
-      <span className="text-base font-bold tracking-[-0.03em]">PostKore</span>
-    </div>
-  );
-}
-
 export function AuthField({
   id,
   label,
@@ -112,7 +92,7 @@ export function AuthField({
   return (
     <div>
       <div className="mb-1.5 flex items-center justify-between gap-3">
-        <label htmlFor={id} className="block text-sm font-medium">
+        <label htmlFor={id} className="sr-only">
           {label}
         </label>
         {labelAccessory}
@@ -303,6 +283,7 @@ export function UsernameField({
   error?: string;
 }) {
   const status = useUsernameAvailability(value);
+  const [isFocused, setIsFocused] = useState(false);
   const isInvalid =
     Boolean(error) ||
     status.kind === "taken" ||
@@ -323,8 +304,10 @@ export function UsernameField({
           type="text"
           autoComplete="username"
           spellCheck={false}
-          placeholder="yourname"
+          placeholder="Username"
           value={value}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
           onChange={(event) => onChange(event.target.value)}
           aria-invalid={isInvalid || undefined}
           aria-describedby="username-status"
@@ -335,9 +318,11 @@ export function UsernameField({
         {error ? (
           <p className="text-sm text-[#B42332] dark:text-[#FFA8B5]">{error}</p>
         ) : status.kind === "idle" ? (
-          <p className="text-xs text-muted-foreground">
-            3 to 20 characters: letters, numbers, and underscores
-          </p>
+          isFocused ? (
+            <p className="text-xs text-muted-foreground">
+              3 to 20 characters: letters, numbers, and underscores
+            </p>
+          ) : null
         ) : status.kind === "checking" ? (
           <motion.span
             initial={{ opacity: 0, y: 4 }}

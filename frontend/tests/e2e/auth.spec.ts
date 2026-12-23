@@ -73,6 +73,25 @@ test.describe("auth screens (UI wired to real API, email/Google need env)", () =
       expect(ordered[i]).toBeGreaterThan(ordered[i - 1]);
     }
 
+    const usernameLabelClass = await page
+      .locator('label[for="username"]')
+      .evaluate((el) => el.className);
+    expect(usernameLabelClass).toContain("sr-only");
+    await expect(page.getByLabel("Username", { exact: true })).toHaveAttribute(
+      "placeholder",
+      "Username",
+    );
+    await expect(page.getByLabel("Email", { exact: true })).toHaveAttribute(
+      "placeholder",
+      "Email address",
+    );
+    await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute(
+      "placeholder",
+      "Create a password",
+    );
+    await expect(page.locator("footer")).toHaveCount(0);
+    await expect(page.locator("main img:visible")).toHaveCount(0);
+
     await page.screenshot({ path: "test-results/verify/auth-signup-390.png" });
   });
 
@@ -189,6 +208,12 @@ test.describe("auth screens (UI wired to real API, email/Google need env)", () =
 
   test("password visibility toggle works on login", async ({ page }) => {
     await page.goto("/login");
+    // Auth routes use the focused auth header only: no site footer, no hamburger.
+    await expect(page.locator("footer")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Open menu" })).toHaveCount(0);
+    await expect(
+      page.locator("header").getByRole("link", { name: "Sign up" }),
+    ).toHaveAttribute("href", "/signup");
     const password = page.getByLabel("Password", { exact: true });
     await password.fill("secret123");
     await expect(password).toHaveAttribute("type", "password");
@@ -352,5 +377,27 @@ test.describe("auth screens (UI wired to real API, email/Google need env)", () =
         `${path}: scrollWidth ${overflow.scrollWidth} > ${overflow.innerWidth}`,
       ).toBeLessThanOrEqual(overflow.innerWidth);
     }
+  });
+
+  test("auth page works in dark mode without horizontal overflow", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/signup");
+    await page
+      .locator("header")
+      .getByRole("button", { name: "Switch to dark theme" })
+      .click();
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.className))
+      .toContain("dark");
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
+    await page.screenshot({
+      path: "test-results/verify/auth-signup-dark-390.png",
+    });
   });
 });

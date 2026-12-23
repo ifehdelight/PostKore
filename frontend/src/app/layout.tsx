@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { getCurrentUser } from "@/lib/auth";
+import { AuthHeader } from "@/components/auth-header";
 import { MotionProvider } from "@/components/motion-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -25,13 +27,38 @@ export const viewport: Viewport = {
   themeColor: "#fbfaf8",
 };
 
+// Light mode is the default with no system-preference following; a stored
+// explicit choice is applied before first paint to avoid a theme flash.
+const themeInitScript = `try{var t=localStorage.getItem("postkore-theme");if(t==="dark"){document.documentElement.classList.add("dark")}}catch(e){}`;
+
+const AUTH_ROUTES = [
+  "/login",
+  "/signup",
+  "/forgot-password",
+  "/reset-password",
+  "/verify-email",
+];
+
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const user = await getCurrentUser();
+  const pathname = (await headers()).get("x-pathname") ?? "";
+  const isAuthRoute =
+    AUTH_ROUTES.includes(pathname) || pathname.startsWith("/onboarding/");
+  const authSwitch =
+    pathname === "/signup"
+      ? { label: "Log in", href: "/login" }
+      : pathname === "/login"
+        ? { label: "Sign up", href: "/signup" }
+        : pathname === "/forgot-password"
+          ? { label: "Sign up", href: "/signup" }
+          : { label: "Back to site", href: "/" };
+
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className="flex min-h-screen flex-col">
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <MotionProvider>
           <a
             href="#main-content"
@@ -39,11 +66,15 @@ export default async function RootLayout({
           >
             Skip to content
           </a>
-          <SiteHeader
-            user={user ? { username: user.username, email: user.email } : null}
-          />
+          {isAuthRoute ? (
+            <AuthHeader switchLabel={authSwitch.label} switchHref={authSwitch.href} />
+          ) : (
+            <SiteHeader
+              user={user ? { username: user.username, email: user.email } : null}
+            />
+          )}
           {children}
-          <SiteFooter />
+          {!isAuthRoute && <SiteFooter />}
         </MotionProvider>
       </body>
     </html>

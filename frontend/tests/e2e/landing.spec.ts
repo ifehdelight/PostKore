@@ -402,17 +402,35 @@ test.describe("footer", () => {
   });
 });
 
-test.describe("theme state (light-only by design)", () => {
-  test("no dark class is applied and no theme toggle exists", async ({ page }) => {
+test.describe("theme toggle (light default, persisted manual choice)", () => {
+  test("moon toggle flips themes, persists across reload, and flips back", async ({
+    page,
+  }) => {
     await page.goto("/");
-    const htmlClass = await page.evaluate(
-      () => document.documentElement.className,
-    );
-    expect(htmlClass).not.toContain("dark");
-    const toggles = page.getByRole("button", {
-      name: /dark theme|light theme|Switch to/i,
-    });
-    await expect(toggles).toHaveCount(0);
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.className))
+      .not.toContain("dark");
+
+    const toggle = page
+      .getByRole("banner")
+      .getByRole("button", { name: "Switch to dark theme" });
+    await toggle.click();
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.className))
+      .toContain("dark");
+
+    await page.reload();
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.className))
+      .toContain("dark");
+
+    await page
+      .getByRole("banner")
+      .getByRole("button", { name: "Switch to light theme" })
+      .click();
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.className))
+      .not.toContain("dark");
   });
 });
 

@@ -4,7 +4,6 @@ import { ArrowRight, BadgeCheck } from "lucide-react";
 import { useRef, useState } from "react";
 import {
   AuthErrorBanner,
-  AuthLogoRow,
   AuthSubmitButton,
   UsernameField,
   shakeElement,
@@ -69,8 +68,7 @@ export function OnboardingForm({
   return (
     <div>
       <div className="auth-rise-item">
-        <AuthLogoRow />
-        <h1 className="mt-5 text-2xl font-semibold tracking-tight sm:text-3xl">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
           Choose your username
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import {
   AuthErrorBanner,
-  AuthLogoRow,
   AuthSubmitButton,
   PasswordField,
   PasswordRules,
@@ -66,10 +65,9 @@ export function ResetPasswordForm({ token }: { token?: string }) {
   if (isDone) {
     return (
       <div className="auth-rise-item">
-        <AuthLogoRow />
         <span
           aria-hidden="true"
-          className="mt-6 grid size-11 place-items-center rounded-full bg-[#DCFCE7] text-[#166534] dark:bg-[#123524] dark:text-[#86EFAC]"
+          className="grid size-11 place-items-center rounded-full bg-[#DCFCE7] text-[#166534] dark:bg-[#123524] dark:text-[#86EFAC]"
         >
           <Check className="size-5" />
         </span>
@@ -92,10 +90,9 @@ export function ResetPasswordForm({ token }: { token?: string }) {
   if (!token || isExpired) {
     return (
       <div className="auth-rise-item">
-        <AuthLogoRow />
         <span
           aria-hidden="true"
-          className="mt-6 grid size-11 place-items-center rounded-full bg-[#FEF3F2] text-[#B42332] dark:bg-[#3A1E22] dark:text-[#FFA8B5]"
+          className="grid size-11 place-items-center rounded-full bg-[#FEF3F2] text-[#B42332] dark:bg-[#3A1E22] dark:text-[#FFA8B5]"
         >
           <CircleAlert className="size-5" />
         </span>
@@ -118,8 +115,7 @@ export function ResetPasswordForm({ token }: { token?: string }) {
   return (
     <div>
       <div className="auth-rise-item">
-        <AuthLogoRow />
-        <h1 className="mt-5 text-2xl font-semibold tracking-tight sm:text-3xl">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
           Reset password
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -144,7 +140,7 @@ export function ResetPasswordForm({ token }: { token?: string }) {
               setPasswordError(undefined);
             }}
             autoComplete="new-password"
-            placeholder="Create a password"
+            placeholder="New password"
             error={passwordError}
           />
           <PasswordRules password={password} />
@@ -158,7 +154,7 @@ export function ResetPasswordForm({ token }: { token?: string }) {
             setConfirmError(undefined);
           }}
           autoComplete="new-password"
-          placeholder="Repeat your password"
+          placeholder="Confirm new password"
           error={confirmError}
         />
         <AuthSubmitButton isSubmitting={isSubmitting}>

@@ -6,7 +6,6 @@ import { useRef, useState } from "react";
 import {
   AuthErrorBanner,
   AuthField,
-  AuthLogoRow,
   AuthSubmitButton,
   authInputClassName,
   shakeElement,
@@ -46,10 +45,9 @@ export function ForgotPasswordForm() {
   if (isSent) {
     return (
       <div className="auth-rise-item">
-        <AuthLogoRow />
         <span
           aria-hidden="true"
-          className="mt-6 grid size-11 place-items-center rounded-full bg-[#DCFCE7] text-[#166534] dark:bg-[#123524] dark:text-[#86EFAC]"
+          className="grid size-11 place-items-center rounded-full bg-[#DCFCE7] text-[#166534] dark:bg-[#123524] dark:text-[#86EFAC]"
         >
           <Check className="size-5" />
         </span>
@@ -73,8 +71,7 @@ export function ForgotPasswordForm() {
   return (
     <div>
       <div className="auth-rise-item">
-        <AuthLogoRow />
-        <h1 className="mt-5 text-2xl font-semibold tracking-tight sm:text-3xl">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
           Forgot password?
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -97,7 +94,7 @@ export function ForgotPasswordForm() {
             inputMode="email"
             autoComplete="email"
             spellCheck={false}
-            placeholder="you@example.com"
+            placeholder="Email address"
             value={email}
             onChange={(event) => {
               setEmail(event.target.value);
