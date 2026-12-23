@@ -8,6 +8,7 @@ import {
   AppSettingsNav,
   AppSidebarNav,
 } from "@/components/app-nav";
+import { NotificationBell } from "@/components/notification-bell";
 import { getCurrentUser } from "@/lib/auth";
 
 // TEMP: remove temporary homepage preview link once live signup is fixed.
@@ -106,16 +107,18 @@ export default async function AppLayout({
                 PostKore
               </span>
             </Link>
-            {user && (
-              <div className="ml-auto flex shrink-0 items-center">
+            <div className="ml-auto flex shrink-0 items-center gap-2">
+              <NotificationBell />
+              {user && (
                 <Link
                   href="/app/profile"
-                  className="inline-flex h-9 items-center rounded-full border border-[rgba(15,10,40,0.12)] bg-surface px-3 text-[13px] font-semibold whitespace-nowrap dark:border-[rgba(255,255,255,0.16)]"
+                  aria-label={`Profile ${displayName}`}
+                  className="inline-flex h-9 max-w-[7rem] items-center rounded-full border border-[rgba(15,10,40,0.12)] bg-surface px-3 text-[13px] font-semibold whitespace-nowrap dark:border-[rgba(255,255,255,0.16)]"
                 >
-                  {displayName}
+                  <span className="truncate">{displayName}</span>
                 </Link>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </header>
 

@@ -65,31 +65,31 @@ test.describe("app homepage (authenticated shell)", () => {
     await page.waitForURL("**/app/home");
     expect(new URL(page.url()).pathname).toBe("/app/home");
 
-    // Clean top block: greeting, one calm subtitle, honest zero glance row.
+    // Greeting card: dynamic time-of-day heading (never hardcoded names),
+    // a calm inspiration line, and no stat tiles or preview chrome left.
     await expect(
-      page.getByRole("heading", { name: "Welcome to PostKore", exact: true }),
+      page.getByRole("heading", {
+        name: /Hey there|Good morning|Good afternoon|Good evening/,
+      }),
     ).toBeVisible();
     await expect(
-      page.getByText("Plan, review, and schedule your posts in one place.", {
-        exact: true,
-      }),
+      page.getByText(
+        /Good writing starts messy|One clear thought|Consistency matters|original voice intact|steady updates|inspiration hits|one reader first|finished thoughts|second look|Review calmly/,
+      ),
+    ).toBeVisible();
+    await expect(
+      page.getByText(
+        /Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday/,
+      ),
     ).toBeVisible();
     await expect(page.getByText("Preview mode", { exact: true })).toHaveCount(0);
     await expect(
       page.getByRole("link", { name: "New draft", exact: true }),
     ).toHaveCount(0);
-    await expect(page.getByText("Waiting", { exact: true })).toBeVisible();
-    await expect(page.getByText("Scheduled", { exact: true })).toBeVisible();
-    await expect(page.getByText("Connected", { exact: true })).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: /0\s*Waiting/ }),
-    ).toHaveAttribute("href", "#approval-queue");
-    await expect(
-      page.getByRole("link", { name: /0\s*Scheduled/ }),
-    ).toHaveAttribute("href", "/app/calendar");
-    await expect(
-      page.getByRole("link", { name: /0\s*Connected/ }),
-    ).toHaveAttribute("href", "/app/profile");
+    await expect(page.getByText("Waiting", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("Scheduled", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("Connected", { exact: true })).toHaveCount(0);
+    await expectFlatCards(page);
 
     // Header bar stays quiet: no Sign up, no theme toggle, no Preview pill.
     const header = page.locator("header");
@@ -261,6 +261,57 @@ test.describe("app homepage (authenticated shell)", () => {
       });
     });
   }
+
+  test("notification bell opens an honest empty panel and dismisses cleanly", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto("/app/home");
+
+    const bell = page
+      .locator("header")
+      .getByRole("button", { name: "Notifications", exact: true });
+    await expect(bell).toBeVisible();
+    await expect(bell).toHaveAttribute("aria-expanded", "false");
+    await expect(bell).toHaveAttribute("aria-haspopup", "dialog");
+
+    await bell.click();
+    const dialog = page.getByRole("dialog", { name: "Notifications" });
+    await expect(dialog).toBeVisible();
+    await expect(
+      page.getByText("You are all caught up.", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Approval reminders and account updates will appear here.", {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Mark all read", exact: true }),
+    ).toHaveCount(0);
+    await expectNoOverflow(page, "notification panel open at 360");
+
+    // Escape closes and returns focus to the bell.
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(bell).toBeFocused();
+
+    // Outside click closes.
+    await bell.click();
+    await expect(dialog).toBeVisible();
+    await page
+      .getByRole("heading", {
+        name: /Hey there|Good morning|Good afternoon|Good evening/,
+      })
+      .click();
+    await expect(dialog).toHaveCount(0);
+
+    // Tapping the bell again toggles closed.
+    await bell.click();
+    await expect(dialog).toBeVisible();
+    await bell.click();
+    await expect(dialog).toHaveCount(0);
+  });
 
   test("app header has no Sign up, theme toggle, or Preview pill at any width", async ({
     page,

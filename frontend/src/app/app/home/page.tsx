@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import Link from "next/link";
+import { AppGreeting } from "@/components/app-greeting";
 import { getCurrentUser } from "@/lib/auth";
 import {
   FacebookIcon,
@@ -88,63 +89,19 @@ const createModes = [
   },
 ] as const;
 
-// No workspace data layer exists yet, so the glance row shows honest
-// zero defaults rather than invented activity.
-const waitingCount = 0;
-const scheduledCount = 0;
-const connectedCount = 0;
-
-const glanceTileClassName =
-  "block rounded-2xl border border-black/[0.08] bg-surface px-3 py-2.5 shadow-none transition-colors hover:border-primary/40 dark:border-white/10";
-
 export default async function AppHomePage() {
   const user = await getCurrentUser();
-  const heading = user?.username
-    ? `Welcome back, @${user.username}`
-    : "Welcome to PostKore";
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      {/* Greeting + status glance */}
-      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-        {heading}
-      </h1>
-      <p className="mt-1 text-sm leading-relaxed text-muted-foreground sm:text-base">
-        Plan, review, and schedule your posts in one place.
-      </p>
-      <div className="mt-4 grid grid-cols-3 gap-2.5">
-        <Link href="#approval-queue" className={glanceTileClassName}>
-          <span className="block text-lg leading-tight font-bold tabular-nums">
-            {waitingCount}
-          </span>
-          <span className="block text-xs font-medium text-muted-foreground">
-            Waiting
-          </span>
-        </Link>
-        <Link href="/app/calendar" className={glanceTileClassName}>
-          <span className="block text-lg leading-tight font-bold tabular-nums">
-            {scheduledCount}
-          </span>
-          <span className="block text-xs font-medium text-muted-foreground">
-            Scheduled
-          </span>
-        </Link>
-        <Link href="/app/profile" className={glanceTileClassName}>
-          <span className="block text-lg leading-tight font-bold tabular-nums">
-            {connectedCount}
-          </span>
-          <span className="block text-xs font-medium text-muted-foreground">
-            Connected
-          </span>
-        </Link>
-      </div>
+      <AppGreeting username={user?.username} />
 
       {/* Approval-first queue */}
       <section
         data-app-card
         id="approval-queue"
         aria-labelledby="approval-heading"
-        className="app-grid-texture mt-4 scroll-mt-20 rounded-3xl border border-[rgba(15,10,40,0.08)] bg-surface-accent p-5 shadow-none dark:border-[rgba(255,255,255,0.10)] sm:p-6"
+        className="app-grid-texture mt-3.5 rounded-3xl border border-[rgba(15,10,40,0.08)] bg-surface-accent p-5 shadow-none dark:border-[rgba(255,255,255,0.10)] sm:p-6"
       >
         <div className="flex items-center gap-3">
           <span
