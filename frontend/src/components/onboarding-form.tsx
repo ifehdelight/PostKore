@@ -1,12 +1,13 @@
 "use client";
 
 import { ArrowRight, BadgeCheck } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   AuthErrorBanner,
   AuthLogoRow,
   AuthSubmitButton,
   UsernameField,
+  shakeElement,
 } from "@/components/auth-form";
 import { saveOnboardingUsername } from "@/lib/auth-client";
 import { validateUsername } from "@/lib/auth-validation";
@@ -28,6 +29,7 @@ export function OnboardingForm({
   const [termsError, setTermsError] = useState<string | undefined>(undefined);
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -41,6 +43,7 @@ export function OnboardingForm({
     setTermsError(nextTermsError);
     setFormError(null);
     if (nextUsernameError || nextTermsError) {
+      shakeElement(formRef.current);
       document
         .getElementById(nextUsernameError ? "username" : "terms")
         ?.focus();
@@ -82,6 +85,7 @@ export function OnboardingForm({
         </p>
       </div>
       <form
+        ref={formRef}
         onSubmit={handleSubmit}
         noValidate
         className="auth-rise-item mt-6 space-y-4"
@@ -113,14 +117,15 @@ export function OnboardingForm({
                 }}
                 aria-invalid={termsError ? true : undefined}
                 aria-describedby={termsError ? "terms-error" : undefined}
-                className="mt-0.5 size-4 shrink-0 cursor-pointer rounded-[4px] border border-border accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className={`mt-0.5 size-4 shrink-0 cursor-pointer rounded-[4px] border border-border accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${termsAccepted ? "auth-check-pop" : ""}`}
               />
               <span>I agree to the Terms of Service and Privacy Policy.</span>
             </label>
             {termsError && (
               <p
                 id="terms-error"
-                className="mt-1.5 text-sm text-[#B42332] dark:text-[#FFA8B5]"
+                style={{ animationDuration: "180ms" }}
+                className="auth-rise-item mt-1.5 text-sm text-[#B42332] dark:text-[#FFA8B5]"
               >
                 {termsError}
               </p>

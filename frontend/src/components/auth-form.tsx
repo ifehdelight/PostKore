@@ -45,7 +45,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
             <div className="relative z-[1] flex items-center gap-2.5">
               <span
                 aria-hidden="true"
-                className="block size-9 shrink-0 overflow-hidden rounded-[24%] shadow-sm"
+                className="auth-logo-arrive block size-9 shrink-0 overflow-hidden rounded-[24%] shadow-sm"
               >
                 <Image
                   src="/brand/app-icons/icon-192.png"
@@ -121,7 +121,8 @@ export function AuthField({
       {error ? (
         <p
           id={`${id}-error`}
-          className="mt-1.5 text-sm text-[#B42332] dark:text-[#FFA8B5]"
+          style={{ animationDuration: "180ms" }}
+          className="auth-rise-item mt-1.5 text-sm text-[#B42332] dark:text-[#FFA8B5]"
         >
           {error}
         </p>
@@ -180,11 +181,19 @@ export function PasswordField({
           aria-pressed={isVisible}
           className="absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
         >
-          {isVisible ? (
-            <EyeOff aria-hidden="true" className="size-4" />
-          ) : (
-            <Eye aria-hidden="true" className="size-4" />
-          )}
+          <motion.span
+            key={String(isVisible)}
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.14 }}
+            className="grid place-items-center"
+          >
+            {isVisible ? (
+              <EyeOff aria-hidden="true" className="size-4" />
+            ) : (
+              <Eye aria-hidden="true" className="size-4" />
+            )}
+          </motion.span>
         </button>
       </div>
     </AuthField>
@@ -322,7 +331,7 @@ export function UsernameField({
           className={`${authInputClassName} pl-8`}
         />
       </div>
-      <div id="username-status" className="mt-1.5 min-h-[20px]" aria-live="polite">
+      <div id="username-status" className="mt-1.5 flex min-h-[20px] items-center" aria-live="polite">
         {error ? (
           <p className="text-sm text-[#B42332] dark:text-[#FFA8B5]">{error}</p>
         ) : status.kind === "idle" ? (
@@ -334,7 +343,7 @@ export function UsernameField({
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.18 }}
-            className="inline-flex items-center rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+            className="inline-flex h-5 items-center rounded-full bg-surface-muted px-2 text-[11px] font-medium text-muted-foreground"
           >
             Checking...
           </motion.span>
@@ -344,7 +353,7 @@ export function UsernameField({
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.18 }}
-            className="inline-flex items-center rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[11px] font-semibold text-[#166534] dark:bg-[#123524] dark:text-[#86EFAC]"
+            className="inline-flex h-5 items-center rounded-full bg-[#DCFCE7] px-2 text-[11px] font-semibold text-[#166534] dark:bg-[#123524] dark:text-[#86EFAC]"
           >
             {status.message}
           </motion.span>
@@ -354,7 +363,7 @@ export function UsernameField({
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.18 }}
-            className="inline-flex items-center rounded-full bg-[#FEF3F2] px-2 py-0.5 text-[11px] font-semibold text-[#B42332] dark:bg-[#3A1E22] dark:text-[#FFA8B5]"
+            className="inline-flex h-5 items-center rounded-full bg-[#FEF3F2] px-2 text-[11px] font-semibold text-[#B42332] dark:bg-[#3A1E22] dark:text-[#FFA8B5]"
           >
             {status.message}
           </motion.span>
@@ -364,7 +373,7 @@ export function UsernameField({
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.18 }}
-            className="text-xs text-[#B42332] dark:text-[#FFA8B5]"
+            className="text-xs leading-[20px] text-[#B42332] dark:text-[#FFA8B5]"
           >
             {status.message}
           </motion.p>
@@ -469,5 +478,19 @@ export function AuthSubmitButton({
       )}
       {children}
     </button>
+  );
+}
+
+export function shakeElement(element: HTMLElement | null) {
+  if (!element) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  element.animate(
+    [
+      { transform: "translateX(0)" },
+      { transform: "translateX(-4px)" },
+      { transform: "translateX(4px)" },
+      { transform: "translateX(0)" },
+    ],
+    { duration: 260, easing: "ease" },
   );
 }

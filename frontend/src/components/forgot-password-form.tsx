@@ -2,13 +2,14 @@
 
 import { ArrowRight, Check } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   AuthErrorBanner,
   AuthField,
   AuthLogoRow,
   AuthSubmitButton,
   authInputClassName,
+  shakeElement,
 } from "@/components/auth-form";
 import { requestPasswordReset } from "@/lib/auth-client";
 import { validateEmailAddress } from "@/lib/auth-validation";
@@ -19,6 +20,7 @@ export function ForgotPasswordForm() {
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSent, setIsSent] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -26,6 +28,7 @@ export function ForgotPasswordForm() {
     setEmailError(nextEmailError);
     setFormError(null);
     if (nextEmailError) {
+      shakeElement(formRef.current);
       document.getElementById("email")?.focus();
       return;
     }
@@ -79,6 +82,7 @@ export function ForgotPasswordForm() {
         </p>
       </div>
       <form
+        ref={formRef}
         onSubmit={handleSubmit}
         noValidate
         className="auth-rise-item mt-6 space-y-4"

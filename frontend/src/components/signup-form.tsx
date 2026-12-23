@@ -3,7 +3,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   AuthErrorBanner,
   AuthField,
@@ -15,6 +15,7 @@ import {
   PasswordRules,
   UsernameField,
   authInputClassName,
+  shakeElement,
   withAuthParams,
 } from "@/components/auth-form";
 import { signUp } from "@/lib/auth-client";
@@ -44,6 +45,7 @@ export function SignupForm({ plan }: { plan?: PlanId | null }) {
   const [termsError, setTermsError] = useState<string | undefined>(undefined);
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -75,6 +77,7 @@ export function SignupForm({ plan }: { plan?: PlanId | null }) {
               ? "terms"
               : null;
     if (firstInvalidId) {
+      shakeElement(formRef.current);
       document.getElementById(firstInvalidId)?.focus();
       return;
     }
@@ -88,6 +91,7 @@ export function SignupForm({ plan }: { plan?: PlanId | null }) {
     });
     setIsSubmitting(false);
     if (!result.ok) {
+      shakeElement(formRef.current);
       setUsernameError(result.fieldErrors?.username);
       setEmailError(result.fieldErrors?.email);
       setPasswordError(result.fieldErrors?.password);
@@ -139,6 +143,7 @@ export function SignupForm({ plan }: { plan?: PlanId | null }) {
         <OrDivider />
       </div>
       <form
+        ref={formRef}
         onSubmit={handleSubmit}
         noValidate
         className="auth-rise-item space-y-4"
@@ -215,14 +220,15 @@ export function SignupForm({ plan }: { plan?: PlanId | null }) {
               }}
               aria-invalid={termsError ? true : undefined}
               aria-describedby={termsError ? "terms-error" : undefined}
-              className="mt-0.5 size-4 shrink-0 cursor-pointer rounded-[4px] border border-border accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className={`mt-0.5 size-4 shrink-0 cursor-pointer rounded-[4px] border border-border accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${termsAccepted ? "auth-check-pop" : ""}`}
             />
             <span>I agree to the Terms of Service and Privacy Policy.</span>
           </label>
           {termsError && (
             <p
               id="terms-error"
-              className="mt-1.5 text-sm text-[#B42332] dark:text-[#FFA8B5]"
+              style={{ animationDuration: "180ms" }}
+              className="auth-rise-item mt-1.5 text-sm text-[#B42332] dark:text-[#FFA8B5]"
             >
               {termsError}
             </p>

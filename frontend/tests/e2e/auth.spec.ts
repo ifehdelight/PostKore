@@ -48,7 +48,9 @@ test.describe("auth screens (UI wired to real API, email/Google need env)", () =
     positions.password = await page
       .getByLabel("Password", { exact: true })
       .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-    positions.checklist = await docTop(page, "At least 8 characters");
+    positions.checklist = await page
+      .getByText("At least 8 characters", { exact: true })
+      .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
     positions.terms = await page
       .getByLabel(/I agree to the Terms of Service/)
       .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
@@ -148,6 +150,7 @@ test.describe("auth screens (UI wired to real API, email/Google need env)", () =
     );
     await username.fill("Alice_22");
     await expect(page.getByText("Available", { exact: true })).toBeVisible();
+    await page.waitForTimeout(400);
     const emailTopAfter = await email.evaluate(
       (el) => el.getBoundingClientRect().top + window.scrollY,
     );

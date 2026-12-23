@@ -2,7 +2,7 @@
 
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   AuthErrorBanner,
   AuthField,
@@ -12,6 +12,7 @@ import {
   OrDivider,
   PasswordField,
   authInputClassName,
+  shakeElement,
   withAuthParams,
 } from "@/components/auth-form";
 import { signIn } from "@/lib/auth-client";
@@ -31,6 +32,7 @@ export function LoginForm({
   const [passwordError, setPasswordError] = useState<string | undefined>(undefined);
   const [formError, setFormError] = useState<string | null>(initialError ?? null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -42,6 +44,7 @@ export function LoginForm({
     setPasswordError(nextPasswordError);
     setFormError(null);
     if (nextIdentifierError || nextPasswordError) {
+      shakeElement(formRef.current);
       document
         .getElementById(nextIdentifierError ? "identifier" : "password")
         ?.focus();
@@ -63,6 +66,7 @@ export function LoginForm({
         );
         return;
       }
+      shakeElement(formRef.current);
       setFormError(result.message);
       return;
     }
@@ -99,6 +103,7 @@ export function LoginForm({
         <OrDivider />
       </div>
       <form
+        ref={formRef}
         onSubmit={handleSubmit}
         noValidate
         className="auth-rise-item space-y-4"

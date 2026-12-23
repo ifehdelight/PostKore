@@ -2,13 +2,14 @@
 
 import { ArrowRight, Check, CircleAlert } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   AuthErrorBanner,
   AuthLogoRow,
   AuthSubmitButton,
   PasswordField,
   PasswordRules,
+  shakeElement,
 } from "@/components/auth-form";
 import { resetPassword } from "@/lib/auth-client";
 import { validatePassword } from "@/lib/auth-validation";
@@ -22,6 +23,7 @@ export function ResetPasswordForm({ token }: { token?: string }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isExpired, setIsExpired] = useState(false);
   const [isDone, setIsDone] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -39,6 +41,7 @@ export function ResetPasswordForm({ token }: { token?: string }) {
     setConfirmError(nextConfirmError);
     setFormError(null);
     if (nextPasswordError || nextConfirmError) {
+      shakeElement(formRef.current);
       document
         .getElementById(nextPasswordError ? "password" : "confirm-password")
         ?.focus();
@@ -124,6 +127,7 @@ export function ResetPasswordForm({ token }: { token?: string }) {
         </p>
       </div>
       <form
+        ref={formRef}
         onSubmit={handleSubmit}
         noValidate
         className="auth-rise-item mt-6 space-y-4"
