@@ -9,7 +9,6 @@ import {
   Lightbulb,
   MessageSquareText,
   PenLine,
-  Plus,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
@@ -89,79 +88,91 @@ const createModes = [
   },
 ] as const;
 
+// No workspace data layer exists yet, so the glance row shows honest
+// zero defaults rather than invented activity.
+const waitingCount = 0;
+const scheduledCount = 0;
+const connectedCount = 0;
+
+const glanceTileClassName =
+  "block rounded-2xl border border-black/[0.08] bg-surface px-3 py-2.5 shadow-none transition-colors hover:border-primary/40 dark:border-white/10";
+
 export default async function AppHomePage() {
   const user = await getCurrentUser();
-  const isPreview = !user;
   const heading = user?.username
     ? `Welcome back, @${user.username}`
     : "Welcome to PostKore";
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      {/* Greeting / header row */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-            {heading}
-          </h1>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            {isPreview
-              ? "You are previewing the workspace. Nothing is connected yet, and sample states are labelled."
-              : "Nothing publishes without your approval. Start with a draft when you are ready."}
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-          {isPreview && (
-            <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-primary">
-              Preview mode
-            </span>
-          )}
-          <Link
-            href="/app/create"
-            className="group inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary-hover"
-          >
-            <Plus
-              aria-hidden="true"
-              className="size-4 shrink-0 transition-transform duration-200 group-hover:rotate-90"
-            />
-            New draft
-          </Link>
-        </div>
+      {/* Greeting + status glance */}
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+        {heading}
+      </h1>
+      <p className="mt-1 text-sm leading-relaxed text-muted-foreground sm:text-base">
+        Plan, review, and schedule your posts in one place.
+      </p>
+      <div className="mt-4 grid grid-cols-3 gap-2.5">
+        <Link href="#approval-queue" className={glanceTileClassName}>
+          <span className="block text-lg leading-tight font-bold tabular-nums">
+            {waitingCount}
+          </span>
+          <span className="block text-xs font-medium text-muted-foreground">
+            Waiting
+          </span>
+        </Link>
+        <Link href="/app/calendar" className={glanceTileClassName}>
+          <span className="block text-lg leading-tight font-bold tabular-nums">
+            {scheduledCount}
+          </span>
+          <span className="block text-xs font-medium text-muted-foreground">
+            Scheduled
+          </span>
+        </Link>
+        <Link href="/app/profile" className={glanceTileClassName}>
+          <span className="block text-lg leading-tight font-bold tabular-nums">
+            {connectedCount}
+          </span>
+          <span className="block text-xs font-medium text-muted-foreground">
+            Connected
+          </span>
+        </Link>
       </div>
 
       {/* Approval-first queue */}
       <section
         data-app-card
+        id="approval-queue"
         aria-labelledby="approval-heading"
-        className="app-grid-texture mt-6 rounded-3xl border border-[rgba(15,10,40,0.08)] bg-surface-accent p-5 shadow-none dark:border-[rgba(255,255,255,0.10)] sm:p-6"
+        className="app-grid-texture mt-4 scroll-mt-20 rounded-3xl border border-[rgba(15,10,40,0.08)] bg-surface-accent p-5 shadow-none dark:border-[rgba(255,255,255,0.10)] sm:p-6"
       >
-        <div className="flex flex-wrap items-start gap-4">
+        <div className="flex items-center gap-3">
           <span
             aria-hidden="true"
-            className="grid size-11 shrink-0 place-items-center rounded-2xl bg-surface text-primary shadow-none"
+            className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface text-primary shadow-none"
           >
             <ShieldCheck className="size-5" />
           </span>
-          <div className="min-w-0 flex-1">
-            <h2
-              id="approval-heading"
-              className="text-base font-semibold sm:text-lg"
-            >
-              Waiting for your approval
-            </h2>
-            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              No posts are waiting right now. Anything you create stays a
-              draft until you review, edit and approve it. PostKore never
-              schedules or publishes without that approval.
-            </p>
-            <Link
-              href="/app/create"
-              className="mt-4 inline-flex h-10 items-center gap-2 rounded-full border border-[rgba(15,10,40,0.12)] bg-surface px-4 text-sm font-semibold whitespace-nowrap shadow-none transition-colors hover:border-primary/50 dark:border-[rgba(255,255,255,0.16)]"
-            >
-              Start a draft
-              <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
-            </Link>
-          </div>
+          <h2
+            id="approval-heading"
+            className="text-base leading-snug font-semibold sm:text-lg"
+          >
+            Waiting for your approval
+          </h2>
+        </div>
+        <div className="mt-3">
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            No posts are waiting right now. Anything you create stays a
+            draft until you review, edit, and approve it. PostKore never
+            schedules or publishes without that approval.
+          </p>
+          <Link
+            href="/app/create"
+            className="mt-4 inline-flex h-10 items-center gap-2 rounded-full border border-[rgba(15,10,40,0.12)] bg-surface px-4 text-sm font-semibold whitespace-nowrap shadow-none transition-colors hover:border-primary/50 dark:border-[rgba(255,255,255,0.16)]"
+          >
+            Start a draft
+            <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+          </Link>
         </div>
       </section>
 
@@ -172,25 +183,26 @@ export default async function AppHomePage() {
           aria-labelledby="performance-heading"
           className={cardClassName}
         >
-          <div className="flex items-start gap-3">
+          <div className="flex items-center gap-3">
             <span
               aria-hidden="true"
-              className="grid size-10 shrink-0 place-items-center rounded-2xl bg-surface-muted text-primary"
+              className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-muted text-primary"
             >
               <ChartLine className="size-5" />
             </span>
-            <div className="min-w-0">
-              <h2 id="performance-heading" className="text-base font-semibold">
-                Performance overview
-              </h2>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                No platform analytics are connected yet. Figures will appear
-                here with their platform and last updated context once an
-                account is connected. Unavailable data will never be shown
-                as zero.
-              </p>
-            </div>
+            <h2
+              id="performance-heading"
+              className="text-base leading-snug font-semibold sm:text-lg"
+            >
+              Performance overview
+            </h2>
           </div>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+            No platform analytics are connected yet. Figures will appear
+            here with their platform and last updated context once an
+            account is connected. Unavailable data will never be shown as
+            zero.
+          </p>
           <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
             <Clock aria-hidden="true" className="size-3.5 shrink-0" />
             Last updated: Not available yet
@@ -202,23 +214,24 @@ export default async function AppHomePage() {
           aria-labelledby="upcoming-heading"
           className={cardClassName}
         >
-          <div className="flex items-start gap-3">
+          <div className="flex items-center gap-3">
             <span
               aria-hidden="true"
-              className="grid size-10 shrink-0 place-items-center rounded-2xl bg-surface-muted text-primary"
+              className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-muted text-primary"
             >
               <CalendarDays className="size-5" />
             </span>
-            <div className="min-w-0">
-              <h2 id="upcoming-heading" className="text-base font-semibold">
-                Upcoming schedule
-              </h2>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                Nothing is scheduled yet. Approved posts you schedule will
-                appear here and in your Calendar.
-              </p>
-            </div>
+            <h2
+              id="upcoming-heading"
+              className="text-base leading-snug font-semibold sm:text-lg"
+            >
+              Upcoming schedule
+            </h2>
           </div>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+            Nothing is scheduled yet. Approved posts you schedule will
+            appear here and in your Calendar.
+          </p>
           <Link
             href="/app/calendar"
             className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-primary underline-offset-4 hover:underline"
@@ -233,23 +246,26 @@ export default async function AppHomePage() {
       <section
         data-app-card
         aria-labelledby="recommendations-heading"
-        className={`${rowClassName} mt-4 flex flex-wrap items-center gap-3 shadow-none`}
+        className={`${rowClassName} mt-4 shadow-none`}
       >
-        <span
-          aria-hidden="true"
-          className="grid size-10 shrink-0 place-items-center rounded-2xl bg-surface-muted text-primary"
-        >
-          <Sparkles className="size-5" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 id="recommendations-heading" className="text-sm font-semibold">
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-muted text-primary"
+          >
+            <Sparkles className="size-5" />
+          </span>
+          <h2
+            id="recommendations-heading"
+            className="text-base leading-snug font-semibold"
+          >
             AI recommendations
           </h2>
-          <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
-            No recommendations yet. Future suggestions will be based on
-            available evidence and will not claim certainty.
-          </p>
         </div>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          No recommendations yet. Future suggestions will be based on
+          available evidence and will not claim certainty.
+        </p>
       </section>
 
       {/* Writing workspace quick access */}
@@ -268,14 +284,18 @@ export default async function AppHomePage() {
               data-app-card
               className={cardClassName}
             >
-              <span
-                aria-hidden="true"
-                className="grid size-10 place-items-center rounded-2xl bg-surface-muted text-primary"
-              >
-                <mode.Icon className="size-5" />
-              </span>
-              <h3 className="mt-3.5 text-base font-semibold">{mode.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+              <div className="flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-muted text-primary"
+                >
+                  <mode.Icon className="size-5" />
+                </span>
+                <h3 className="text-base leading-snug font-semibold">
+                  {mode.title}
+                </h3>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                 {mode.body}
               </p>
               <Link
@@ -294,26 +314,29 @@ export default async function AppHomePage() {
           aria-labelledby="persona-heading"
           className="app-grid-texture mt-4 rounded-3xl border border-[rgba(15,10,40,0.08)] bg-surface-accent-soft p-5 shadow-none dark:border-[rgba(255,255,255,0.10)] sm:p-6"
         >
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex items-center gap-3">
             <span
               aria-hidden="true"
-              className="grid size-11 shrink-0 place-items-center rounded-2xl bg-surface text-primary shadow-none"
+              className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface text-primary shadow-none"
             >
               <MessageSquareText className="size-5" />
             </span>
-            <div className="min-w-0 flex-1">
-              <h3 id="persona-heading" className="text-base font-semibold">
-                AI Persona
-              </h3>
-              <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                Your Persona remembers how you like to write. You can
-                inspect, edit or reset what PostKore remembers at any time,
-                and resetting it never deletes your posts, drafts or media.
-              </p>
-            </div>
+            <h3
+              id="persona-heading"
+              className="text-base leading-snug font-semibold sm:text-lg"
+            >
+              AI Persona
+            </h3>
+          </div>
+          <div className="mt-3">
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Your Persona remembers how you like to write. You can
+              inspect, edit or reset what PostKore remembers at any time,
+              and resetting it never deletes your posts, drafts or media.
+            </p>
             <Link
               href="/app/profile"
-              className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-[rgba(15,10,40,0.12)] bg-surface px-4 text-sm font-semibold whitespace-nowrap transition-colors hover:border-primary/50 dark:border-[rgba(255,255,255,0.16)]"
+              className="mt-4 inline-flex h-10 items-center gap-2 rounded-full border border-[rgba(15,10,40,0.12)] bg-surface px-4 text-sm font-semibold whitespace-nowrap shadow-none transition-colors hover:border-primary/50 dark:border-[rgba(255,255,255,0.16)]"
             >
               View Persona
               <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
@@ -329,23 +352,24 @@ export default async function AppHomePage() {
           aria-labelledby="drafts-heading"
           className={cardClassName}
         >
-          <div className="flex items-start gap-3">
+          <div className="flex items-center gap-3">
             <span
               aria-hidden="true"
-              className="grid size-10 shrink-0 place-items-center rounded-2xl bg-surface-muted text-primary"
+              className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-muted text-primary"
             >
               <FilePen className="size-5" />
             </span>
-            <div className="min-w-0">
-              <h2 id="drafts-heading" className="text-base font-semibold">
-                Recent drafts
-              </h2>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                No drafts yet. Drafts you save from Create will appear here
-                for review.
-              </p>
-            </div>
+            <h2
+              id="drafts-heading"
+              className="text-base leading-snug font-semibold sm:text-lg"
+            >
+              Recent drafts
+            </h2>
           </div>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+            No drafts yet. Drafts you save from Create will appear here for
+            review.
+          </p>
           <Link
             href="/app/library"
             className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-primary underline-offset-4 hover:underline"
@@ -360,23 +384,24 @@ export default async function AppHomePage() {
           aria-labelledby="activity-heading"
           className={cardClassName}
         >
-          <div className="flex items-start gap-3">
+          <div className="flex items-center gap-3">
             <span
               aria-hidden="true"
-              className="grid size-10 shrink-0 place-items-center rounded-2xl bg-surface-muted text-primary"
+              className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-muted text-primary"
             >
               <Clock className="size-5" />
             </span>
-            <div className="min-w-0">
-              <h2 id="activity-heading" className="text-base font-semibold">
-                Recent activity
-              </h2>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                No recent activity yet. Approvals, schedules and publishing
-                steps will be listed here.
-              </p>
-            </div>
+            <h2
+              id="activity-heading"
+              className="text-base leading-snug font-semibold sm:text-lg"
+            >
+              Recent activity
+            </h2>
           </div>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+            No recent activity yet. Approvals, schedules and publishing
+            steps will be listed here.
+          </p>
         </section>
       </div>
 
@@ -393,13 +418,12 @@ export default async function AppHomePage() {
               Connected platforms and sources
             </h2>
             <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              {isPreview
-                ? "Preview sample. No accounts are connected in preview mode."
-                : "No accounts are connected yet. Connect a platform from Profile when integrations are ready."}
+              No accounts are connected yet. Connect a platform from
+              Profile when integrations are ready.
             </p>
           </div>
           <span className="inline-flex shrink-0 items-center rounded-full border border-[rgba(15,10,40,0.12)] bg-background px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-muted-foreground dark:border-[rgba(255,255,255,0.16)]">
-            {isPreview ? "Sample: not connected" : "Not connected"}
+            Not connected
           </span>
         </div>
 

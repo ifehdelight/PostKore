@@ -41,8 +41,8 @@ async function expectFlatCards(page: import("@playwright/test").Page) {
   }
 }
 
-test.describe("app homepage (authenticated shell, preview without session)", () => {
-  test("signup preview link opens /app/home with no 404 and preview pill", async ({
+test.describe("app homepage (authenticated shell)", () => {
+  test("signup temporary link opens /app/home with no 404 and clean header", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -65,9 +65,42 @@ test.describe("app homepage (authenticated shell, preview without session)", () 
     await page.waitForURL("**/app/home");
     expect(new URL(page.url()).pathname).toBe("/app/home");
 
+    // Clean top block: greeting, one calm subtitle, honest zero glance row.
     await expect(
-      page.getByText("Preview mode", { exact: true }).first(),
+      page.getByRole("heading", { name: "Welcome to PostKore", exact: true }),
     ).toBeVisible();
+    await expect(
+      page.getByText("Plan, review, and schedule your posts in one place.", {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(page.getByText("Preview mode", { exact: true })).toHaveCount(0);
+    await expect(
+      page.getByRole("link", { name: "New draft", exact: true }),
+    ).toHaveCount(0);
+    await expect(page.getByText("Waiting", { exact: true })).toBeVisible();
+    await expect(page.getByText("Scheduled", { exact: true })).toBeVisible();
+    await expect(page.getByText("Connected", { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /0\s*Waiting/ }),
+    ).toHaveAttribute("href", "#approval-queue");
+    await expect(
+      page.getByRole("link", { name: /0\s*Scheduled/ }),
+    ).toHaveAttribute("href", "/app/calendar");
+    await expect(
+      page.getByRole("link", { name: /0\s*Connected/ }),
+    ).toHaveAttribute("href", "/app/profile");
+
+    // Header bar stays quiet: no Sign up, no theme toggle, no Preview pill.
+    const header = page.locator("header");
+    await expect(
+      header.getByRole("link", { name: "Sign up", exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      header.getByRole("button", { name: /Switch to (dark|light) theme/ }),
+    ).toHaveCount(0);
+    await expect(header).not.toContainText("Preview");
+
     await expect(
       page.getByText("Waiting for your approval", { exact: true }),
     ).toBeVisible();
@@ -87,19 +120,19 @@ test.describe("app homepage (authenticated shell, preview without session)", () 
     expect(errors.filter((e) => !e.includes("404"))).toEqual([]);
   });
 
-  test("New draft, approval, calendar and platform sections are wired", async ({
+  test("approval action, calendar and platform sections are wired", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     const response = await page.goto("/app/home");
     expect(response?.ok()).toBe(true);
 
-    const newDraft = page.getByRole("link", {
-      name: "New draft",
+    const startDraft = page.getByRole("link", {
+      name: "Start a draft",
       exact: true,
     });
-    await expect(newDraft).toBeVisible();
-    await expect(newDraft).toHaveAttribute("href", "/app/create");
+    await expect(startDraft).toBeVisible();
+    await expect(startDraft).toHaveAttribute("href", "/app/create");
 
     await expect(
       page.getByText("Performance overview", { exact: true }),
@@ -121,7 +154,7 @@ test.describe("app homepage (authenticated shell, preview without session)", () 
     ).toBeVisible();
     await expectFlatCards(page);
 
-    await newDraft.click();
+    await startDraft.click();
     await page.waitForURL("**/app/create");
     await expect(
       page.getByRole("heading", { name: "Create", exact: true }),
@@ -179,12 +212,12 @@ test.describe("app homepage (authenticated shell, preview without session)", () 
     );
     expect(skipped).toContain("Skip to content");
 
-    const newDraft = page.getByRole("link", {
-      name: "New draft",
+    const startDraft = page.getByRole("link", {
+      name: "Start a draft",
       exact: true,
     });
-    await newDraft.focus();
-    await expect(newDraft).toBeFocused();
+    await startDraft.focus();
+    await expect(startDraft).toBeFocused();
   });
 
   for (const [label, viewport] of VIEWPORTS) {
@@ -229,19 +262,30 @@ test.describe("app homepage (authenticated shell, preview without session)", () 
     });
   }
 
-  test("app theme toggle flips and persists", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/app/home");
-    await page
-      .locator("header")
-      .getByRole("button", { name: "Switch to dark theme" })
-      .click();
-    await expect
-      .poll(() => page.evaluate(() => document.documentElement.className))
-      .toContain("dark");
-    await page.reload();
-    await expect
-      .poll(() => page.evaluate(() => document.documentElement.className))
-      .toContain("dark");
+  test("app header has no Sign up, theme toggle, or Preview pill at any width", async ({
+    page,
+  }) => {
+    for (const viewport of [
+      { width: 390, height: 844 },
+      { width: 1280, height: 800 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await page.goto("/app/home");
+      await expect(page.locator("header")).toContainText("PostKore");
+      await expect(
+        page
+          .locator("header")
+          .getByRole("link", { name: "Sign up", exact: true }),
+      ).toHaveCount(0);
+      await expect(
+        page
+          .locator("header")
+          .getByRole("button", { name: /Switch to (dark|light) theme/ }),
+      ).toHaveCount(0);
+      await expect(page.locator("header")).not.toContainText("Preview");
+      await expect(page.getByText("Preview mode", { exact: true })).toHaveCount(
+        0,
+      );
+    }
   });
 });

@@ -8,14 +8,13 @@ import {
   AppSettingsNav,
   AppSidebarNav,
 } from "@/components/app-nav";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { getCurrentUser } from "@/lib/auth";
 
 // TEMP: remove temporary homepage preview link once live signup is fixed.
-// Read-only preview logic: signed-in users without a username still go to
-// onboarding, but a missing session renders calm sample/empty states with a
-// Preview pill instead of redirecting. No cookies are forged and every API
-// route keeps its existing server-side guards; remove this branch (and the
+// The shell stays reachable without a session (calm empty states, no forged
+// cookies) so the UI can be reviewed while signup debugging is paused.
+// Signed-in users without a username still go to onboarding, and every API
+// route keeps its existing server-side guards. Remove this note (and the
 // /signup link) once live signup works end to end.
 export default async function AppLayout({
   children,
@@ -27,7 +26,6 @@ export default async function AppLayout({
     redirect(`/onboarding/username?next=${encodeURIComponent(pathname)}`);
   }
 
-  const isPreview = !user;
   const displayName = user?.username ? `@${user.username}` : null;
 
   return (
@@ -62,61 +60,30 @@ export default async function AppLayout({
 
         <div className="mt-auto flex flex-col gap-4">
           <AppSettingsNav />
-          <div className="rounded-3xl border border-[rgba(15,10,40,0.08)] bg-background p-4 shadow-none dark:border-[rgba(255,255,255,0.10)]">
-            {isPreview ? (
-              <>
-                <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
-                  Preview mode
-                </span>
-                <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
-                  Read only sample states. Sign up to build your workspace.
-                </p>
-                <div className="mt-3.5 flex gap-2">
-                  <Link
-                    href="/login"
-                    className="inline-flex h-9 flex-1 items-center justify-center rounded-full border border-[rgba(15,10,40,0.12)] bg-surface px-3 text-[13px] font-semibold whitespace-nowrap transition-colors hover:border-primary/50 dark:border-[rgba(255,255,255,0.16)]"
-                  >
-                    Log in
-                  </Link>
-                  <Link
-                    href="/signup"
-                    className="inline-flex h-9 flex-1 items-center justify-center rounded-full bg-primary px-3 text-[13px] font-semibold whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary-hover"
-                  >
-                    Sign up
-                  </Link>
-                </div>
-              </>
-            ) : (
-              <>
-                <p className="truncate text-sm font-semibold">{displayName}</p>
-                <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                  {user?.email}
-                </p>
-                <form action="/api/auth/logout" method="post" className="mt-3.5">
-                  <button
-                    type="submit"
-                    className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[rgba(15,10,40,0.12)] bg-surface px-3 text-[13px] font-semibold whitespace-nowrap transition-colors hover:border-primary/50 dark:border-[rgba(255,255,255,0.16)]"
-                  >
-                    <LogOut aria-hidden="true" className="size-4 shrink-0" />
-                    Log out
-                  </button>
-                </form>
-              </>
-            )}
-            <div className="mt-3.5 flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-muted-foreground">
-                Appearance
-              </span>
-              <ThemeToggle variant="landing" />
+          {user && (
+            <div className="rounded-3xl border border-[rgba(15,10,40,0.08)] bg-background p-4 shadow-none dark:border-[rgba(255,255,255,0.10)]">
+              <p className="truncate text-sm font-semibold">{displayName}</p>
+              <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                {user.email}
+              </p>
+              <form action="/api/auth/logout" method="post" className="mt-3.5">
+                <button
+                  type="submit"
+                  className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[rgba(15,10,40,0.12)] bg-surface px-3 text-[13px] font-semibold whitespace-nowrap transition-colors hover:border-primary/50 dark:border-[rgba(255,255,255,0.16)]"
+                >
+                  <LogOut aria-hidden="true" className="size-4 shrink-0" />
+                  Log out
+                </button>
+              </form>
             </div>
-          </div>
+          )}
         </div>
       </aside>
 
       {/* Main column */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile top bar */}
-        <header className="sticky top-0 z-40 border-b border-[rgba(15,10,40,0.08)] bg-background/85 backdrop-blur-xl lg:hidden dark:border-[rgba(255,255,255,0.10)]">
+        <header className="sticky top-0 z-50 border-b border-[rgba(15,10,40,0.08)] bg-background/85 backdrop-blur-xl lg:hidden dark:border-[rgba(255,255,255,0.10)]">
           <div className="flex h-14 items-center gap-2 px-4">
             <Link
               href="/app/home"
@@ -139,44 +106,20 @@ export default async function AppLayout({
                 PostKore
               </span>
             </Link>
-            {isPreview && (
-              <span className="ml-1 inline-flex shrink-0 items-center rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-primary">
-                Preview
-              </span>
-            )}
-            <div className="ml-auto flex shrink-0 items-center gap-2">
-              <ThemeToggle variant="landing" />
-              {isPreview ? (
+            {user && (
+              <div className="ml-auto flex shrink-0 items-center">
                 <Link
-                  href="/signup"
-                  className="inline-flex h-9 items-center rounded-full bg-primary px-3.5 text-[13px] font-semibold whitespace-nowrap text-primary-foreground"
+                  href="/app/profile"
+                  className="inline-flex h-9 items-center rounded-full border border-[rgba(15,10,40,0.12)] bg-surface px-3 text-[13px] font-semibold whitespace-nowrap dark:border-[rgba(255,255,255,0.16)]"
                 >
-                  Sign up
+                  {displayName}
                 </Link>
-              ) : (
-                <>
-                  <Link
-                    href="/app/profile"
-                    className="inline-flex h-9 items-center rounded-full border border-[rgba(15,10,40,0.12)] bg-surface px-3 text-[13px] font-semibold whitespace-nowrap dark:border-[rgba(255,255,255,0.16)]"
-                  >
-                    {displayName}
-                  </Link>
-                  <form action="/api/auth/logout" method="post">
-                    <button
-                      type="submit"
-                      aria-label="Log out"
-                      className="grid size-9 cursor-pointer place-items-center rounded-full border border-[rgba(15,10,40,0.12)] bg-surface text-muted-foreground transition-colors hover:text-foreground dark:border-[rgba(255,255,255,0.16)]"
-                    >
-                      <LogOut aria-hidden="true" className="size-4" />
-                    </button>
-                  </form>
-                </>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </header>
 
-        <main id="main-content" className="flex-1 pb-28 lg:pb-12">
+        <main id="main-content" className="flex-1 pb-28 sm:pb-32 lg:pb-12">
           {children}
         </main>
 

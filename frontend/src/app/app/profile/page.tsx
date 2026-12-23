@@ -47,7 +47,7 @@ export default async function ProfilePage() {
           </>
         ) : (
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Preview mode. Sign up to manage your profile and Persona.
+            Log in to manage your profile and Persona.
           </p>
         )}
       </section>
