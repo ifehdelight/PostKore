@@ -29,7 +29,15 @@ async function expectFlatCards(page: import("@playwright/test").Page) {
     );
   expect(shadows.length).toBeGreaterThan(0);
   for (const shadow of shadows) {
-    expect(["none", "rgba(0, 0, 0, 0)", "transparent"]).toContain(shadow);
+    // Tailwind v4 shadow-none computes to transparent zero-offset layers;
+    // that is still a flat card with no visible shadow.
+    const isFlat =
+      shadow === "none" ||
+      shadow
+        .replace(/rgba\(0, 0, 0, 0\) 0px 0px 0px 0px/g, "")
+        .replace(/,/g, "")
+        .trim() === "";
+    expect(isFlat, `card box-shadow should be flat, got: ${shadow}`).toBe(true);
   }
 }
 
