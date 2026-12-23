@@ -86,6 +86,28 @@
     background: var(--page-bg);
   }
 
+  /* Subtle diagonal diamond grid for featured app cards (CSS only, low opacity). */
+  .app-grid-texture {
+    background-image:
+      linear-gradient(
+        45deg,
+        rgb(108 77 255 / 0.045) 1px,
+        transparent 1px
+      ),
+      linear-gradient(-45deg, rgb(108 77 255 / 0.045) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .dark .app-grid-texture {
+    background-image:
+      linear-gradient(
+        45deg,
+        rgb(156 136 255 / 0.05) 1px,
+        transparent 1px
+      ),
+      linear-gradient(-45deg, rgb(156 136 255 / 0.05) 1px, transparent 1px);
+  }
+
   @keyframes auth-rise {
     from {
       opacity: 0;

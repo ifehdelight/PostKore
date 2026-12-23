@@ -47,6 +47,9 @@ export default async function RootLayout({
   const pathname = (await headers()).get("x-pathname") ?? "";
   const isAuthRoute =
     AUTH_ROUTES.includes(pathname) || pathname.startsWith("/onboarding/");
+  // The authenticated app (docs/03 route map, /app/*) renders its own shell
+  // from app/app/layout.tsx, so the marketing header and footer step aside.
+  const isAppRoute = pathname.startsWith("/app");
   const authSwitch =
     pathname === "/signup"
       ? { label: "Log in", href: "/login" }
@@ -77,7 +80,7 @@ export default async function RootLayout({
           >
             Skip to content
           </a>
-          {isAuthRoute ? (
+          {isAppRoute ? null : isAuthRoute ? (
             <AuthHeader switchLabel={authSwitch.label} switchHref={switchHref} />
           ) : (
             <SiteHeader
@@ -85,7 +88,7 @@ export default async function RootLayout({
             />
           )}
           {children}
-          {!isAuthRoute && <SiteFooter />}
+          {!isAuthRoute && !isAppRoute && <SiteFooter />}
         </MotionProvider>
       </body>
     </html>

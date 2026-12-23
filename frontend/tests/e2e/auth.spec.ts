@@ -220,7 +220,7 @@ test.describe("auth screens (UI wired to real API, email/Google need env)", () =
     await expect(password).toHaveAttribute("type", "password");
   });
 
-  test("full signup flow lands on dashboard signed in, logout returns signed out", async ({
+  test("full signup flow lands on app home signed in, logout returns signed out", async ({
     page,
   }) => {
     await page.goto("/signup");
@@ -236,15 +236,16 @@ test.describe("auth screens (UI wired to real API, email/Google need env)", () =
     await page.getByLabel(/I agree to the Terms of Service/).check();
     await page.getByRole("button", { name: "Continue", exact: true }).click();
 
-    await page.waitForURL("**/dashboard");
+    // /dashboard is a redirect shim to the authenticated homepage.
+    await page.waitForURL("**/app/home");
     await expect(
-      page.getByRole("heading", { name: "Dashboard", exact: true }),
+      page.getByRole("heading", { name: new RegExp(`Welcome back, @${username}`) }),
     ).toBeVisible();
     await expect(
-      page.locator("header").getByText(`@${username}`),
+      page.locator("aside").getByText(`@${username}`),
     ).toBeVisible();
 
-    await page.locator("header").getByRole("button", { name: "Log out" }).click();
+    await page.locator("aside").getByRole("button", { name: "Log out" }).click();
     await page.waitForURL("**/");
     await expect(
       page.locator("header").getByRole("link", { name: "Sign up" }),
@@ -271,10 +272,10 @@ test.describe("auth screens (UI wired to real API, email/Google need env)", () =
       .fill(username);
     await page.getByLabel("Password", { exact: true }).fill("Password1!");
     await page.getByRole("button", { name: "Log in", exact: true }).click();
-    await page.waitForURL("**/dashboard");
+    await page.waitForURL("**/app/home");
     expect(new URL(page.url()).hostname).not.toBe("evil.example");
 
-    await page.locator("header").getByRole("button", { name: "Log out" }).click();
+    await page.locator("aside").getByRole("button", { name: "Log out" }).click();
     await page.waitForURL("**/");
 
     await page.goto("/login?next=//evil.example");
@@ -283,7 +284,7 @@ test.describe("auth screens (UI wired to real API, email/Google need env)", () =
       .fill(username);
     await page.getByLabel("Password", { exact: true }).fill("Password1!");
     await page.getByRole("button", { name: "Log in", exact: true }).click();
-    await page.waitForURL("**/dashboard");
+    await page.waitForURL("**/app/home");
   });
 
   test("forgot password shows the generic non-enumerating success state", async ({

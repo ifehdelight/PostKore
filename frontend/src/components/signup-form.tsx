@@ -232,6 +232,19 @@ export function SignupForm({
           )}
         </AuthSubmitButton>
       </form>
+      {/* TEMP: remove temporary homepage preview link once live signup is fixed */}
+      <div className="mt-5 text-center">
+        <Link
+          href="/app/home"
+          className="group inline-flex items-center gap-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
+        >
+          Preview homepage
+          <ArrowRight
+            aria-hidden="true"
+            className="size-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+          />
+        </Link>
+      </div>
     </div>
   );
 }
