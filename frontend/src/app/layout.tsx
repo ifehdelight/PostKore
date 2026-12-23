@@ -2,10 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { getCurrentUser } from "@/lib/auth";
 import { validateNextPath, validatePlan } from "@/lib/auth-validation";
-import { AuthHeader } from "@/components/auth-header";
 import { MotionProvider } from "@/components/motion-provider";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { SiteChrome } from "@/components/site-chrome";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/inter/wght-italic.css";
 import "./globals.css";
@@ -32,30 +30,17 @@ export const viewport: Viewport = {
 // explicit choice is applied before first paint to avoid a theme flash.
 const themeInitScript = `try{var t=localStorage.getItem("postkore-theme");if(t==="dark"){document.documentElement.classList.add("dark")}}catch(e){}`;
 
-const AUTH_ROUTES = [
-  "/login",
-  "/signup",
-  "/forgot-password",
-  "/reset-password",
-  "/verify-email",
-];
-
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const user = await getCurrentUser();
   const pathname = (await headers()).get("x-pathname") ?? "";
-  const isAuthRoute =
-    AUTH_ROUTES.includes(pathname) || pathname.startsWith("/onboarding/");
-  // The authenticated app (docs/03 route map, /app/*) renders its own shell
-  // from app/app/layout.tsx, so the marketing header and footer step aside.
-  const isAppRoute = pathname.startsWith("/app");
-  const authSwitch =
+  const authSwitchHref =
     pathname === "/signup"
-      ? { label: "Log in", href: "/login" }
+      ? "/login"
       : pathname === "/login"
-        ? { label: "Sign up", href: "/signup" }
-        : { label: "Back to site", href: "/" };
+        ? "/signup"
+        : "/";
   const searchParams = new URLSearchParams(
     ((await headers()).get("x-search") ?? "").replace(/^\?/, ""),
   );
@@ -66,8 +51,8 @@ export default async function RootLayout({
   if (switchNext) switchQuery.set("next", switchNext);
   const switchQueryString = switchQuery.toString();
   const switchHref = switchQueryString
-    ? `${authSwitch.href}?${switchQueryString}`
-    : authSwitch.href;
+    ? `${authSwitchHref}?${switchQueryString}`
+    : authSwitchHref;
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -80,15 +65,13 @@ export default async function RootLayout({
           >
             Skip to content
           </a>
-          {isAppRoute ? null : isAuthRoute ? (
-            <AuthHeader switchLabel={authSwitch.label} switchHref={switchHref} />
-          ) : (
-            <SiteHeader
-              user={user ? { username: user.username, email: user.email } : null}
-            />
-          )}
-          {children}
-          {!isAuthRoute && !isAppRoute && <SiteFooter />}
+          <SiteChrome
+            initialPathname={pathname}
+            initialSwitchHref={switchHref}
+            user={user ? { username: user.username, email: user.email } : null}
+          >
+            {children}
+          </SiteChrome>
         </MotionProvider>
       </body>
     </html>
