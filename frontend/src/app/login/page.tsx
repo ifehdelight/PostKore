@@ -1,20 +1,11 @@
 import type { Metadata } from "next";
 import { AuthShell } from "@/components/auth-form";
 import { LoginForm } from "@/components/login-form";
+import { getOAuthErrorMessage } from "@/lib/auth-errors";
 import { validateNextPath, validatePlan } from "@/lib/auth-validation";
 
 export const metadata: Metadata = {
   title: "Log in",
-};
-
-const errorMessages: Record<string, string> = {
-  oauth_failed: "Google sign-in did not complete. Please try again.",
-  oauth_denied: "Google sign-in was cancelled.",
-  oauth_not_configured: "Google sign-in is not available right now.",
-  state_mismatch: "Google sign-in could not be verified. Please try again.",
-  email_not_verified: "That Google account email is not verified.",
-  account_link_required:
-    "An account with this email already exists but is not verified. Log in with your password to continue, then verify your email.",
 };
 
 export default async function LoginPage({
@@ -24,9 +15,7 @@ export default async function LoginPage({
 }) {
   const params = await searchParams;
   const errorCode = typeof params.error === "string" ? params.error : undefined;
-  const initialError = errorCode
-    ? (errorMessages[errorCode] ?? "Something went wrong. Please try again.")
-    : null;
+  const initialError = getOAuthErrorMessage(errorCode);
   const nextPath = validateNextPath(
     typeof params.next === "string" ? params.next : null,
   );

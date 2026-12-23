@@ -97,7 +97,7 @@ export function LoginForm({
       <div className="auth-rise-item mt-6" style={{ animationDelay: "40ms" }}>
         <GoogleButton next={nextPath} plan={plan} />
       </div>
-      <div className="auth-rise-item my-5" style={{ animationDelay: "80ms" }}>
+      <div className="auth-rise-item my-3.5" style={{ animationDelay: "80ms" }}>
         <OrDivider />
       </div>
       <form

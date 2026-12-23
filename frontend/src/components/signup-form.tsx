@@ -30,19 +30,25 @@ const planNames: Record<PlanId, string> = {
   pro: "Pro",
 };
 
-export function SignupForm({ plan }: { plan?: PlanId | null }) {
+export function SignupForm({
+  plan,
+  nextPath,
+  initialError,
+}: {
+  plan?: PlanId | null;
+  nextPath?: string | null;
+  initialError?: string | null;
+}) {
   const router = useRouter();
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [usernameError, setUsernameError] = useState<string | undefined>(undefined);
   const [emailError, setEmailError] = useState<string | undefined>(undefined);
   const [passwordError, setPasswordError] = useState<string | undefined>(undefined);
-  const [confirmError, setConfirmError] = useState<string | undefined>(undefined);
   const [termsError, setTermsError] = useState<string | undefined>(undefined);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(initialError ?? null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -50,17 +56,11 @@ export function SignupForm({ plan }: { plan?: PlanId | null }) {
     event.preventDefault();
     const nextEmailError = validateEmailAddress(email);
     const nextPasswordError = validatePassword(password);
-    const nextConfirmError = !confirmPassword
-      ? "Confirm your password."
-      : confirmPassword !== password
-        ? "Passwords do not match."
-        : undefined;
     const nextTermsError = termsAccepted
       ? undefined
       : "Please agree to the terms to continue.";
     setEmailError(nextEmailError);
     setPasswordError(nextPasswordError);
-    setConfirmError(nextConfirmError);
     setTermsError(nextTermsError);
     setFormError(null);
 
@@ -70,11 +70,9 @@ export function SignupForm({ plan }: { plan?: PlanId | null }) {
         ? "email"
         : nextPasswordError
           ? "password"
-          : nextConfirmError
-            ? "confirm-password"
-            : nextTermsError
-              ? "terms"
-              : null;
+          : nextTermsError
+            ? "terms"
+            : null;
     if (firstInvalidId) {
       shakeElement(formRef.current);
       document.getElementById(firstInvalidId)?.focus();
@@ -102,7 +100,7 @@ export function SignupForm({ plan }: { plan?: PlanId | null }) {
       router.push(`/verify-email?email=${encodeURIComponent(email.trim())}`);
       return;
     }
-    window.location.assign("/dashboard");
+    window.location.assign(nextPath ?? "/dashboard");
   }
 
   return (
@@ -127,7 +125,7 @@ export function SignupForm({ plan }: { plan?: PlanId | null }) {
         <p className="mt-2 text-sm text-muted-foreground">
           Already have an account?{" "}
           <Link
-            href={withAuthParams("/login", { plan })}
+            href={withAuthParams("/login", { plan, next: nextPath })}
             className="font-semibold text-primary underline-offset-4 hover:underline"
           >
             Log in
@@ -135,16 +133,16 @@ export function SignupForm({ plan }: { plan?: PlanId | null }) {
         </p>
       </div>
       <div className="auth-rise-item mt-6" style={{ animationDelay: "80ms" }}>
-        <GoogleButton plan={plan} />
+        <GoogleButton plan={plan} next={nextPath} from="signup" />
       </div>
-      <div className="auth-rise-item my-5" style={{ animationDelay: "120ms" }}>
+      <div className="auth-rise-item my-3.5" style={{ animationDelay: "120ms" }}>
         <OrDivider />
       </div>
       <form
         ref={formRef}
         onSubmit={handleSubmit}
         noValidate
-        className="auth-rise-item space-y-4"
+        className="auth-rise-item space-y-3"
         style={{ animationDelay: "160ms" }}
       >
         <AuthErrorBanner message={formError} />
@@ -190,18 +188,6 @@ export function SignupForm({ plan }: { plan?: PlanId | null }) {
           />
           <PasswordRules password={password} />
         </div>
-        <PasswordField
-          id="confirm-password"
-          label="Confirm password"
-          value={confirmPassword}
-          onChange={(value) => {
-            setConfirmPassword(value);
-            setConfirmError(undefined);
-          }}
-          autoComplete="new-password"
-          placeholder="Confirm password"
-          error={confirmError}
-        />
         <div>
           <label
             htmlFor="terms"

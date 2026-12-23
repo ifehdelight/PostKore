@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { getCurrentUser } from "@/lib/auth";
+import { validateNextPath, validatePlan } from "@/lib/auth-validation";
 import { AuthHeader } from "@/components/auth-header";
 import { MotionProvider } from "@/components/motion-provider";
 import { SiteFooter } from "@/components/site-footer";
@@ -51,9 +52,19 @@ export default async function RootLayout({
       ? { label: "Log in", href: "/login" }
       : pathname === "/login"
         ? { label: "Sign up", href: "/signup" }
-        : pathname === "/forgot-password"
-          ? { label: "Sign up", href: "/signup" }
-          : { label: "Back to site", href: "/" };
+        : { label: "Back to site", href: "/" };
+  const searchParams = new URLSearchParams(
+    ((await headers()).get("x-search") ?? "").replace(/^\?/, ""),
+  );
+  const switchPlan = validatePlan(searchParams.get("plan"));
+  const switchNext = validateNextPath(searchParams.get("next"));
+  const switchQuery = new URLSearchParams();
+  if (switchPlan) switchQuery.set("plan", switchPlan);
+  if (switchNext) switchQuery.set("next", switchNext);
+  const switchQueryString = switchQuery.toString();
+  const switchHref = switchQueryString
+    ? `${authSwitch.href}?${switchQueryString}`
+    : authSwitch.href;
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -67,7 +78,7 @@ export default async function RootLayout({
             Skip to content
           </a>
           {isAuthRoute ? (
-            <AuthHeader switchLabel={authSwitch.label} switchHref={authSwitch.href} />
+            <AuthHeader switchLabel={authSwitch.label} switchHref={switchHref} />
           ) : (
             <SiteHeader
               user={user ? { username: user.username, email: user.email } : null}

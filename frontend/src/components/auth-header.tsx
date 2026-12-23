@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ThemeToggle } from "@/components/theme-toggle";
 
 export function AuthHeader({
   switchLabel,
@@ -34,7 +33,6 @@ export function AuthHeader({
           </span>
         </Link>
         <div className="flex shrink-0 items-center gap-2">
-          <ThemeToggle variant="auth" />
           <Link
             href={switchHref}
             className="inline-flex h-8 cursor-pointer items-center rounded-full border border-black/10 bg-surface px-3.5 text-[13px] font-semibold whitespace-nowrap transition-colors hover:border-primary/50 dark:border-white/15"

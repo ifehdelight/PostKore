@@ -196,9 +196,6 @@ test.describe("auth screens (UI wired to real API, email/Google need env)", () =
     await page.goto("/signup");
     await page.getByLabel("Email", { exact: true }).fill("you@example.com");
     await page.getByLabel("Password", { exact: true }).fill("Password1!");
-    await page
-      .getByLabel("Confirm password", { exact: true })
-      .fill("Password1!");
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await expect(
       page.getByText("Please agree to the terms to continue."),
@@ -236,9 +233,6 @@ test.describe("auth screens (UI wired to real API, email/Google need env)", () =
       .getByLabel("Email", { exact: true })
       .fill(`e2e${UNIQUE_SUFFIX}@example.com`);
     await page.getByLabel("Password", { exact: true }).fill("Password1!");
-    await page
-      .getByLabel("Confirm password", { exact: true })
-      .fill("Password1!");
     await page.getByLabel(/I agree to the Terms of Service/).check();
     await page.getByRole("button", { name: "Continue", exact: true }).click();
 
@@ -320,7 +314,7 @@ test.describe("auth screens (UI wired to real API, email/Google need env)", () =
   test("google start redirects with PKCE when configured, or a safe login error when not", async ({
     page,
   }) => {
-    await page.goto("/api/auth/google/start?plan=creator&next=/dashboard");
+    await page.goto("/api/auth/google/start?from=signup&plan=creator&next=/dashboard");
     const url = new URL(page.url());
     if (process.env.GOOGLE_CLIENT_ID) {
       expect(url.hostname).toBe("accounts.google.com");
@@ -330,7 +324,7 @@ test.describe("auth screens (UI wired to real API, email/Google need env)", () =
       expect(url.searchParams.get("nonce")).toBeTruthy();
       expect(url.searchParams.get("scope")).toBe("openid email profile");
     } else {
-      expect(url.pathname).toBe("/login");
+      expect(url.pathname).toBe("/signup");
       expect(url.searchParams.get("error")).toBe("oauth_not_configured");
     }
   });
@@ -383,11 +377,15 @@ test.describe("auth screens (UI wired to real API, email/Google need env)", () =
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/signup");
+    // Dark mode is set from the landing toggle (auth header has none);
+    // the stored preference must carry over to auth routes.
+    await page.goto("/");
     await page
       .locator("header")
       .getByRole("button", { name: "Switch to dark theme" })
       .click();
+    await page.goto("/signup");
+    await expect(page.locator("header")).toContainText("PostKore");
     await expect
       .poll(() => page.evaluate(() => document.documentElement.className))
       .toContain("dark");

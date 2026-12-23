@@ -91,7 +91,7 @@ export function AuthField({
 }) {
   return (
     <div>
-      <div className="mb-1.5 flex items-center justify-between gap-3">
+      <div className="mb-1.5 flex items-center justify-end gap-3">
         <label htmlFor={id} className="sr-only">
           {label}
         </label>
@@ -186,15 +186,15 @@ export function PasswordRules({ password }: { password: string }) {
   const allMet = metCount === checks.length;
 
   return (
-    <div>
-      <div aria-hidden="true" className="flex gap-1.5">
+    <div className="mt-2">
+      <div aria-hidden="true" className="grid grid-cols-3 gap-1.5">
         {checks.map((check) => (
           <span
             key={check.id}
-            className="auth-meter-segment h-1 flex-1 overflow-hidden rounded-full bg-border"
+            className="auth-meter-segment h-1 w-full overflow-hidden rounded-full bg-black/[0.08] dark:bg-white/[0.12]"
           >
             <span
-              className={`block h-full w-full origin-left rounded-full transition-transform duration-200 ${
+              className={`block h-full w-full origin-left rounded-full transition-transform duration-[220ms] ${
                 check.met
                   ? allMet
                     ? "bg-[#16A34A] dark:bg-[#4ADE80]"
@@ -288,6 +288,7 @@ export function UsernameField({
     Boolean(error) ||
     status.kind === "taken" ||
     status.kind === "invalid";
+  const showStatus = Boolean(error) || status.kind !== "idle" || isFocused;
 
   return (
     <AuthField id="username" label="Username">
@@ -314,7 +315,11 @@ export function UsernameField({
           className={`${authInputClassName} pl-8`}
         />
       </div>
-      <div id="username-status" className="mt-1.5 flex min-h-[20px] items-center" aria-live="polite">
+      <div
+        id="username-status"
+        aria-live="polite"
+        className={`mt-1.5 flex min-h-[20px] items-center ${showStatus ? "" : "hidden"}`}
+      >
         {error ? (
           <p className="text-sm text-[#B42332] dark:text-[#FFA8B5]">{error}</p>
         ) : status.kind === "idle" ? (
@@ -405,13 +410,20 @@ export function withAuthParams(
 export function GoogleButton({
   next,
   plan,
+  from = "login",
 }: {
   next?: string | null;
   plan?: string | null;
+  from?: "login" | "signup";
 }) {
+  const params = new URLSearchParams();
+  if (plan) params.set("plan", plan);
+  if (next) params.set("next", next);
+  params.set("from", from);
+  const href = `/api/auth/google/start?${params.toString()}`;
   return (
     <a
-      href={withAuthParams("/api/auth/google/start", { plan, next })}
+      href={href}
       className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-black/10 bg-white text-sm font-semibold whitespace-nowrap text-foreground transition-[border-color,transform] duration-150 hover:border-primary/50 active:scale-[0.985] dark:border-white/15 dark:bg-[#2C2938]"
     >
       <GoogleGlyph />

@@ -19,6 +19,7 @@ const OAUTH_COOKIE_NAMES = [
   "postkore_oauth_verifier",
   "postkore_oauth_plan",
   "postkore_oauth_next",
+  "postkore_oauth_origin",
 ] as const;
 
 function clearOAuthCookies(response: NextResponse) {
@@ -48,21 +49,24 @@ export async function GET(request: NextRequest) {
   const cookieVerifier = request.cookies.get("postkore_oauth_verifier")?.value;
   const cookiePlan = request.cookies.get("postkore_oauth_plan")?.value;
   const cookieNext = request.cookies.get("postkore_oauth_next")?.value;
+  const cookieOrigin = request.cookies.get("postkore_oauth_origin")?.value;
   const plan = validatePlan(cookiePlan);
+  const originPath = cookieOrigin === "/signup" ? "/signup" : "/login";
+  const planSuffix = plan ? `&plan=${plan}` : "";
 
   if (providerError) {
     return redirectTo(
       request,
-      `/login?error=${providerError === "access_denied" ? "oauth_denied" : "oauth_failed"}`,
+      `${originPath}?error=${providerError === "access_denied" ? "oauth_denied" : "oauth_failed"}${planSuffix}`,
     );
   }
   if (!code || !state || !cookieState || !timingSafeStringEqual(state, cookieState)) {
-    return redirectTo(request, "/login?error=state_mismatch");
+    return redirectTo(request, `${originPath}?error=state_mismatch${planSuffix}`);
   }
 
   const config = getGoogleConfig(origin);
   if (!config || !cookieVerifier || !cookieNonce) {
-    return redirectTo(request, "/login?error=oauth_not_configured");
+    return redirectTo(request, `${originPath}?error=oauth_not_configured${planSuffix}`);
   }
 
   const idToken = await exchangeGoogleCode({
@@ -71,18 +75,18 @@ export async function GET(request: NextRequest) {
     redirectUri: config.redirectUri,
   });
   if (!idToken) {
-    return redirectTo(request, "/login?error=oauth_failed");
+    return redirectTo(request, `${originPath}?error=oauth_failed${planSuffix}`);
   }
 
   let claims;
   try {
     claims = await verifyGoogleIdToken(idToken, cookieNonce, config.clientId);
   } catch {
-    return redirectTo(request, "/login?error=oauth_failed");
+    return redirectTo(request, `${originPath}?error=oauth_failed${planSuffix}`);
   }
 
   if (!claims.email_verified) {
-    return redirectTo(request, "/login?error=email_not_verified");
+    return redirectTo(request, `${originPath}?error=email_not_verified${planSuffix}`);
   }
 
   const result = await upsertGoogleUser({
@@ -91,7 +95,7 @@ export async function GET(request: NextRequest) {
     plan,
   });
   if ("error" in result) {
-    return redirectTo(request, "/login?error=account_link_required");
+    return redirectTo(request, `${originPath}?error=account_link_required${planSuffix}`);
   }
 
   const sessionToken = await createSession(result.user.id);

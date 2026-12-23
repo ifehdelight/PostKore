@@ -18,16 +18,19 @@ const oauthCookieOptions = {
 
 export async function GET(request: Request) {
   const origin = new URL(request.url).origin;
-  const config = getGoogleConfig(origin);
-  if (!config) {
-    return NextResponse.redirect(
-      new URL("/login?error=oauth_not_configured", request.url),
-    );
-  }
-
   const { searchParams } = new URL(request.url);
   const plan = validatePlan(searchParams.get("plan"));
   const next = validateNextPath(searchParams.get("next"));
+  const fromPage =
+    searchParams.get("from") === "signup" ? "/signup" : "/login";
+
+  const config = getGoogleConfig(origin);
+  if (!config) {
+    const errorUrl = new URL(fromPage, request.url);
+    errorUrl.searchParams.set("error", "oauth_not_configured");
+    if (plan) errorUrl.searchParams.set("plan", plan);
+    return NextResponse.redirect(errorUrl);
+  }
 
   const state = generateToken();
   const nonce = generateToken();
@@ -40,6 +43,7 @@ export async function GET(request: Request) {
   cookieStore.set("postkore_oauth_state", state, oauthCookieOptions);
   cookieStore.set("postkore_oauth_nonce", nonce, oauthCookieOptions);
   cookieStore.set("postkore_oauth_verifier", verifier, oauthCookieOptions);
+  cookieStore.set("postkore_oauth_origin", fromPage, oauthCookieOptions);
   if (plan) {
     cookieStore.set("postkore_oauth_plan", plan, oauthCookieOptions);
   }
