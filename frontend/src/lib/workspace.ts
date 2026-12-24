@@ -25,6 +25,9 @@ export const PLATFORM_LABELS: Record<PlatformId, string> = {
   threads: "Threads",
 };
 
+// Platform character limits live in this single map. The project docs do
+// not specify final numbers yet and no shared backend validation registry
+// exists, so treat these as provisional UI guidance only.
 export const PLATFORM_LIMITS: Record<PlatformId, number> = {
   x: 280,
   instagram: 2200,
@@ -42,17 +45,82 @@ export type PostStatus =
   | "approved"
   | "scheduled";
 
+export type PostWorkflow =
+  | "create_for_me"
+  | "help_me_write"
+  | "work_with_ideas";
+
+// Approval is per platform version (docs/05 §8.2): a version counts as
+// approved only while its snapshot still matches its current text.
+export interface PlatformVersion {
+  text: string;
+  updatedAt: string;
+  approvedAt: string | null;
+  approvedTextSnapshot: string | null;
+}
+
+export interface MediaAsset {
+  id: string;
+  name: string;
+  kind: "image" | "video";
+  mimeType: string;
+  sizeBytes: number;
+  previewUrl?: string;
+  source: "upload" | "library";
+}
+
 export interface WorkspacePost {
   id: string;
   title: string;
   originalText: string;
   sourceText?: string;
+  workflow?: PostWorkflow;
+  audienceOrGoal?: string;
+  toneOrFormat?: string;
+  useWritingVoice?: boolean;
+  campaignId?: string | null;
+  mediaAssets?: MediaAsset[];
   channels: PlatformId[];
-  platformVersions: Partial<Record<PlatformId, string>>;
+  platformVersions: Partial<Record<PlatformId, PlatformVersion>>;
   status: PostStatus;
   scheduledFor: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export function isPlatformVersionApproved(
+  version: PlatformVersion | undefined,
+): boolean {
+  return (
+    !!version &&
+    version.approvedAt != null &&
+    version.approvedTextSnapshot === version.text
+  );
+}
+
+export function wasPlatformVersionEditedSinceApproval(
+  version: PlatformVersion | undefined,
+): boolean {
+  return (
+    !!version &&
+    version.approvedAt != null &&
+    version.approvedTextSnapshot !== null &&
+    version.approvedTextSnapshot !== version.text
+  );
+}
+
+// A post needs review when it is a legacy pending record, or when any
+// selected channel version is not currently approved (drafts and
+// partially approved posts included). Scheduled posts never need review.
+export function postNeedsReview(post: WorkspacePost): boolean {
+  if (post.status === "pending_approval") return true;
+  if (post.status === "scheduled") return false;
+  return (
+    post.channels.length > 0 &&
+    post.channels.some(
+      (id) => !isPlatformVersionApproved(post.platformVersions[id]),
+    )
+  );
 }
 
 export interface WorkspaceNotification {
@@ -129,16 +197,76 @@ export function sanitizeWorkspaceState(value: unknown): WorkspaceState {
             PLATFORM_IDS.includes(channel as PlatformId),
           )
         : [];
-      const platformVersions: Partial<Record<PlatformId, string>> = {};
+      const fallbackUpdatedAt =
+        typeof entry.updatedAt === "string"
+          ? entry.updatedAt
+          : new Date().toISOString();
+      const platformVersions: Partial<Record<PlatformId, PlatformVersion>> =
+        {};
       if (isRecord(entry.platformVersions)) {
         for (const id of PLATFORM_IDS) {
-          const text = entry.platformVersions[id];
-          if (typeof text === "string") platformVersions[id] = text;
+          const raw = entry.platformVersions[id];
+          if (typeof raw === "string") {
+            // Legacy shape: plain text with no approval metadata.
+            platformVersions[id] = {
+              text: raw,
+              updatedAt: fallbackUpdatedAt,
+              approvedAt: null,
+              approvedTextSnapshot: null,
+            };
+          } else if (isRecord(raw)) {
+            platformVersions[id] = {
+              text: typeof raw.text === "string" ? raw.text : "",
+              updatedAt:
+                typeof raw.updatedAt === "string"
+                  ? raw.updatedAt
+                  : fallbackUpdatedAt,
+              approvedAt:
+                typeof raw.approvedAt === "string" ? raw.approvedAt : null,
+              approvedTextSnapshot:
+                typeof raw.approvedTextSnapshot === "string"
+                  ? raw.approvedTextSnapshot
+                  : null,
+            };
+          }
         }
       }
       const status = POST_STATUSES.includes(entry.status as PostStatus)
         ? (entry.status as PostStatus)
         : "draft";
+      const workflow = (
+        ["create_for_me", "help_me_write", "work_with_ideas"] as PostWorkflow[]
+      ).includes(entry.workflow as PostWorkflow)
+        ? (entry.workflow as PostWorkflow)
+        : typeof entry.sourceText === "string" && entry.sourceText
+          ? "work_with_ideas"
+          : "help_me_write";
+      const mediaAssets: MediaAsset[] = [];
+      if (Array.isArray(entry.mediaAssets)) {
+        for (const asset of entry.mediaAssets.slice(0, 12)) {
+          if (!isRecord(asset) || typeof asset.id !== "string") continue;
+          const mimeType =
+            typeof asset.mimeType === "string" ? asset.mimeType : "";
+          mediaAssets.push({
+            id: asset.id,
+            name: typeof asset.name === "string" ? asset.name : "Media",
+            kind:
+              asset.kind === "video" || mimeType.startsWith("video/")
+                ? "video"
+                : "image",
+            mimeType,
+            sizeBytes:
+              typeof asset.sizeBytes === "number" ? asset.sizeBytes : 0,
+            previewUrl:
+              typeof asset.previewUrl === "string" &&
+              asset.previewUrl.startsWith("data:image/") &&
+              asset.previewUrl.length <= 350_000
+                ? asset.previewUrl
+                : undefined,
+            source: asset.source === "library" ? "library" : "upload",
+          });
+        }
+      }
       posts.push({
         id: entry.id,
         title: typeof entry.title === "string" ? entry.title : "",
@@ -146,6 +274,20 @@ export function sanitizeWorkspaceState(value: unknown): WorkspaceState {
           typeof entry.originalText === "string" ? entry.originalText : "",
         sourceText:
           typeof entry.sourceText === "string" ? entry.sourceText : undefined,
+        workflow,
+        audienceOrGoal:
+          typeof entry.audienceOrGoal === "string"
+            ? entry.audienceOrGoal
+            : "",
+        toneOrFormat:
+          typeof entry.toneOrFormat === "string" ? entry.toneOrFormat : "",
+        useWritingVoice:
+          typeof entry.useWritingVoice === "boolean"
+            ? entry.useWritingVoice
+            : true,
+        campaignId:
+          typeof entry.campaignId === "string" ? entry.campaignId : null,
+        mediaAssets,
         channels,
         platformVersions,
         status,
@@ -155,10 +297,7 @@ export function sanitizeWorkspaceState(value: unknown): WorkspaceState {
           typeof entry.createdAt === "string"
             ? entry.createdAt
             : new Date().toISOString(),
-        updatedAt:
-          typeof entry.updatedAt === "string"
-            ? entry.updatedAt
-            : new Date().toISOString(),
+        updatedAt: fallbackUpdatedAt,
       });
     }
   }
@@ -302,9 +441,16 @@ export interface PostDraftInput {
   title: string;
   originalText: string;
   sourceText?: string;
+  workflow?: PostWorkflow;
+  audienceOrGoal?: string;
+  toneOrFormat?: string;
+  useWritingVoice?: boolean;
+  campaignId?: string | null;
+  mediaAssets?: MediaAsset[];
   channels: PlatformId[];
-  platformVersions: Partial<Record<PlatformId, string>>;
+  platformVersions: Partial<Record<PlatformId, PlatformVersion>>;
   status: PostStatus;
+  scheduledFor?: string | null;
 }
 
 export function savePost(input: PostDraftInput): WorkspacePost {
@@ -318,11 +464,21 @@ export function savePost(input: PostDraftInput): WorkspacePost {
       id: existing?.id ?? createWorkspaceId(),
       title: input.title,
       originalText: input.originalText,
-      sourceText: input.sourceText,
+      sourceText: input.sourceText ?? existing?.sourceText,
+      workflow: input.workflow ?? existing?.workflow ?? "create_for_me",
+      audienceOrGoal: input.audienceOrGoal ?? existing?.audienceOrGoal ?? "",
+      toneOrFormat: input.toneOrFormat ?? existing?.toneOrFormat ?? "",
+      useWritingVoice:
+        input.useWritingVoice ?? existing?.useWritingVoice ?? true,
+      campaignId: input.campaignId ?? existing?.campaignId ?? null,
+      mediaAssets: input.mediaAssets ?? existing?.mediaAssets ?? [],
       channels: input.channels,
       platformVersions: input.platformVersions,
       status: input.status,
-      scheduledFor: existing?.scheduledFor ?? null,
+      scheduledFor:
+        input.scheduledFor !== undefined
+          ? input.scheduledFor
+          : (existing?.scheduledFor ?? null),
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
     };
@@ -332,6 +488,63 @@ export function savePost(input: PostDraftInput): WorkspacePost {
     return { ...state, posts };
   });
   return saved!;
+}
+
+export function setPlatformVersionApproved(
+  postId: string,
+  platform: PlatformId,
+  approved: boolean,
+) {
+  const now = new Date().toISOString();
+  mutate((state) => ({
+    ...state,
+    posts: state.posts.map((post) => {
+      if (post.id !== postId) return post;
+      const current = post.platformVersions[platform] ?? {
+        text: "",
+        updatedAt: now,
+        approvedAt: null,
+        approvedTextSnapshot: null,
+      };
+      const updated: PlatformVersion = approved
+        ? {
+            ...current,
+            approvedAt: now,
+            approvedTextSnapshot: current.text,
+          }
+        : { ...current, approvedAt: null, approvedTextSnapshot: null };
+      return {
+        ...post,
+        platformVersions: { ...post.platformVersions, [platform]: updated },
+        updatedAt: now,
+      };
+    }),
+  }));
+}
+
+export function approveAllPlatformVersions(postId: string) {
+  const now = new Date().toISOString();
+  mutate((state) => ({
+    ...state,
+    posts: state.posts.map((post) => {
+      if (post.id !== postId) return post;
+      const platformVersions = { ...post.platformVersions };
+      for (const id of post.channels) {
+        const current = platformVersions[id] ?? {
+          text: post.originalText,
+          updatedAt: now,
+          approvedAt: null,
+          approvedTextSnapshot: null,
+        };
+        platformVersions[id] = {
+          ...current,
+          approvedAt: now,
+          approvedTextSnapshot: current.text,
+        };
+      }
+      return { ...post, platformVersions, updatedAt: now };
+    }),
+  }));
 }
 
 export function deletePost(id: string) {

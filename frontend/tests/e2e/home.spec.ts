@@ -77,7 +77,7 @@ test.describe("app homepage (authenticated shell)", () => {
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: /Drop an idea for a post/ }),
-    ).toHaveAttribute("href", "/app/create?mode=post");
+    ).toHaveAttribute("href", "/app/create?workflow=create_for_me");
     await expect(
       page.getByText(
         /(January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}/,
@@ -162,7 +162,7 @@ test.describe("app homepage (authenticated shell)", () => {
       exact: true,
     });
     await expect(startDraft).toBeVisible();
-    await expect(startDraft).toHaveAttribute("href", "/app/create?mode=post");
+    await expect(startDraft).toHaveAttribute("href", "/app/create?workflow=create_for_me");
 
     // Performance overview is gone; Up next and Voice & sources take over.
     await expect(

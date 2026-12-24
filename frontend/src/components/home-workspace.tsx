@@ -22,6 +22,7 @@ import {
 import {
   connectedSocialCount,
   PLATFORM_LABELS,
+  postNeedsReview,
 } from "@/lib/workspace";
 import { useWorkspaceState } from "@/components/workspace-provider";
 
@@ -37,7 +38,7 @@ export function HomeWorkspace() {
   const state = useWorkspaceState();
   const connectedCount = connectedSocialCount(state);
   const waitingPosts = state.posts
-    .filter((post) => post.status === "pending_approval")
+    .filter((post) => postNeedsReview(post))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const waitingCount = waitingPosts.length;
 
@@ -167,7 +168,7 @@ export function HomeWorkspace() {
           </h2>
           <div className="grid grid-cols-2 gap-2.5">
             <Link
-              href="/app/create?mode=post"
+              href="/app/create?workflow=create_for_me"
               data-app-card
               className="rounded-2xl border border-black/[0.08] bg-white p-3.5 shadow-none transition-[border-color,transform] duration-150 hover:border-primary/40 active:scale-[0.985]"
             >
@@ -183,7 +184,7 @@ export function HomeWorkspace() {
               </p>
             </Link>
             <Link
-              href="/app/create?mode=note"
+              href="/app/create?workflow=work_with_ideas"
               data-app-card
               className="rounded-2xl border border-black/[0.08] bg-white p-3.5 shadow-none transition-[border-color,transform] duration-150 hover:border-primary/40 active:scale-[0.985]"
             >
@@ -284,7 +285,7 @@ export function HomeWorkspace() {
             </>
           )}
           <Link
-            href="/app/create?mode=post"
+            href="/app/create?workflow=create_for_me"
             className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-black/[0.12] bg-white px-3.5 py-2 text-sm font-medium whitespace-nowrap shadow-none transition-colors hover:border-primary/50"
           >
             Start a draft

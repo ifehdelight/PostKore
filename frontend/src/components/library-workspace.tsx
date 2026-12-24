@@ -14,10 +14,15 @@ import Link from "next/link";
 import { useState } from "react";
 import {
   addNotification,
+  approveAllPlatformVersions,
   deletePost,
+  isPlatformVersionApproved,
   localDateKey,
   PLATFORM_LABELS,
+  postNeedsReview,
+  setPlatformVersionApproved,
   setPostStatus,
+  wasPlatformVersionEditedSinceApproval,
   type PlatformId,
   type PostStatus,
   type WorkspacePost,
@@ -50,6 +55,7 @@ function PostDetail({ post }: { post: WorkspacePost }) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   function approve() {
+    approveAllPlatformVersions(post.id);
     setPostStatus(post.id, "approved");
     addNotification({
       title: "Post approved",
@@ -84,8 +90,17 @@ function PostDetail({ post }: { post: WorkspacePost }) {
 
   const versionBlocks = post.channels.map((id) => ({
     id,
-    text: post.platformVersions[id] ?? post.originalText,
+    text: post.platformVersions[id]?.text ?? post.originalText,
   }));
+
+  function approveVersion(id: PlatformId) {
+    setPlatformVersionApproved(post.id, id, true);
+    addNotification({
+      title: "Version approved",
+      body: `${PLATFORM_LABELS[id]} version approved`,
+      href: `/app/library?tab=pending&draft=${post.id}`,
+    });
+  }
 
   return (
     <section
@@ -169,6 +184,68 @@ function PostDetail({ post }: { post: WorkspacePost }) {
           </div>
         ))}
       </div>
+
+      {post.channels.length > 0 && (
+        <div className="mt-4">
+          <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            Version approvals
+          </h3>
+          <ul className="mt-2 space-y-1.5">
+            {post.channels.map((id) => {
+              const version = post.platformVersions[id];
+              const approved = isPlatformVersionApproved(version);
+              const edited = wasPlatformVersionEditedSinceApproval(version);
+              return (
+                <li
+                  key={id}
+                  className="flex items-center gap-2 rounded-xl border border-black/[0.08] bg-white px-3 py-2 shadow-none"
+                >
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                    {PLATFORM_LABELS[id]}
+                  </span>
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
+                      approved
+                        ? "bg-emerald-50 text-emerald-700"
+                        : edited
+                          ? "bg-amber-50 text-amber-800"
+                          : "bg-surface-muted text-muted-foreground"
+                    }`}
+                  >
+                    {approved
+                      ? `${PLATFORM_LABELS[id]} approved`
+                      : edited
+                        ? "Edited since approval"
+                        : "Needs approval"}
+                  </span>
+                  {approved ? (
+                    <button
+                      type="button"
+                      onClick={() => setPlatformVersionApproved(post.id, id, false)}
+                      className="shrink-0 cursor-pointer rounded-full border border-black/[0.12] bg-white px-3 py-1.5 text-xs font-medium whitespace-nowrap shadow-none transition-colors hover:border-primary/50"
+                    >
+                      Remove approval
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => approveVersion(id)}
+                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-primary-foreground shadow-none transition-colors hover:bg-primary-hover"
+                    >
+                      <Check aria-hidden="true" className="size-3.5 shrink-0" />
+                      Approve version
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Approval applies strictly to this exact version. Publishing
+            never happens automatically.
+          </p>
+        </div>
+      )}
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <Link
@@ -300,7 +377,11 @@ export function LibraryWorkspace({
 
   const activeTab = TABS.find((entry) => entry.id === tab) ?? TABS[0];
   const posts = state.posts
-    .filter((post) => post.status === activeTab.status)
+    .filter((post) =>
+      tab === "pending"
+        ? postNeedsReview(post)
+        : post.status === activeTab.status,
+    )
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const selectedPost =
     state.posts.find((post) => post.id === selectedId) ?? null;
@@ -321,8 +402,10 @@ export function LibraryWorkspace({
         className="mt-5 flex gap-1.5 overflow-x-auto pb-1"
       >
         {TABS.map((entry) => {
-          const count = state.posts.filter(
-            (post) => post.status === entry.status,
+          const count = state.posts.filter((post) =>
+            entry.id === "pending"
+              ? postNeedsReview(post)
+              : post.status === entry.status,
           ).length;
           const isActive = tab === entry.id;
           return (
@@ -379,7 +462,7 @@ export function LibraryWorkspace({
                       : "Approved posts you schedule will appear here and on your Calendar."}
               </p>
               <Link
-                href="/app/create?mode=post"
+                href="/app/create?workflow=create_for_me"
                 className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold whitespace-nowrap text-primary-foreground shadow-none transition-colors hover:bg-primary-hover"
               >
                 <Plus aria-hidden="true" className="size-4 shrink-0" />

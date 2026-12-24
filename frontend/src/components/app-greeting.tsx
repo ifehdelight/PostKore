@@ -41,7 +41,7 @@ export function AppGreeting({ username }: { username?: string | null }) {
         {greeting}
       </h1>
       <Link
-        href="/app/create?mode=post"
+        href="/app/create?workflow=create_for_me"
         className="mt-3 flex h-11 w-full items-center justify-between gap-2 rounded-full border border-black/10 bg-white px-4 text-left shadow-none transition-[border-color,transform] duration-150 hover:border-primary/40 active:scale-[0.99]"
       >
         <span className="truncate text-sm text-muted-foreground">

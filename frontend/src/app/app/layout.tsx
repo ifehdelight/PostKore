@@ -32,6 +32,9 @@ export default async function AppLayout({
 
   const displayName = user?.username ? `@${user.username}` : null;
   const initialWorkspace = user ? await readWorkspaceForUser(user.id) : null;
+  const currentPath = (await headers()).get("x-pathname") ?? "";
+  const mainBottomPadding =
+    currentPath === "/app/create" ? "pb-44 sm:pb-48" : "pb-28 sm:pb-32";
 
   return (
     <WorkspaceProvider hasSession={!!user} initialState={initialWorkspace}>
@@ -116,7 +119,7 @@ export default async function AppLayout({
 
         <main
           id="main-content"
-          className="flex-1 px-3 pt-4 pb-28 sm:px-4 sm:pb-32"
+          className={`flex-1 px-3 pt-4 sm:px-4 ${mainBottomPadding}`}
         >
           {children}
         </main>
