@@ -214,7 +214,7 @@ test.describe("app homepage (authenticated shell)", () => {
     await expectFlatCards(page);
 
     await startDraft.click();
-    await page.waitForURL("**/app/create");
+    await page.waitForURL("**/app/create**");
     await expect(
       page.getByRole("heading", { name: "Create", exact: true }),
     ).toBeVisible();
