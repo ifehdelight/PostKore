@@ -2,15 +2,15 @@
 
 import {
   ArrowRight,
-  CalendarDays,
+  CalendarPlus,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   PenLine,
   Plus,
-  Undo2,
 } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   addNotification,
   localDateKey,
@@ -20,22 +20,21 @@ import {
 } from "@/lib/workspace";
 import { useWorkspaceState } from "@/components/workspace-provider";
 
-const WEEKDAY_HEADS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const WEEKDAY_HEADS = ["M", "T", "W", "T", "F", "S", "S"] as const;
 
-function parseDateKey(key: string | null): Date {
-  if (key && /^\d{4}-\d{2}-\d{2}$/.test(key)) {
-    const [year, month, day] = key.split("-").map(Number);
-    const parsed = new Date(year, month - 1, day);
-    if (!Number.isNaN(parsed.getTime())) return parsed;
-  }
-  const now = new Date();
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+function pad2(n: number): string {
+  return String(n).padStart(2, "0");
 }
 
-function dateKeyOf(date: Date): string {
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${date.getFullYear()}-${month}-${day}`;
+function keyOf(date: Date): string {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+}
+
+function parseKey(key: string): Date | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return null;
+  const [year, month, day] = key.split("-").map(Number);
+  const parsed = new Date(year, month - 1, day);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
 function formatTime(iso: string): string {
@@ -45,7 +44,15 @@ function formatTime(iso: string): string {
   }).format(new Date(iso));
 }
 
-function formatFullDate(date: Date): string {
+function formatShort(date: Date): string {
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  }).format(date);
+}
+
+function formatFull(date: Date): string {
   return new Intl.DateTimeFormat("en-US", {
     weekday: "long",
     month: "long",
@@ -53,10 +60,38 @@ function formatFullDate(date: Date): string {
   }).format(date);
 }
 
+function toLocalInputValue(date: Date): string {
+  return `${keyOf(date)}T${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+}
+
+function defaultScheduleValue(selectedKey: string): string {
+  const selectedDate = parseKey(selectedKey) ?? new Date();
+  const candidate = new Date(selectedDate);
+  candidate.setHours(9, 0, 0, 0);
+  const now = new Date();
+  if (candidate.getTime() <= now.getTime()) {
+    candidate.setTime(now.getTime());
+    candidate.setMinutes(0, 0, 0);
+    candidate.setHours(candidate.getHours() + 1);
+  }
+  return toLocalInputValue(candidate);
+}
+
+const actionPillClassName =
+  "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-black/[0.12] bg-white px-3 text-xs font-medium whitespace-nowrap shadow-none transition-colors hover:border-primary/50";
+
 function ScheduledPostRow({ post }: { post: WorkspacePost }) {
+  const [isRescheduling, setIsRescheduling] = useState(false);
   const [rescheduleValue, setRescheduleValue] = useState("");
   const [error, setError] = useState<string | undefined>(undefined);
-  const [isRescheduling, setIsRescheduling] = useState(false);
+
+  function openReschedule() {
+    setRescheduleValue(
+      post.scheduledFor ? toLocalInputValue(new Date(post.scheduledFor)) : "",
+    );
+    setError(undefined);
+    setIsRescheduling((open) => !open);
+  }
 
   function reschedule() {
     const target = new Date(rescheduleValue);
@@ -72,31 +107,25 @@ function ScheduledPostRow({ post }: { post: WorkspacePost }) {
     setPostStatus(post.id, "scheduled", iso);
     addNotification({
       title: "Rescheduled in PostKore",
-      body: `${post.title || "Your post"} · ${formatFullDate(target)}`,
+      body: `${post.title || "Your post"} · ${formatShort(target)} at ${formatTime(iso)}`,
       href: `/app/calendar?date=${localDateKey(iso)}`,
     });
     setError(undefined);
     setIsRescheduling(false);
-    setRescheduleValue("");
   }
 
   return (
     <li
       data-app-card
-      className="rounded-2xl border border-black/[0.08] bg-white p-4 shadow-none"
+      className="rounded-2xl border border-black/[0.08] bg-white p-3.5 shadow-none"
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-semibold text-primary">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="rounded-full bg-surface-muted px-2 py-0.5 text-xs font-semibold whitespace-nowrap tabular-nums">
           {post.scheduledFor ? formatTime(post.scheduledFor) : ""}
         </span>
         <span className="rounded-full bg-surface-accent px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-primary">
           Scheduled in PostKore
         </span>
-      </div>
-      <p className="mt-1.5 text-sm font-semibold">
-        {post.title || "Untitled post"}
-      </p>
-      <div className="mt-2 flex flex-wrap gap-1.5">
         {post.channels.map((id) => (
           <span
             key={id}
@@ -106,39 +135,45 @@ function ScheduledPostRow({ post }: { post: WorkspacePost }) {
           </span>
         ))}
       </div>
+
+      <p className="mt-2 text-sm font-semibold">
+        {post.title || "Untitled post"}
+      </p>
+      {post.title && (
+        <p className="mt-0.5 line-clamp-2 text-sm leading-snug text-muted-foreground">
+          {post.originalText}
+        </p>
+      )}
+
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <Link
-          href={`/app/library?tab=scheduled&draft=${post.id}`}
-          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/[0.12] bg-white px-3.5 text-sm font-medium whitespace-nowrap shadow-none transition-colors hover:border-primary/50"
-        >
-          Open
-          <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
-        </Link>
-        <Link
-          href={`/app/create?draft=${post.id}`}
-          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/[0.12] bg-white px-3.5 text-sm font-medium whitespace-nowrap shadow-none transition-colors hover:border-primary/50"
-        >
-          <PenLine aria-hidden="true" className="size-4 shrink-0" />
+        <Link href={`/app/create?draft=${post.id}`} className={actionPillClassName}>
+          <PenLine aria-hidden="true" className="size-3.5 shrink-0" />
           Edit
         </Link>
         <button
           type="button"
-          onClick={() => setPostStatus(post.id, "approved", null)}
-          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-black/[0.12] bg-white px-3.5 text-sm font-medium whitespace-nowrap shadow-none transition-colors hover:border-primary/50"
+          aria-expanded={isRescheduling}
+          onClick={openReschedule}
+          className={actionPillClassName}
         >
-          <Undo2 aria-hidden="true" className="size-4 shrink-0" />
-          Unschedule
+          Reschedule
         </button>
         <button
           type="button"
-          aria-expanded={isRescheduling}
-          onClick={() => setIsRescheduling((open) => !open)}
-          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-black/[0.12] bg-white px-3.5 text-sm font-medium whitespace-nowrap shadow-none transition-colors hover:border-primary/50"
+          onClick={() => setPostStatus(post.id, "approved", null)}
+          className={actionPillClassName}
         >
-          <CalendarDays aria-hidden="true" className="size-4 shrink-0" />
-          Reschedule
+          Unschedule
         </button>
+        <Link
+          href={`/app/library?tab=scheduled&draft=${post.id}`}
+          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-3 text-xs font-semibold whitespace-nowrap text-primary-foreground shadow-none transition-colors hover:bg-primary-hover"
+        >
+          Review
+          <ArrowRight aria-hidden="true" className="size-3.5 shrink-0" />
+        </Link>
       </div>
+
       {isRescheduling && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <input
@@ -155,7 +190,7 @@ function ScheduledPostRow({ post }: { post: WorkspacePost }) {
           <button
             type="button"
             onClick={reschedule}
-            className="inline-flex h-10 cursor-pointer items-center rounded-full bg-primary px-4 text-sm font-semibold whitespace-nowrap text-primary-foreground shadow-none transition-colors hover:bg-primary-hover"
+            className="inline-flex h-9 cursor-pointer items-center rounded-full bg-primary px-3.5 text-sm font-semibold whitespace-nowrap text-primary-foreground shadow-none transition-colors hover:bg-primary-hover"
           >
             Save new time
           </button>
@@ -166,11 +201,29 @@ function ScheduledPostRow({ post }: { post: WorkspacePost }) {
   );
 }
 
-function ApproveScheduleRow({ post }: { post: WorkspacePost }) {
+function ReadyToScheduleRow({
+  post,
+  selectedKey,
+  isExpanded,
+  onToggle,
+}: {
+  post: WorkspacePost;
+  selectedKey: string;
+  isExpanded: boolean;
+  onToggle: () => void;
+}) {
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | undefined>(undefined);
 
-  function schedule() {
+  function open() {
+    if (!isExpanded) {
+      setValue(defaultScheduleValue(selectedKey));
+      setError(undefined);
+    }
+    onToggle();
+  }
+
+  function confirm() {
     const target = new Date(value);
     if (!value || Number.isNaN(target.getTime())) {
       setError("Pick a date and time.");
@@ -184,42 +237,73 @@ function ApproveScheduleRow({ post }: { post: WorkspacePost }) {
     setPostStatus(post.id, "scheduled", iso);
     addNotification({
       title: "Scheduled in PostKore",
-      body: `${post.title || "Your post"} · ${formatFullDate(target)}`,
+      body: `${post.title || "Your post"} · ${formatShort(target)} at ${formatTime(iso)}`,
       href: `/app/calendar?date=${localDateKey(iso)}`,
     });
-    setError(undefined);
+    onToggle();
   }
 
   return (
-    <li className="flex flex-wrap items-center gap-2 rounded-xl border border-black/[0.08] bg-white px-3 py-2.5 shadow-none">
-      <span className="min-w-0 flex-1 text-sm font-medium">
-        <span className="block truncate">
-          {post.title || "Untitled post"}
+    <li
+      data-app-card
+      className="rounded-2xl border border-black/[0.08] bg-white p-3.5 shadow-none"
+    >
+      <div className="flex items-center gap-3">
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold">
+            {post.title || "Untitled post"}
+          </span>
+          <span className="mt-0.5 line-clamp-1 block text-xs text-muted-foreground">
+            {post.originalText}
+          </span>
+          <span className="mt-1 block text-xs text-muted-foreground">
+            {post.channels.map((id) => PLATFORM_LABELS[id]).join(", ") ||
+              "No channels"}
+          </span>
         </span>
-        <span className="block text-xs text-muted-foreground">
-          {post.channels.map((id) => PLATFORM_LABELS[id]).join(", ")}
-        </span>
-      </span>
-      <input
-        type="datetime-local"
-        value={value}
-        onChange={(event) => {
-          setValue(event.target.value);
-          setError(undefined);
-        }}
-        aria-label={`Schedule ${post.title || "this post"}`}
-        aria-invalid={error ? true : undefined}
-        className="h-9 rounded-xl border border-black/[0.10] bg-white px-2.5 text-sm shadow-none outline-none focus-visible:border-primary/60 focus-visible:ring-2 focus-visible:ring-primary/25"
-      />
-      <button
-        type="button"
-        onClick={schedule}
-        className="inline-flex h-9 cursor-pointer items-center rounded-full bg-primary px-3.5 text-sm font-semibold whitespace-nowrap text-primary-foreground shadow-none transition-colors hover:bg-primary-hover"
-      >
-        Schedule
-      </button>
-      {error && (
-        <span className="w-full text-sm text-[#B42332]">{error}</span>
+        <button
+          type="button"
+          aria-expanded={isExpanded}
+          onClick={open}
+          className="inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full bg-primary px-3.5 text-xs font-semibold whitespace-nowrap text-primary-foreground shadow-none transition-colors hover:bg-primary-hover"
+        >
+          Schedule
+        </button>
+      </div>
+      {isExpanded && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-black/[0.08] pt-3">
+          <input
+            type="datetime-local"
+            value={value}
+            onChange={(event) => {
+              setValue(event.target.value);
+              setError(undefined);
+            }}
+            aria-label={`Schedule ${post.title || "this post"}`}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? `schedule-error-${post.id}` : undefined}
+            className="h-10 rounded-xl border border-black/[0.10] bg-white px-3 text-base shadow-none outline-none focus-visible:border-primary/60 focus-visible:ring-2 focus-visible:ring-primary/25 sm:text-sm"
+          />
+          <button
+            type="button"
+            onClick={confirm}
+            className="inline-flex h-9 cursor-pointer items-center rounded-full bg-primary px-3.5 text-sm font-semibold whitespace-nowrap text-primary-foreground shadow-none transition-colors hover:bg-primary-hover"
+          >
+            Confirm schedule
+          </button>
+          <button
+            type="button"
+            onClick={onToggle}
+            className="inline-flex h-9 cursor-pointer items-center rounded-full border border-black/[0.12] bg-white px-3.5 text-sm font-medium whitespace-nowrap shadow-none transition-colors hover:border-primary/50"
+          >
+            Cancel
+          </button>
+          {error && (
+            <p id={`schedule-error-${post.id}`} className="w-full text-sm text-[#B42332]">
+              {error}
+            </p>
+          )}
+        </div>
       )}
     </li>
   );
@@ -227,10 +311,31 @@ function ApproveScheduleRow({ post }: { post: WorkspacePost }) {
 
 export function CalendarWorkspace({ initialDate }: { initialDate: string | null }) {
   const state = useWorkspaceState();
-  const [selected, setSelected] = useState<Date>(() => parseDateKey(initialDate));
   const [view, setView] = useState<"month" | "week">("month");
+  const [selectedKey, setSelectedKey] = useState<string | null>(() =>
+    initialDate && parseKey(initialDate) ? initialDate : null,
+  );
+  const [todayKey, setTodayKey] = useState<string | null>(null);
+  const [expandedScheduleId, setExpandedScheduleId] = useState<string | null>(null);
 
-  const selectedKey = dateKeyOf(selected);
+  // Today is computed client-side after mount; before that a neutral
+  // fallback month renders so server and client HTML match on hydration.
+  useEffect(() => {
+    const now = new Date();
+    const key = keyOf(now);
+    setTodayKey(key);
+    setSelectedKey((current) => current ?? key);
+  }, []);
+
+  const displayDate = useMemo(() => {
+    if (selectedKey) {
+      const parsed = parseKey(selectedKey);
+      if (parsed) return parsed;
+    }
+    return new Date(2026, 11, 1);
+  }, [selectedKey]);
+
+  const effectiveSelectedKey = selectedKey ?? todayKey ?? keyOf(displayDate);
 
   const scheduledByKey = useMemo(() => {
     const map = new Map<string, WorkspacePost[]>();
@@ -242,7 +347,9 @@ export function CalendarWorkspace({ initialDate }: { initialDate: string | null 
       map.set(key, list);
     }
     for (const list of map.values()) {
-      list.sort((a, b) => (a.scheduledFor ?? "").localeCompare(b.scheduledFor ?? ""));
+      list.sort((a, b) =>
+        (a.scheduledFor ?? "").localeCompare(b.scheduledFor ?? ""),
+      );
     }
     return map;
   }, [state.posts]);
@@ -250,163 +357,185 @@ export function CalendarWorkspace({ initialDate }: { initialDate: string | null 
   const approvedUnscheduled = state.posts.filter(
     (post) => post.status === "approved",
   );
-
-  const today = new Date();
-  const todayKey = dateKeyOf(today);
-
-  function shiftMonth(amount: number) {
-    setSelected((current) => {
-      const next = new Date(current.getFullYear(), current.getMonth() + amount, 1);
-      return next;
-    });
-  }
-
-  function shiftWeek(amount: number) {
-    setSelected((current) => {
-      const next = new Date(current);
-      next.setDate(current.getDate() + amount * 7);
-      return next;
-    });
-  }
+  const selectedPosts = scheduledByKey.get(effectiveSelectedKey) ?? [];
+  const isSelectedToday = todayKey !== null && effectiveSelectedKey === todayKey;
 
   const monthCells = useMemo(() => {
-    const year = selected.getFullYear();
-    const month = selected.getMonth();
+    const year = displayDate.getFullYear();
+    const month = displayDate.getMonth();
     const first = new Date(year, month, 1);
     const offset = (first.getDay() + 6) % 7;
     const daysInMonth = new Date(year, month + 1, 0).getDate();
-    const cells: Array<Date | null> = [];
-    for (let i = 0; i < offset; i++) cells.push(null);
-    for (let day = 1; day <= daysInMonth; day++) cells.push(new Date(year, month, day));
-    return cells;
-  }, [selected]);
+    const total = Math.ceil((offset + daysInMonth) / 7) * 7;
+    return Array.from({ length: total }, (_, index) => {
+      const date = new Date(year, month, 1 - offset + index);
+      return {
+        date,
+        inMonth: date.getMonth() === month,
+        key: keyOf(date),
+      };
+    });
+  }, [displayDate]);
 
   const weekCells = useMemo(() => {
-    const monday = new Date(selected);
-    monday.setDate(selected.getDate() - ((selected.getDay() + 6) % 7));
+    const monday = new Date(displayDate);
+    monday.setDate(displayDate.getDate() - ((displayDate.getDay() + 6) % 7));
     return Array.from({ length: 7 }, (_, index) => {
       const date = new Date(monday);
       date.setDate(monday.getDate() + index);
-      return date;
+      return { date, inMonth: true, key: keyOf(date) };
     });
-  }, [selected]);
+  }, [displayDate]);
 
   const visibleCells = view === "month" ? monthCells : weekCells;
-  const monthLabel = new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    year: "numeric",
-  }).format(selected);
+  const navTitle =
+    view === "month"
+      ? new Intl.DateTimeFormat("en-US", {
+          month: "long",
+          year: "numeric",
+        }).format(displayDate)
+      : `${formatShort(weekCells[0].date)} to ${formatShort(weekCells[6].date)}`;
 
-  const selectedPosts = scheduledByKey.get(selectedKey) ?? [];
+  function shift(amount: number) {
+    const next = new Date(displayDate);
+    if (view === "month") {
+      next.setMonth(displayDate.getMonth() + amount, 1);
+    } else {
+      next.setDate(displayDate.getDate() + amount * 7);
+    }
+    setSelectedKey(keyOf(next));
+  }
 
-  function dayButtonClass(date: Date, key: string) {
-    const isToday = key === todayKey;
-    const isSelected = key === selectedKey;
+  function goToday() {
+    const now = new Date();
+    setSelectedKey(keyOf(now));
+    setTodayKey(keyOf(now));
+  }
+
+  function dayClasses(key: string, inMonth: boolean) {
+    const isSelected = key === effectiveSelectedKey;
+    const isToday = todayKey !== null && key === todayKey;
     return `flex flex-col items-center justify-center gap-1 rounded-xl shadow-none transition-colors ${
-      view === "week" ? "py-3" : "aspect-square py-1.5"
+      view === "week" ? "py-2" : "py-1.5"
     } ${
-      isToday
+      isSelected
         ? "bg-primary text-primary-foreground"
-        : isSelected
-          ? "border border-primary/50 bg-surface-accent text-foreground"
+        : isToday
+          ? "bg-surface-accent text-foreground ring-1 ring-primary/60 ring-inset"
           : "text-foreground hover:bg-black/[0.04]"
-    }`;
+    } ${inMonth ? "" : "opacity-45"}`;
   }
 
   return (
     <div className="mx-auto w-full max-w-6xl">
-      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-        Calendar
-      </h1>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-        Everything scheduled in PostKore, day by day. Nothing posts to live
-        platforms from here yet.
-      </p>
-
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
+      {/* Sticky page header */}
+      <div className="sticky top-[52px] z-30 -mx-3 flex h-[52px] items-center justify-between gap-2 border-b border-black/[0.08] bg-background/85 px-3 backdrop-blur-xl sm:-mx-4 sm:px-4 lg:top-0">
+        <h1 className="text-lg font-bold tracking-tight">Calendar</h1>
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
-            aria-label="Previous"
-            onClick={() => (view === "month" ? shiftMonth(-1) : shiftWeek(-1))}
-            className="grid size-9 cursor-pointer place-items-center rounded-full border border-black/[0.12] bg-white shadow-none transition-colors hover:border-primary/50"
+            onClick={goToday}
+            className="h-8 cursor-pointer rounded-full border border-black/10 bg-white px-3 text-xs font-semibold whitespace-nowrap shadow-none transition-colors hover:border-primary/50"
           >
-            <ChevronLeft aria-hidden="true" className="size-4" />
+            Today
           </button>
-          <h2 className="min-w-36 text-center text-base font-semibold tracking-tight">
-            {view === "month"
-              ? monthLabel
-              : `${formatFullDate(weekCells[0])} to ${formatFullDate(weekCells[6])}`}
-          </h2>
-          <button
-            type="button"
-            aria-label="Next"
-            onClick={() => (view === "month" ? shiftMonth(1) : shiftWeek(1))}
-            className="grid size-9 cursor-pointer place-items-center rounded-full border border-black/[0.12] bg-white shadow-none transition-colors hover:border-primary/50"
+          <div
+            role="group"
+            aria-label="Calendar view"
+            className="flex items-center gap-0.5 rounded-full border border-black/[0.08] bg-white p-0.5 text-xs font-medium shadow-none"
           >
-            <ChevronRight aria-hidden="true" className="size-4" />
-          </button>
-        </div>
-        <div
-          role="group"
-          aria-label="Calendar view"
-          className="flex items-center gap-0.5 rounded-full border border-black/[0.08] bg-white p-0.5 text-xs font-medium shadow-none"
-        >
-          {(["month", "week"] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={view === option}
-              onClick={() => setView(option)}
-              className={`cursor-pointer rounded-full px-3 py-1.5 whitespace-nowrap capitalize transition-colors ${
-                view === option
-                  ? "bg-surface-accent font-semibold text-primary"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {option}
-            </button>
-          ))}
+            {(["week", "month"] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={view === option}
+                onClick={() => setView(option)}
+                className={`cursor-pointer rounded-full px-2.5 py-1 whitespace-nowrap capitalize transition-colors ${
+                  view === option
+                    ? "bg-surface-accent font-semibold text-primary"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
+      {/* Grid card */}
       <div
         data-app-card
-        className="mt-3 rounded-2xl border border-black/[0.08] bg-white p-3 shadow-none sm:p-4"
+        className="mt-3 rounded-2xl border border-black/[0.08] bg-white p-3.5 shadow-none sm:rounded-3xl"
       >
-        <div className="grid grid-cols-7 gap-1" aria-hidden="true">
-          {WEEKDAY_HEADS.map((head) => (
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h2 className="text-base font-semibold tracking-tight">{navTitle}</h2>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              aria-label={view === "month" ? "Previous month" : "Previous week"}
+              onClick={() => shift(-1)}
+              className="grid size-8 cursor-pointer place-items-center rounded-full border border-black/[0.12] bg-white shadow-none transition-colors hover:border-primary/50"
+            >
+              <ChevronLeft aria-hidden="true" className="size-4" />
+            </button>
+            <button
+              type="button"
+              aria-label={view === "month" ? "Next month" : "Next week"}
+              onClick={() => shift(1)}
+              className="grid size-8 cursor-pointer place-items-center rounded-full border border-black/[0.12] bg-white shadow-none transition-colors hover:border-primary/50"
+            >
+              <ChevronRight aria-hidden="true" className="size-4" />
+            </button>
+          </div>
+        </div>
+
+        <div className="mb-1 grid grid-cols-7 text-center" aria-hidden="true">
+          {WEEKDAY_HEADS.map((head, index) => (
             <span
-              key={head}
-              className="pb-1 text-center text-[11px] font-medium text-muted-foreground"
+              key={`${head}-${index}`}
+              className="text-[11px] font-medium text-muted-foreground"
             >
               {head}
             </span>
           ))}
         </div>
-        <div className="grid grid-cols-7 gap-1">
-          {visibleCells.map((date, index) => {
-            if (!date) return <span key={`blank-${index}`} aria-hidden="true" />;
-            const key = dateKeyOf(date);
-            const hasPosts = scheduledByKey.has(key);
-            const isToday = key === todayKey;
+
+        <div className={`grid grid-cols-7 ${view === "week" ? "gap-1" : "gap-y-1"}`}>
+          {visibleCells.map((cell) => {
+            const isSelected = cell.key === effectiveSelectedKey;
+            const isToday = todayKey !== null && cell.key === todayKey;
+            const hasPosts = scheduledByKey.has(cell.key);
             return (
               <button
-                key={key}
+                key={cell.key}
                 type="button"
-                aria-label={formatFullDate(date)}
-                aria-pressed={key === selectedKey}
-                onClick={() => setSelected(new Date(date.getFullYear(), date.getMonth(), date.getDate()))}
-                className={dayButtonClass(date, key)}
+                aria-label={formatFull(cell.date)}
+                aria-pressed={isSelected}
+                onClick={() => setSelectedKey(cell.key)}
+                className={dayClasses(cell.key, cell.inMonth)}
               >
-                <span className="text-sm font-semibold tabular-nums">
-                  {date.getDate()}
+                {view === "week" && (
+                  <span
+                    className={`text-[11px] leading-none ${
+                      isSelected
+                        ? "text-white/80"
+                        : isToday
+                          ? "text-primary"
+                          : "text-muted-foreground"
+                    }`}
+                  >
+                    {WEEKDAY_HEADS[cell.date.getDay() === 0 ? 6 : cell.date.getDay() - 1]}
+                  </span>
+                )}
+                <span className="text-sm leading-none font-semibold tabular-nums">
+                  {cell.date.getDate()}
                 </span>
                 <span
                   aria-hidden="true"
-                  className={`size-1.5 rounded-full ${
+                  className={`size-1 rounded-full ${
                     hasPosts
-                      ? isToday
+                      ? isSelected
                         ? "bg-white"
                         : "bg-primary"
                       : "bg-transparent"
@@ -418,31 +547,64 @@ export function CalendarWorkspace({ initialDate }: { initialDate: string | null 
         </div>
       </div>
 
-      <section aria-labelledby="selected-day-heading" className="mt-5">
-        <h2
-          id="selected-day-heading"
-          className="text-base font-semibold tracking-tight"
-        >
-          {formatFullDate(selected)}
-        </h2>
+      {/* Selected date agenda */}
+      <section aria-labelledby="selected-day-heading" className="mt-4">
+        <div className="mb-2.5 flex items-center justify-between gap-2">
+          <h2
+            id="selected-day-heading"
+            className="flex items-center gap-2 text-base font-semibold tracking-tight"
+          >
+            {formatShort(displayDate)}
+            {isSelectedToday && (
+              <span className="rounded-full bg-surface-accent px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-primary">
+                Today
+              </span>
+            )}
+          </h2>
+          <span className="shrink-0 rounded-full bg-surface-muted px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-muted-foreground">
+            {selectedPosts.length} scheduled
+          </span>
+        </div>
+
         {selectedPosts.length === 0 ? (
           <div
             data-app-card
-            className="mt-2.5 rounded-2xl border border-black/[0.08] bg-white p-4 shadow-none"
+            className="flex flex-col items-start gap-2.5 rounded-2xl border border-black/[0.08] bg-white p-4 shadow-none"
           >
+            <div className="flex items-center gap-2.5">
+              <span
+                aria-hidden="true"
+                className="grid size-8 shrink-0 place-items-center rounded-xl bg-surface-accent text-primary"
+              >
+                <CalendarPlus className="size-4" />
+              </span>
+              <h3 className="text-sm font-semibold">
+                Nothing scheduled for this day
+              </h3>
+            </div>
             <p className="text-sm text-muted-foreground">
-              Nothing scheduled on this day yet.
+              Pick an approved draft below or start a new one.
             </p>
-            <Link
-              href="/app/create?mode=post"
-              className="mt-3 inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold whitespace-nowrap text-primary-foreground shadow-none transition-colors hover:bg-primary-hover"
-            >
-              <Plus aria-hidden="true" className="size-4 shrink-0" />
-              Create draft
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href={`/app/create?date=${effectiveSelectedKey}`}
+                className={actionPillClassName}
+              >
+                <Plus aria-hidden="true" className="size-3.5 shrink-0" />
+                Create draft
+              </Link>
+              {approvedUnscheduled.length > 0 && (
+                <Link
+                  href="#ready-to-schedule"
+                  className="inline-flex h-8 items-center rounded-full bg-surface-accent px-3 text-xs font-semibold whitespace-nowrap text-primary shadow-none transition-colors hover:bg-primary/15"
+                >
+                  Schedule approved
+                </Link>
+              )}
+            </div>
           </div>
         ) : (
-          <ul className="mt-2.5 space-y-2.5">
+          <ul className="space-y-2.5">
             {selectedPosts.map((post) => (
               <ScheduledPostRow key={post.id} post={post} />
             ))}
@@ -450,21 +612,67 @@ export function CalendarWorkspace({ initialDate }: { initialDate: string | null 
         )}
       </section>
 
-      {approvedUnscheduled.length > 0 && (
-        <section aria-labelledby="schedule-approved-heading" className="mt-5">
+      {/* Ready to schedule tray */}
+      <section
+        aria-labelledby="ready-heading"
+        className="mt-4 scroll-mt-32"
+        id="ready-to-schedule"
+      >
+        <div className="mb-2.5 flex items-center justify-between gap-2">
           <h2
-            id="schedule-approved-heading"
-            className="text-base font-semibold tracking-tight"
+            id="ready-heading"
+            className="flex items-center gap-2 text-base font-semibold tracking-tight"
           >
-            Schedule an approved post
+            Ready to schedule
+            <span className="rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-muted-foreground tabular-nums">
+              {approvedUnscheduled.length}
+            </span>
           </h2>
-          <ul className="mt-2.5 space-y-2">
+          <Link
+            href="/app/library?tab=approved"
+            className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold whitespace-nowrap text-primary"
+          >
+            Library
+            <ArrowRight aria-hidden="true" className="size-3.5 shrink-0" />
+          </Link>
+        </div>
+
+        {approvedUnscheduled.length > 0 ? (
+          <ul className="space-y-2">
             {approvedUnscheduled.map((post) => (
-              <ApproveScheduleRow key={post.id} post={post} />
+              <ReadyToScheduleRow
+                key={post.id}
+                post={post}
+                selectedKey={effectiveSelectedKey}
+                isExpanded={expandedScheduleId === post.id}
+                onToggle={() =>
+                  setExpandedScheduleId((current) =>
+                    current === post.id ? null : post.id,
+                  )
+                }
+              />
             ))}
           </ul>
-        </section>
-      )}
+        ) : (
+          <Link
+            href="/app/library?tab=pending"
+            data-app-card
+            className="flex items-center gap-2.5 rounded-2xl border border-black/[0.08] bg-white px-3.5 py-3 shadow-none"
+          >
+            <CheckCircle2
+              aria-hidden="true"
+              className="size-4 shrink-0 text-muted-foreground"
+            />
+            <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
+              No approved drafts waiting
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold whitespace-nowrap text-primary">
+              Review queue
+              <ChevronRight aria-hidden="true" className="size-4 shrink-0" />
+            </span>
+          </Link>
+        )}
+      </section>
     </div>
   );
 }

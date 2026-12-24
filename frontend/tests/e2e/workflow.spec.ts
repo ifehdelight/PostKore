@@ -86,6 +86,8 @@ test.describe("end to end post workflow (local workspace store)", () => {
     await page.getByRole("link", { name: /View in Calendar/ }).click();
     await page.waitForURL(`**/app/calendar?date=${dateKey}`);
     await expect(page.getByText(`Schedule me ${UNIQUE}`, { exact: true })).toBeVisible();
+    await expect(page.getByText("1 scheduled", { exact: true })).toBeVisible();
+    await expect(page.getByText("Ready to schedule", { exact: true })).toBeVisible();
 
     await page.goto("/app/home");
     await expect(
