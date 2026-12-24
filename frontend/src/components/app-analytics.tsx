@@ -3,6 +3,10 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import {
+  connectedSocialCount,
+  useWorkspaceState,
+} from "@/lib/workspace";
 
 type RangeKey = "7D" | "30D";
 type MetricKey = "views" | "likes";
@@ -45,16 +49,16 @@ function dateLabels(count: number): string[] {
 }
 
 export function AppAnalytics({
-  connectedCount,
   viewsSeries,
   likesSeries,
   lastUpdatedLabel,
 }: {
-  connectedCount: number;
   viewsSeries?: number[];
   likesSeries?: number[];
   lastUpdatedLabel?: string;
 }) {
+  const workspace = useWorkspaceState();
+  const connectedCount = connectedSocialCount(workspace);
   const [range, setRange] = useState<RangeKey>("7D");
   const [metric, setMetric] = useState<MetricKey>("views");
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -88,9 +92,7 @@ export function AppAnalytics({
         <div
           role="group"
           aria-label="Chart range"
-          className={`flex shrink-0 items-center gap-0.5 rounded-full border border-black/[0.08] bg-white p-0.5 text-xs font-medium shadow-none ${
-            hasAccount ? "" : "opacity-60"
-          }`}
+          className="flex shrink-0 items-center gap-0.5 rounded-full border border-black/[0.08] bg-white p-0.5 text-xs font-medium shadow-none"
         >
           {RANGES.map((option) => {
             const isActive = range === option;
@@ -98,13 +100,12 @@ export function AppAnalytics({
               <button
                 key={option}
                 type="button"
-                disabled={!hasAccount}
                 aria-pressed={isActive}
                 onClick={() => {
                   setRange(option);
                   setActiveIndex(null);
                 }}
-                className={`cursor-pointer rounded-full px-2.5 py-1 whitespace-nowrap transition-colors disabled:cursor-not-allowed ${
+                className={`cursor-pointer rounded-full px-2.5 py-1 whitespace-nowrap transition-colors ${
                   isActive
                     ? "bg-surface-accent font-semibold text-primary"
                     : "text-muted-foreground"
@@ -144,14 +145,30 @@ export function AppAnalytics({
                 strokeLinecap="round"
                 vectorEffect="non-scaling-stroke"
               />
+              {range === "30D" &&
+                Array.from({ length: 30 }, (_, index) => {
+                  const barHeight = 26 + ((index * 37) % 58);
+                  return (
+                    <rect
+                      key={index}
+                      x={index * 10.4 + 2}
+                      y={120 - barHeight}
+                      width="6"
+                      height={barHeight}
+                      rx="3"
+                      fill="rgba(108,77,255,0.18)"
+                    />
+                  );
+                })}
             </svg>
             <div className="pointer-events-none absolute inset-0 grid place-items-center">
               <div className="pointer-events-auto flex flex-col items-center gap-2 rounded-2xl border border-black/[0.08] bg-white px-4 py-3 text-center shadow-none">
                 <p className="text-xs font-medium sm:text-sm">
-                  Connect an account to unlock your chart
+                  Connect an account to unlock your{" "}
+                  {range === "7D" ? "7-day" : "30-day"} chart
                 </p>
                 <Link
-                  href="/app/profile"
+                  href="/app/profile#socials"
                   className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-3.5 text-xs font-semibold whitespace-nowrap text-primary-foreground shadow-none transition-colors hover:bg-primary-hover"
                 >
                   Link socials
@@ -159,6 +176,9 @@ export function AppAnalytics({
                 </Link>
               </div>
             </div>
+            <p className="mt-2 text-center text-xs text-muted-foreground">
+              {range === "7D" ? "7-day preview" : "30-day preview"}
+            </p>
           </div>
         ) : hasRealData && chart && visibleSeries ? (
           <>

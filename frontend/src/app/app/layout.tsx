@@ -8,7 +8,10 @@ import {
   AppSettingsNav,
   AppSidebarNav,
 } from "@/components/app-nav";
+import { AppLogoLink } from "@/components/app-logo-link";
 import { NotificationBell } from "@/components/notification-bell";
+import { WorkspaceProvider } from "@/components/workspace-provider";
+import { readWorkspaceForUser } from "@/lib/app-workspace-server";
 import { getCurrentUser } from "@/lib/auth";
 
 // TEMP: remove temporary homepage preview link once live signup is fixed.
@@ -28,8 +31,10 @@ export default async function AppLayout({
   }
 
   const displayName = user?.username ? `@${user.username}` : null;
+  const initialWorkspace = user ? await readWorkspaceForUser(user.id) : null;
 
   return (
+    <WorkspaceProvider hasSession={!!user} initialState={initialWorkspace}>
     <div className="flex w-full min-h-dvh overflow-x-clip bg-background">
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-[rgba(15,10,40,0.08)] bg-surface px-4 py-5 lg:flex">
@@ -86,27 +91,7 @@ export default async function AppLayout({
         {/* Mobile top bar */}
         <header className="sticky top-0 z-50 border-b border-[rgba(15,10,40,0.08)] bg-background/85 backdrop-blur-xl lg:hidden">
           <div className="flex h-[52px] items-center gap-2 px-3 sm:px-4">
-            <Link
-              href="/app/home"
-              className="flex shrink-0 items-center gap-2"
-              aria-label="PostKore home"
-            >
-              <span
-                aria-hidden="true"
-                className="block size-8 shrink-0 overflow-hidden rounded-[24%]"
-              >
-                <Image
-                  src="/brand/app-icons/icon-192.png"
-                  alt=""
-                  width={32}
-                  height={32}
-                  className="size-full object-cover"
-                />
-              </span>
-              <span className="text-base font-bold tracking-[-0.03em] whitespace-nowrap">
-                PostKore
-              </span>
-            </Link>
+            <AppLogoLink />
             <div className="ml-auto flex shrink-0 items-center gap-2">
               <NotificationBell />
               <Link
@@ -142,5 +127,6 @@ export default async function AppLayout({
         </div>
       </div>
     </div>
+    </WorkspaceProvider>
   );
 }
