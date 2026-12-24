@@ -97,6 +97,8 @@ test.describe("app homepage (authenticated shell)", () => {
     await expect(
       page.getByText("Connect an account", { exact: true }),
     ).toHaveCount(2);
+    // The avatar lives in the mobile header (hidden at desktop widths).
+    await page.setViewportSize({ width: 390, height: 844 });
     await expect(
       page
         .locator("header")
