@@ -28,7 +28,11 @@ export default async function ProfilePage() {
       title="Profile"
       intro="Your personal information, AI Persona, brand identity and connected social accounts live here. Settings is a separate destination."
     >
-      <section data-app-card className={appCardClassName}>
+      <section
+        data-app-card
+        id="connected-accounts"
+        className={`${appCardClassName} scroll-mt-20`}
+      >
         <h2 className="text-base font-semibold">Account</h2>
         {user ? (
           <>

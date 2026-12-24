@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { LogOut } from "lucide-react";
+import { LogOut, User } from "lucide-react";
 import {
   AppBottomTabs,
   AppSettingsNav,
@@ -85,7 +85,7 @@ export default async function AppLayout({
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile top bar */}
         <header className="sticky top-0 z-50 border-b border-[rgba(15,10,40,0.08)] bg-background/85 backdrop-blur-xl lg:hidden">
-          <div className="flex h-14 items-center gap-2 px-3 sm:px-4">
+          <div className="flex h-[52px] items-center gap-2 px-3 sm:px-4">
             <Link
               href="/app/home"
               className="flex shrink-0 items-center gap-2"
@@ -109,22 +109,29 @@ export default async function AppLayout({
             </Link>
             <div className="ml-auto flex shrink-0 items-center gap-2">
               <NotificationBell />
-              {user && (
-                <Link
-                  href="/app/profile"
-                  aria-label={`Profile ${displayName}`}
-                  className="inline-flex h-9 max-w-[7rem] items-center rounded-full border border-[rgba(15,10,40,0.12)] bg-surface px-3 text-[13px] font-semibold whitespace-nowrap"
-                >
-                  <span className="truncate">{displayName}</span>
-                </Link>
-              )}
+              <Link
+                href="/app/profile"
+                aria-label={displayName ? `Profile ${displayName}` : "Profile"}
+                className="grid size-8 shrink-0 place-items-center rounded-full border border-[rgba(15,10,40,0.08)] bg-surface-accent text-primary shadow-none transition-transform duration-150 active:scale-95"
+              >
+                {user?.username ? (
+                  <span
+                    aria-hidden="true"
+                    className="text-[13px] leading-none font-bold"
+                  >
+                    {user.username.charAt(0).toUpperCase()}
+                  </span>
+                ) : (
+                  <User aria-hidden="true" className="size-4" />
+                )}
+              </Link>
             </div>
           </div>
         </header>
 
         <main
           id="main-content"
-          className="flex-1 px-3 pt-2.5 pb-24 sm:px-4 sm:pt-4 sm:pb-28"
+          className="flex-1 px-3 pt-4 pb-24 sm:px-4 sm:pb-28"
         >
           {children}
         </main>

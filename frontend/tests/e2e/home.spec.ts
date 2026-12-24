@@ -76,13 +76,33 @@ test.describe("app homepage (authenticated shell)", () => {
       page.getByRole("region", { name: "Greeting" }),
     ).toBeVisible();
     await expect(
-      page.getByText("Ready to plan your next post?", { exact: true }),
+      page.getByText("Here is your workspace for today.", { exact: true }),
     ).toBeVisible();
     await expect(
       page.getByText(
-        /(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}/,
+        /(January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}/,
       ),
     ).toBeVisible();
+    // Account strip and glance grid show honest disconnected states.
+    await expect(
+      page.getByText("Connect accounts", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("No accounts linked yet", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Today at a glance", { exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText("--", { exact: true })).toHaveCount(2);
+    await expect(
+      page.getByText("Connect an account", { exact: true }),
+    ).toHaveCount(2);
+    await expect(
+      page
+        .locator("header")
+        .getByRole("link", { name: /Profile/ })
+        .first(),
+    ).toHaveAttribute("href", "/app/profile");
     await expect(page.getByText("Preview mode", { exact: true })).toHaveCount(0);
     await expect(
       page.getByRole("link", { name: "New draft", exact: true }),
@@ -106,7 +126,7 @@ test.describe("app homepage (authenticated shell)", () => {
       page.getByText("Waiting for your approval", { exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByText("No posts are waiting right now.", { exact: false }),
+      page.getByText("No posts waiting right now.", { exact: false }),
     ).toBeVisible();
     await expect(page.getByText("Not connected", { exact: true }).first()).toBeVisible();
     await expect(

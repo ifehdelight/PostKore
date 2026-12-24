@@ -3,10 +3,14 @@ import {
   ArrowRight,
   CalendarDays,
   ChartLine,
+  Check,
   Clock,
+  Eye,
   FilePen,
+  Heart,
   Library,
   Lightbulb,
+  Link2,
   MessageSquareText,
   PenLine,
   ShieldCheck,
@@ -89,26 +93,151 @@ const createModes = [
   },
 ] as const;
 
+// No platform connectors are wired yet, so the honest count is zero and
+// no platform badge ever shows a connected dot.
+const connectedAccountCount: number = 0;
+const connectedPlatformIds: ReadonlySet<string> = new Set();
+
+const stripPlatforms = [
+  { id: "x", label: "X", Icon: XIcon },
+  { id: "instagram", label: "Instagram", Icon: InstagramIcon },
+  { id: "linkedin", label: "LinkedIn", Icon: LinkedInIcon },
+  { id: "threads", label: "Threads", Icon: ThreadsIcon },
+  { id: "facebook", label: "Facebook", Icon: FacebookIcon },
+] as const;
+
 export default async function AppHomePage() {
   const user = await getCurrentUser();
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-2.5 sm:space-y-3">
+    <div className="mx-auto w-full max-w-6xl">
       <AppGreeting username={user?.username} />
+
+      {/* Connected accounts strip */}
+      <Link
+        href="/app/profile#connected-accounts"
+        data-app-card
+        className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-black/[0.08] bg-white px-3.5 py-3 shadow-none"
+      >
+        <span className="flex min-w-0 items-center gap-3">
+          <span
+            aria-hidden="true"
+            className={`grid size-9 shrink-0 place-items-center rounded-full ${
+              connectedAccountCount > 0
+                ? "bg-emerald-50 text-emerald-600"
+                : "bg-surface-accent text-primary"
+            }`}
+          >
+            {connectedAccountCount > 0 ? (
+              <Check className="size-[18px]" />
+            ) : (
+              <Link2 className="size-[18px]" />
+            )}
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-semibold">
+              {connectedAccountCount > 0
+                ? "Looking good"
+                : "Connect accounts"}
+            </span>
+            <span className="block truncate text-xs text-muted-foreground">
+              {connectedAccountCount > 0
+                ? `${connectedAccountCount} active ${connectedAccountCount === 1 ? "account" : "accounts"}`
+                : "No accounts linked yet"}
+            </span>
+          </span>
+        </span>
+        <span
+          aria-hidden="true"
+          className="flex shrink-0 items-center -space-x-2.5"
+        >
+          {stripPlatforms.map((platform) => {
+            const isConnected = connectedPlatformIds.has(platform.id);
+            return (
+              <span
+                key={platform.id}
+                title={platform.label}
+                className="relative grid size-8 place-items-center rounded-full border border-black/10 bg-white shadow-none"
+              >
+                <span className={isConnected ? "" : "opacity-55"}>
+                  <platform.Icon className="size-4" />
+                </span>
+                {isConnected && (
+                  <span className="absolute right-0 bottom-0 size-2.5 rounded-full border border-white bg-emerald-500" />
+                )}
+              </span>
+            );
+          })}
+        </span>
+      </Link>
+
+      {/* Today at a glance */}
+      <section aria-labelledby="glance-heading" className="mt-5">
+        <h2
+          id="glance-heading"
+          className="mb-2.5 text-base font-semibold tracking-tight"
+        >
+          Today at a glance
+        </h2>
+        <div className="grid grid-cols-2 gap-2.5">
+          <section
+            data-app-card
+            aria-label="Views"
+            className="rounded-2xl border border-black/[0.08] bg-white p-3.5 shadow-none"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-medium text-muted-foreground">
+                Views
+              </h3>
+              <Eye
+                aria-hidden="true"
+                className="size-[15px] shrink-0 text-muted-foreground"
+              />
+            </div>
+            <p className="mt-1.5 text-2xl font-bold tracking-tight tabular-nums">
+              --
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Connect an account
+            </p>
+          </section>
+          <section
+            data-app-card
+            aria-label="Likes"
+            className="rounded-2xl border border-black/[0.08] bg-white p-3.5 shadow-none"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-medium text-muted-foreground">
+                Likes
+              </h3>
+              <Heart
+                aria-hidden="true"
+                className="size-[15px] shrink-0 text-muted-foreground"
+              />
+            </div>
+            <p className="mt-1.5 text-2xl font-bold tracking-tight tabular-nums">
+              --
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Connect an account
+            </p>
+          </section>
+        </div>
+      </section>
 
       {/* Approval-first queue */}
       <section
         data-app-card
         id="approval-queue"
         aria-labelledby="approval-heading"
-        className="app-grid-texture scroll-mt-20 rounded-2xl border border-[rgba(15,10,40,0.08)] bg-surface-accent p-4 shadow-none sm:rounded-3xl"
+        className="app-grid-texture mt-3 scroll-mt-20 rounded-2xl border border-[rgba(108,77,255,0.22)] bg-surface-accent p-4 shadow-none sm:rounded-3xl"
       >
         <div className="flex items-center gap-2.5">
           <span
             aria-hidden="true"
-            className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface text-primary shadow-none"
+            className="grid size-8 shrink-0 place-items-center rounded-xl bg-surface text-primary shadow-none"
           >
-            <ShieldCheck className="size-5" />
+            <ShieldCheck className="size-[18px]" />
           </span>
           <h2
             id="approval-heading"
@@ -119,13 +248,12 @@ export default async function AppHomePage() {
         </div>
         <div className="mt-2">
           <p className="text-sm leading-[1.5] text-muted-foreground">
-            No posts are waiting right now. Anything you create stays a
-            draft until you review, edit, and approve it. PostKore never
-            schedules or publishes without that approval.
+            No posts waiting right now. Every draft stays here until you
+            review and approve it.
           </p>
           <Link
             href="/app/create"
-            className="mt-3 inline-flex items-center gap-2 rounded-full border border-[rgba(15,10,40,0.12)] bg-surface px-4 py-2 text-sm font-semibold whitespace-nowrap shadow-none transition-colors hover:border-primary/50"
+            className="mt-3 inline-flex items-center gap-2 rounded-full border border-[rgba(15,10,40,0.12)] bg-surface px-3.5 py-2 text-sm font-semibold whitespace-nowrap shadow-none transition-colors hover:border-primary/50"
           >
             Start a draft
             <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
@@ -134,7 +262,7 @@ export default async function AppHomePage() {
       </section>
 
       {/* Performance overview + upcoming schedule */}
-      <div className="grid gap-2.5 sm:gap-3 lg:grid-cols-2">
+      <div className="mt-2.5 grid gap-2.5 sm:mt-3 sm:gap-3 lg:grid-cols-2">
         <section
           data-app-card
           aria-labelledby="performance-heading"
@@ -203,7 +331,7 @@ export default async function AppHomePage() {
       <section
         data-app-card
         aria-labelledby="recommendations-heading"
-        className={`${rowClassName} shadow-none`}
+        className={`${rowClassName} mt-2.5 shadow-none sm:mt-3`}
       >
         <div className="flex items-center gap-2.5">
           <span
@@ -226,7 +354,7 @@ export default async function AppHomePage() {
       </section>
 
       {/* Writing workspace quick access */}
-      <section aria-labelledby="writing-heading">
+      <section aria-labelledby="writing-heading" className="mt-4">
         <h2 id="writing-heading" className="text-lg font-semibold">
           Writing workspace
         </h2>
@@ -293,7 +421,7 @@ export default async function AppHomePage() {
             </p>
             <Link
               href="/app/profile"
-              className="mt-3 inline-flex items-center gap-2 rounded-full border border-[rgba(15,10,40,0.12)] bg-surface px-4 py-2 text-sm font-semibold whitespace-nowrap shadow-none transition-colors hover:border-primary/50"
+              className="mt-3 inline-flex items-center gap-2 rounded-full border border-[rgba(15,10,40,0.12)] bg-surface px-3.5 py-2 text-sm font-semibold whitespace-nowrap shadow-none transition-colors hover:border-primary/50"
             >
               View Persona
               <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
@@ -303,7 +431,7 @@ export default async function AppHomePage() {
       </section>
 
       {/* Recent drafts and activity */}
-      <div className="grid gap-2.5 sm:gap-3 lg:grid-cols-2">
+      <div className="mt-4 grid gap-2.5 sm:gap-3 lg:grid-cols-2">
         <section
           data-app-card
           aria-labelledby="drafts-heading"
@@ -367,7 +495,7 @@ export default async function AppHomePage() {
         data-app-card
         id="platforms"
         aria-labelledby="platforms-heading"
-        className={`${cardClassName} scroll-mt-24`}
+        className={`${cardClassName} mt-2.5 scroll-mt-24 sm:mt-3`}
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
