@@ -36,7 +36,7 @@ function SparkleGlyph({ className = "size-4" }: { className?: string }) {
 function IdeaMockup() {
   return (
     <>
-      <div className="absolute bottom-20 left-0 w-52 rotate-[-7deg] rounded-xl border border-black/5 bg-surface p-3 shadow-[0_14px_30px_rgba(25,20,35,0.10)] dark:border-white/10">
+      <div className="absolute bottom-20 left-0 w-52 rotate-[-7deg] rounded-xl border border-black/5 bg-surface p-3 shadow-[0_14px_30px_rgba(25,20,35,0.10)]">
         <div className="flex flex-wrap gap-1.5">
           {["LinkedIn", "X", "Instagram"].map((platform) => (
             <span
@@ -48,7 +48,7 @@ function IdeaMockup() {
           ))}
         </div>
       </div>
-      <div className="absolute bottom-3 left-8 w-60 rotate-[-2deg] rounded-xl border border-black/5 bg-surface p-3.5 shadow-[0_18px_36px_rgba(25,20,35,0.14)] dark:border-white/10">
+      <div className="absolute bottom-3 left-8 w-60 rotate-[-2deg] rounded-xl border border-black/5 bg-surface p-3.5 shadow-[0_18px_36px_rgba(25,20,35,0.14)]">
         <p className="text-[10px] font-semibold tracking-wide text-primary uppercase">
           Rough thought
         </p>
@@ -63,7 +63,7 @@ function IdeaMockup() {
 function DraftMockup() {
   return (
     <>
-      <div className="absolute top-2 right-1 w-48 rotate-[6deg] rounded-xl border border-black/5 bg-surface p-3 shadow-[0_14px_30px_rgba(25,20,35,0.10)] dark:border-white/10">
+      <div className="absolute top-2 right-1 w-48 rotate-[6deg] rounded-xl border border-black/5 bg-surface p-3 shadow-[0_14px_30px_rgba(25,20,35,0.10)]">
         <div className="flex items-center gap-2">
           <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
             <SparkleGlyph className="size-3.5" />
@@ -76,7 +76,7 @@ function DraftMockup() {
           </span>
         </div>
       </div>
-      <div className="absolute bottom-3 left-3 w-60 rotate-[-3deg] rounded-xl border border-black/5 bg-surface p-3.5 shadow-[0_18px_36px_rgba(25,20,35,0.14)] dark:border-white/10">
+      <div className="absolute bottom-3 left-3 w-60 rotate-[-3deg] rounded-xl border border-black/5 bg-surface p-3.5 shadow-[0_18px_36px_rgba(25,20,35,0.14)]">
         <p className="text-[11px] font-semibold text-primary">Draft for LinkedIn</p>
         <p className="mt-1.5 text-xs leading-relaxed">
           Something new is on its way. We have been putting care into every
@@ -94,7 +94,7 @@ function DraftMockup() {
 function EditMockup() {
   return (
     <>
-      <div className="absolute top-3 left-1/2 w-64 max-w-[90%] -translate-x-1/2 rotate-[-2deg] rounded-full border border-black/5 bg-surface p-1.5 shadow-[0_14px_30px_rgba(25,20,35,0.10)] dark:border-white/10">
+      <div className="absolute top-3 left-1/2 w-64 max-w-[90%] -translate-x-1/2 rotate-[-2deg] rounded-full border border-black/5 bg-surface p-1.5 shadow-[0_14px_30px_rgba(25,20,35,0.10)]">
         <div className="flex items-center gap-1.5">
           <span className="rounded-full bg-primary px-2.5 py-1 text-[10px] font-semibold text-primary-foreground">
             Edit
@@ -102,12 +102,12 @@ function EditMockup() {
           <span className="rounded-full bg-surface-muted px-2.5 py-1 text-[10px] font-semibold text-muted-foreground">
             Regenerate
           </span>
-          <span className="rounded-full bg-[#FEF3F2] px-2.5 py-1 text-[10px] font-semibold text-[#B42332] dark:bg-[#3A1E22] dark:text-[#FFA8B5]">
+          <span className="rounded-full bg-[#FEF3F2] px-2.5 py-1 text-[10px] font-semibold text-[#B42332]">
             Reject
           </span>
         </div>
       </div>
-      <div className="absolute bottom-3 left-1/2 w-60 max-w-[88%] -translate-x-1/2 rotate-[2deg] rounded-xl border border-black/5 bg-surface p-3.5 shadow-[0_18px_36px_rgba(25,20,35,0.14)] dark:border-white/10">
+      <div className="absolute bottom-3 left-1/2 w-60 max-w-[88%] -translate-x-1/2 rotate-[2deg] rounded-xl border border-black/5 bg-surface p-3.5 shadow-[0_18px_36px_rgba(25,20,35,0.14)]">
         <div className="flex items-center gap-2">
           <span className="size-6 shrink-0 overflow-hidden rounded-[24%]">
             <span className="block size-full bg-primary" />
@@ -130,15 +130,15 @@ function EditMockup() {
 function ApproveMockup() {
   return (
     <>
-      <div className="absolute top-4 left-1/2 flex -translate-x-1/2 rotate-[-2deg] items-center gap-1.5 rounded-full bg-[#DCFCE7] px-3 py-1.5 shadow-[0_10px_24px_rgba(25,20,35,0.10)] dark:bg-[#123524]">
-        <span className="text-[#166534] dark:text-[#86EFAC]">
+      <div className="absolute top-4 left-1/2 flex -translate-x-1/2 rotate-[-2deg] items-center gap-1.5 rounded-full bg-[#DCFCE7] px-3 py-1.5 shadow-[0_10px_24px_rgba(25,20,35,0.10)]">
+        <span className="text-[#166534]">
           <CheckGlyph />
         </span>
-        <span className="text-xs font-semibold whitespace-nowrap text-[#166534] dark:text-[#86EFAC]">
+        <span className="text-xs font-semibold whitespace-nowrap text-[#166534]">
           Approved by you
         </span>
       </div>
-      <div className="absolute bottom-3 left-1/2 flex w-60 max-w-[88%] -translate-x-1/2 rotate-[2deg] items-center gap-2.5 rounded-xl border border-black/5 bg-surface p-3.5 shadow-[0_18px_36px_rgba(25,20,35,0.14)] dark:border-white/10">
+      <div className="absolute bottom-3 left-1/2 flex w-60 max-w-[88%] -translate-x-1/2 rotate-[2deg] items-center gap-2.5 rounded-xl border border-black/5 bg-surface p-3.5 shadow-[0_18px_36px_rgba(25,20,35,0.14)]">
         <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
           <svg
             aria-hidden="true"
@@ -167,7 +167,7 @@ function ApproveMockup() {
 function LearnMockup() {
   return (
     <>
-      <div className="absolute bottom-10 left-2 w-48 rotate-[-6deg] rounded-xl border border-black/5 bg-surface p-3.5 shadow-[0_14px_30px_rgba(25,20,35,0.10)] dark:border-white/10">
+      <div className="absolute bottom-10 left-2 w-48 rotate-[-6deg] rounded-xl border border-black/5 bg-surface p-3.5 shadow-[0_14px_30px_rgba(25,20,35,0.10)]">
         <p className="text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">
           Top format
         </p>
@@ -182,7 +182,7 @@ function LearnMockup() {
           ))}
         </div>
       </div>
-      <div className="absolute right-2 bottom-3 flex w-44 rotate-[4deg] items-center gap-2 rounded-xl border border-black/5 bg-surface p-3 shadow-[0_18px_36px_rgba(25,20,35,0.14)] dark:border-white/10">
+      <div className="absolute right-2 bottom-3 flex w-44 rotate-[4deg] items-center gap-2 rounded-xl border border-black/5 bg-surface p-3 shadow-[0_18px_36px_rgba(25,20,35,0.14)]">
         <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
           <SparkleGlyph className="size-3.5" />
         </span>
@@ -197,7 +197,7 @@ const steps = [
     number: "01",
     title: "Start with an idea",
     body: "Bring a goal, a rough thought, or a draft you would like help refining. Choose the platform first, so the content fits where it is going.",
-    tintClass: "bg-[#EEF4FB] dark:bg-[#1E2A38]",
+    tintClass: "bg-[#EEF4FB]",
     mockup: <IdeaMockup />,
     className: "",
   },
@@ -205,7 +205,7 @@ const steps = [
     number: "02",
     title: "Draft with AI",
     body: "Generate a post from scratch or improve your writing, with help from an AI Persona that progressively learns your preferences and voice.",
-    tintClass: "bg-[#EDF7F0] dark:bg-[#1C2E26]",
+    tintClass: "bg-[#EDF7F0]",
     mockup: <DraftMockup />,
     className: "",
   },
@@ -213,7 +213,7 @@ const steps = [
     number: "03",
     title: "Edit and preview",
     body: "Shape every word yourself. Review, edit, or reject generated content, and preview how it will look on the platform.",
-    tintClass: "bg-[#F2EFFB] dark:bg-[#272038]",
+    tintClass: "bg-[#F2EFFB]",
     mockup: <EditMockup />,
     className: "",
   },
@@ -221,7 +221,7 @@ const steps = [
     number: "04",
     title: "Approve, schedule, or publish",
     body: "Nothing is published without your approval. Schedule it for later, or publish when you are ready.",
-    tintClass: "bg-[#FBF4E6] dark:bg-[#2E2618]",
+    tintClass: "bg-[#FBF4E6]",
     mockup: <ApproveMockup />,
     className: "",
   },
@@ -229,7 +229,7 @@ const steps = [
     number: "05",
     title: "Learn and improve",
     body: "Follow performance over time and carry what you learn into the next idea, the loop starts again, with you in control.",
-    tintClass: "bg-[#EEF2FA] dark:bg-[#212A3A]",
+    tintClass: "bg-[#EEF2FA]",
     mockup: <LearnMockup />,
     className: "md:col-span-2",
   },
@@ -262,11 +262,11 @@ export function HowItWorks() {
             {steps.map((step) => (
               <li key={step.number} className={step.className}>
                 <article
-                  className={`relative flex h-full flex-col overflow-hidden rounded-3xl border border-black/5 p-6 pt-7 pb-0 dark:border-white/10 sm:p-7 sm:pb-0 ${step.tintClass}`}
+                  className={`relative flex h-full flex-col overflow-hidden rounded-3xl border border-black/5 p-6 pt-7 pb-0 sm:p-7 sm:pb-0 ${step.tintClass}`}
                 >
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgba(0,0,0,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,0.035)_1px,transparent_1px)] [background-size:28px_28px] dark:[background-image:linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)]"
+                    className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgba(0,0,0,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,0.035)_1px,transparent_1px)] [background-size:28px_28px]"
                   />
                   <div className="relative z-10">
                     <span className="inline-flex rounded-full bg-surface/70 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wider text-muted-foreground">

@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
-
 :root {
+  /* PostKore runs in light mode only; this keeps native controls light
+     even when the visitor's OS is in dark mode. */
   color-scheme: light;
 
   /* Primitive palette */
@@ -41,25 +41,6 @@
   --duration-normal: 220ms;
 }
 
-.dark {
-  color-scheme: dark;
-  --primary: #9c88ff;
-  --primary-hover: #b2a3ff;
-  --primary-foreground: #18132a;
-  --background: #15131b;
-  --surface: #1d1a25;
-  --surface-muted: #24212d;
-  --surface-accent: #29233d;
-  --surface-accent-soft: #231e31;
-  --foreground: #f5f2fb;
-  --muted-foreground: #b4afc2;
-  --border: #35313f;
-  --success: #72d3a6;
-  --warning: #f0c46b;
-  --destructive: #ff8994;
-  --info: #9db5ff;
-}
-
 @theme inline {
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
@@ -96,16 +77,6 @@
       ),
       linear-gradient(-45deg, rgb(108 77 255 / 0.045) 1px, transparent 1px);
     background-size: 22px 22px;
-  }
-
-  .dark .app-grid-texture {
-    background-image:
-      linear-gradient(
-        45deg,
-        rgb(156 136 255 / 0.05) 1px,
-        transparent 1px
-      ),
-      linear-gradient(-45deg, rgb(156 136 255 / 0.05) 1px, transparent 1px);
   }
 
   @keyframes auth-rise {
@@ -427,10 +398,6 @@
 
   .whot-card:not(:first-child) {
     transform: translateY(calc(100% + 40px));
-  }
-
-  .dark .whot-card {
-    border-color: rgba(255, 255, 255, 0.1);
   }
 
   @media (prefers-reduced-motion: reduce) {

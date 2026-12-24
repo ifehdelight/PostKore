@@ -53,10 +53,10 @@ export function Faq() {
     >
       <div className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-8 sm:py-28">
         <Reveal>
-          <div className="relative mx-auto w-full max-w-3xl overflow-hidden rounded-3xl border border-black/[0.06] bg-[#F5F4F8] p-4 shadow-none dark:border-white/10 dark:bg-[#24212D] sm:p-6 lg:p-8">
+          <div className="relative mx-auto w-full max-w-3xl overflow-hidden rounded-3xl border border-black/[0.06] bg-[#F5F4F8] p-4 shadow-none sm:p-6 lg:p-8">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-56 [background-image:repeating-linear-gradient(45deg,rgba(0,0,0,0.035)_1px,transparent_1px,transparent_26px),repeating-linear-gradient(-45deg,rgba(0,0,0,0.035)_1px,transparent_1px,transparent_26px)] [mask-image:linear-gradient(to_bottom,black,transparent)] dark:[background-image:repeating-linear-gradient(45deg,rgba(255,255,255,0.04)_1px,transparent_1px,transparent_26px),repeating-linear-gradient(-45deg,rgba(255,255,255,0.04)_1px,transparent_1px,transparent_26px)]"
+              className="pointer-events-none absolute inset-x-0 top-0 h-56 [background-image:repeating-linear-gradient(45deg,rgba(0,0,0,0.035)_1px,transparent_1px,transparent_26px),repeating-linear-gradient(-45deg,rgba(0,0,0,0.035)_1px,transparent_1px,transparent_26px)] [mask-image:linear-gradient(to_bottom,black,transparent)]"
             />
             <div className="relative z-[1] mb-5 text-center sm:mb-6">
               <h2
@@ -81,8 +81,8 @@ export function Faq() {
                     data-open={isOpen}
                     className={`faq-item rounded-2xl border-[1.5px] shadow-none transition-colors duration-200 ${
                       isOpen
-                        ? "border-[#C8B6F6] bg-[#F7F4FE] dark:border-primary/40 dark:bg-[#272038]"
-                        : "border-[rgba(15,10,40,0.08)] bg-white dark:border-white/10 dark:bg-[#2C2938]"
+                        ? "border-[#C8B6F6] bg-[#F7F4FE]"
+                        : "border-[rgba(15,10,40,0.08)] bg-white"
                     }`}
                   >
                     <h3>

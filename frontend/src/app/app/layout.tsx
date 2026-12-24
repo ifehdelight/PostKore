@@ -32,7 +32,7 @@ export default async function AppLayout({
   return (
     <div className="flex w-full min-h-dvh overflow-x-clip bg-background">
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-[rgba(15,10,40,0.08)] bg-surface px-4 py-5 lg:flex dark:border-[rgba(255,255,255,0.10)]">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-[rgba(15,10,40,0.08)] bg-surface px-4 py-5 lg:flex">
         <Link
           href="/app/home"
           className="flex items-center gap-2 px-1"
@@ -62,7 +62,7 @@ export default async function AppLayout({
         <div className="mt-auto flex flex-col gap-4">
           <AppSettingsNav />
           {user && (
-            <div className="rounded-3xl border border-[rgba(15,10,40,0.08)] bg-background p-4 shadow-none dark:border-[rgba(255,255,255,0.10)]">
+            <div className="rounded-3xl border border-[rgba(15,10,40,0.08)] bg-background p-4 shadow-none">
               <p className="truncate text-sm font-semibold">{displayName}</p>
               <p className="mt-0.5 truncate text-xs text-muted-foreground">
                 {user.email}
@@ -70,7 +70,7 @@ export default async function AppLayout({
               <form action="/api/auth/logout" method="post" className="mt-3.5">
                 <button
                   type="submit"
-                  className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[rgba(15,10,40,0.12)] bg-surface px-3 text-[13px] font-semibold whitespace-nowrap transition-colors hover:border-primary/50 dark:border-[rgba(255,255,255,0.16)]"
+                  className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[rgba(15,10,40,0.12)] bg-surface px-3 text-[13px] font-semibold whitespace-nowrap transition-colors hover:border-primary/50"
                 >
                   <LogOut aria-hidden="true" className="size-4 shrink-0" />
                   Log out
@@ -84,8 +84,8 @@ export default async function AppLayout({
       {/* Main column */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile top bar */}
-        <header className="sticky top-0 z-50 border-b border-[rgba(15,10,40,0.08)] bg-background/85 backdrop-blur-xl lg:hidden dark:border-[rgba(255,255,255,0.10)]">
-          <div className="flex h-14 items-center gap-2 px-4">
+        <header className="sticky top-0 z-50 border-b border-[rgba(15,10,40,0.08)] bg-background/85 backdrop-blur-xl lg:hidden">
+          <div className="flex h-14 items-center gap-2 px-3 sm:px-4">
             <Link
               href="/app/home"
               className="flex shrink-0 items-center gap-2"
@@ -113,7 +113,7 @@ export default async function AppLayout({
                 <Link
                   href="/app/profile"
                   aria-label={`Profile ${displayName}`}
-                  className="inline-flex h-9 max-w-[7rem] items-center rounded-full border border-[rgba(15,10,40,0.12)] bg-surface px-3 text-[13px] font-semibold whitespace-nowrap dark:border-[rgba(255,255,255,0.16)]"
+                  className="inline-flex h-9 max-w-[7rem] items-center rounded-full border border-[rgba(15,10,40,0.12)] bg-surface px-3 text-[13px] font-semibold whitespace-nowrap"
                 >
                   <span className="truncate">{displayName}</span>
                 </Link>
@@ -122,12 +122,15 @@ export default async function AppLayout({
           </div>
         </header>
 
-        <main id="main-content" className="flex-1 pb-28 sm:pb-32 lg:pb-12">
+        <main
+          id="main-content"
+          className="flex-1 px-3 pt-2.5 pb-24 sm:px-4 sm:pt-4 sm:pb-28"
+        >
           {children}
         </main>
 
         {/* Mobile bottom tab bar */}
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[rgba(15,10,40,0.08)] bg-surface/95 backdrop-blur-xl lg:hidden dark:border-[rgba(255,255,255,0.10)]">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[rgba(15,10,40,0.08)] bg-surface/95 backdrop-blur-xl lg:hidden">
           <AppBottomTabs />
         </div>
       </div>

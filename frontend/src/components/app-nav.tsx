@@ -54,7 +54,7 @@ export function AppSidebarNav() {
             aria-current={active ? "page" : undefined}
             className={`inline-flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm transition-colors ${
               active
-                ? "bg-surface-accent font-semibold text-primary dark:text-primary"
+                ? "bg-surface-accent font-semibold text-primary"
                 : "font-medium text-muted-foreground hover:bg-surface-muted hover:text-foreground"
             }`}
           >
@@ -78,7 +78,7 @@ export function AppSettingsNav() {
         aria-current={active ? "page" : undefined}
         className={`inline-flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm transition-colors ${
           active
-            ? "bg-surface-accent font-semibold text-primary dark:text-primary"
+            ? "bg-surface-accent font-semibold text-primary"
             : "font-medium text-muted-foreground hover:bg-surface-muted hover:text-foreground"
         }`}
       >

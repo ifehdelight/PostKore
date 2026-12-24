@@ -112,19 +112,19 @@ const capabilities = [
 ];
 
 const cardTints = [
-  "bg-[#F3F1F8] dark:bg-[#252133]",
-  "bg-[#EEF1F5] dark:bg-[#20242E]",
-  "bg-[#F1EFF6] dark:bg-[#262134]",
-  "bg-[#F6F1EC] dark:bg-[#2A2420]",
-  "bg-[#EDF0F7] dark:bg-[#222A3A]",
+  "bg-[#F3F1F8]",
+  "bg-[#EEF1F5]",
+  "bg-[#F1EFF6]",
+  "bg-[#F6F1EC]",
+  "bg-[#EDF0F7]",
 ];
 
 const diamondTextureClass =
-  "[background-image:repeating-linear-gradient(45deg,rgba(0,0,0,0.035)_1px,transparent_1px,transparent_26px),repeating-linear-gradient(-45deg,rgba(0,0,0,0.035)_1px,transparent_1px,transparent_26px)] dark:[background-image:repeating-linear-gradient(45deg,rgba(255,255,255,0.04)_1px,transparent_1px,transparent_26px),repeating-linear-gradient(-45deg,rgba(255,255,255,0.04)_1px,transparent_1px,transparent_26px)]";
+  "[background-image:repeating-linear-gradient(45deg,rgba(0,0,0,0.035)_1px,transparent_1px,transparent_26px),repeating-linear-gradient(-45deg,rgba(0,0,0,0.035)_1px,transparent_1px,transparent_26px)]";
 
 function PersonaMockup() {
   return (
-    <div className="absolute top-1/2 left-1/2 w-64 max-w-[90%] -translate-x-1/2 -translate-y-1/2 rotate-[-5deg] rounded-xl border border-black/5 bg-surface p-3.5 shadow-[0_18px_36px_rgba(25,20,35,0.14)] dark:border-white/10">
+    <div className="absolute top-1/2 left-1/2 w-64 max-w-[90%] -translate-x-1/2 -translate-y-1/2 rotate-[-5deg] rounded-xl border border-black/5 bg-surface p-3.5 shadow-[0_18px_36px_rgba(25,20,35,0.14)]">
       <div className="flex items-center gap-2.5">
         <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/10 text-primary [&_svg]:size-4">
           <PersonaIcon />
@@ -157,7 +157,7 @@ function PersonaMockup() {
 
 function CalendarMockup() {
   return (
-    <div className="absolute top-1/2 left-1/2 w-64 max-w-[90%] -translate-x-1/2 -translate-y-1/2 rotate-[-4deg] rounded-xl border border-black/5 bg-surface p-3.5 shadow-[0_18px_36px_rgba(25,20,35,0.14)] dark:border-white/10">
+    <div className="absolute top-1/2 left-1/2 w-64 max-w-[90%] -translate-x-1/2 -translate-y-1/2 rotate-[-4deg] rounded-xl border border-black/5 bg-surface p-3.5 shadow-[0_18px_36px_rgba(25,20,35,0.14)]">
       <div className="flex items-center gap-1.5">
         <span className="rounded-full bg-surface-muted px-2 py-1 text-[10px] font-semibold text-muted-foreground">
           Month
@@ -195,7 +195,7 @@ function LibraryMockup() {
     <>
       <div
         aria-hidden="true"
-        className="absolute right-1 bottom-24 w-44 rotate-[6deg] rounded-xl border border-black/5 bg-surface p-3 shadow-[0_14px_30px_rgba(25,20,35,0.10)] dark:border-white/10"
+        className="absolute right-1 bottom-24 w-44 rotate-[6deg] rounded-xl border border-black/5 bg-surface p-3 shadow-[0_14px_30px_rgba(25,20,35,0.10)]"
       >
         <div className="flex flex-wrap gap-1.5">
           {["Drafts", "Media", "Reusable"].map((tag) => (
@@ -212,7 +212,7 @@ function LibraryMockup() {
           <div className="h-1.5 w-3/5 rounded-full bg-foreground/10" />
         </div>
       </div>
-      <div className="absolute bottom-5 left-3 w-60 max-w-[85%] rotate-[-3deg] rounded-xl border border-black/5 bg-surface p-3.5 shadow-[0_18px_36px_rgba(25,20,35,0.14)] dark:border-white/10">
+      <div className="absolute bottom-5 left-3 w-60 max-w-[85%] rotate-[-3deg] rounded-xl border border-black/5 bg-surface p-3.5 shadow-[0_18px_36px_rgba(25,20,35,0.14)]">
         <div className="flex items-center gap-2 rounded-full border border-border px-3 py-2">
           <svg
             aria-hidden="true"
@@ -255,11 +255,11 @@ function PublishingMockup() {
       {rows.map((row) => (
         <div
           key={row.platform}
-          className={`flex items-center gap-2 rounded-full border border-black/5 bg-surface px-3 py-2 shadow-[0_12px_28px_rgba(25,20,35,0.12)] dark:border-white/10 ${row.offset}`}
+          className={`flex items-center gap-2 rounded-full border border-black/5 bg-surface px-3 py-2 shadow-[0_12px_28px_rgba(25,20,35,0.12)] ${row.offset}`}
         >
           <span className="size-2 shrink-0 rounded-full bg-primary" />
           <span className="text-xs font-semibold">{row.platform}</span>
-          <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-semibold text-[#166534] dark:bg-[#123524] dark:text-[#86EFAC]">
+          <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-semibold text-[#166534]">
             <CheckMini className="size-3" />
             Approved
           </span>
@@ -272,7 +272,7 @@ function PublishingMockup() {
 function LearnMockup() {
   return (
     <>
-      <div className="absolute bottom-24 left-0 w-44 rotate-[-6deg] rounded-xl border border-black/5 bg-surface p-3.5 shadow-[0_14px_30px_rgba(25,20,35,0.10)] dark:border-white/10">
+      <div className="absolute bottom-24 left-0 w-44 rotate-[-6deg] rounded-xl border border-black/5 bg-surface p-3.5 shadow-[0_14px_30px_rgba(25,20,35,0.10)]">
         <div className="flex h-10 items-end gap-1.5" aria-hidden="true">
           {[40, 60, 50, 85, 70].map((height, index) => (
             <span
@@ -282,11 +282,11 @@ function LearnMockup() {
             />
           ))}
         </div>
-        <span className="mt-2.5 inline-flex rounded-full bg-[#DCFCE7] px-2 py-1 text-[10px] font-semibold text-[#166534] dark:bg-[#123524] dark:text-[#86EFAC]">
+        <span className="mt-2.5 inline-flex rounded-full bg-[#DCFCE7] px-2 py-1 text-[10px] font-semibold text-[#166534]">
           Steady growth
         </span>
       </div>
-      <div className="absolute right-0 bottom-3 flex w-40 rotate-[4deg] items-center gap-2 rounded-xl border border-black/5 bg-surface p-3 shadow-[0_18px_36px_rgba(25,20,35,0.14)] dark:border-white/10">
+      <div className="absolute right-0 bottom-3 flex w-40 rotate-[4deg] items-center gap-2 rounded-xl border border-black/5 bg-surface p-3 shadow-[0_18px_36px_rgba(25,20,35,0.14)]">
         <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary/10 text-primary [&_svg]:size-3.5">
           <SparklesIcon />
         </span>
@@ -475,7 +475,7 @@ export function Capabilities() {
         </div>
 
         <Reveal>
-          <article id="writing-workspace" className="relative mx-auto mt-12 w-full max-w-[820px] overflow-hidden rounded-3xl border border-black/5 bg-[#F1EFF7] p-5 shadow-[0_16px_44px_rgba(31,23,56,0.06)] dark:border-white/10 dark:bg-[#252133] sm:mt-16 sm:p-7">
+          <article id="writing-workspace" className="relative mx-auto mt-12 w-full max-w-[820px] overflow-hidden rounded-3xl border border-black/5 bg-[#F1EFF7] p-5 shadow-[0_16px_44px_rgba(31,23,56,0.06)] sm:mt-16 sm:p-7">
             <div
               aria-hidden="true"
               className={`pointer-events-none absolute inset-0 ${diamondTextureClass}`}
@@ -509,7 +509,7 @@ export function Capabilities() {
                     <path d="M5 12h14M13 6l6 6-6 6" />
                   </svg>
                 </div>
-                <div className="flex flex-col rounded-2xl border border-black/5 bg-surface p-5 shadow-sm dark:border-white/10">
+                <div className="flex flex-col rounded-2xl border border-black/5 bg-surface p-5 shadow-sm">
                   <p className="text-xs font-semibold text-muted-foreground">Your original</p>
                   <p className="mt-3 text-[15px] leading-7 text-foreground">
                     We&apos;ve been working on something new. Can&apos;t wait to share
@@ -530,12 +530,12 @@ export function Capabilities() {
                   </span>
                 </div>
               </div>
-              <div className="mt-5 flex flex-col gap-2.5 border-t border-black/5 pt-4 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mt-5 flex flex-col gap-2.5 border-t border-black/5 pt-4 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-sm text-muted-foreground">
                   Your writing stays intact until you choose otherwise.
                 </p>
-                <span className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-black/5 bg-surface px-3 py-1.5 text-xs font-semibold whitespace-nowrap shadow-sm dark:border-white/10">
-                  <span className="text-[#16A34A] dark:text-[#4ADE80]">
+                <span className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-black/5 bg-surface px-3 py-1.5 text-xs font-semibold whitespace-nowrap shadow-sm">
+                  <span className="text-[#16A34A]">
                     <CheckMini className="size-3.5" />
                   </span>
                   Original remains available

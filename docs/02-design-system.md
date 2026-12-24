@@ -437,31 +437,23 @@ Every data-driven component must define its important states.
 
 ------------------------------------------------------------------------
 
-## 13. Dark Mode
+## 13. Theme Mode
 
-Full dark-mode support is part of the agreed product direction.
-
-**Confirmed theme behaviour:** Light mode is the default, independent of
-the operating system preference. A user's explicit light or dark
-selection is persisted and takes precedence on later visits.
-
-Dark mode must be designed as a first-class theme, not created by
-mechanically inverting light-mode colours.
+**Confirmed theme behaviour (owner decision, supersedes the earlier
+full dark-mode direction):** PostKore runs in light mode only. There is
+no theme toggle, no persisted theme preference, and no dark palette.
+`color-scheme: light` is set on `:root` so native controls stay light
+even when the visitor's operating system is in dark mode.
 
 Requirements:
 
--   Define separate semantic colour tokens for light and dark themes.
--   Preserve readable text contrast.
--   Keep borders and surfaces distinguishable.
--   Adapt shadows and elevation.
--   Check icons, charts, media controls, forms, menus, dialogs, and
-    notifications.
--   Avoid bright surfaces that cause unnecessary glare.
+-   Preserve readable text contrast in the single light theme.
+-   Keep borders and surfaces distinguishable in light mode.
 -   Ensure selected, focus, error, warning, and success states remain
     clear.
 
 Theme-selection behaviour is specified in `03-frontend-specification.md`:
-light is the default, with a persisted manual light/dark choice.
+light mode only.
 
 ------------------------------------------------------------------------
 

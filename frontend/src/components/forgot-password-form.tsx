@@ -47,7 +47,7 @@ export function ForgotPasswordForm() {
       <div className="auth-rise-item">
         <span
           aria-hidden="true"
-          className="grid size-11 place-items-center rounded-full bg-[#DCFCE7] text-[#166534] dark:bg-[#123524] dark:text-[#86EFAC]"
+          className="grid size-11 place-items-center rounded-full bg-[#DCFCE7] text-[#166534]"
         >
           <Check className="size-5" />
         </span>

@@ -12,10 +12,10 @@ import {
 } from "@/lib/auth-validation";
 
 export const authInputClassName =
-  "h-11 w-full rounded-xl border border-border bg-background px-3.5 text-base transition-colors outline-none placeholder:text-muted-foreground/60 focus:border-primary/60 aria-[invalid=true]:border-[#B42332] dark:aria-[invalid=true]:border-[#FFA8B5]";
+  "h-11 w-full rounded-xl border border-border bg-background px-3.5 text-base transition-colors outline-none placeholder:text-muted-foreground/60 focus:border-primary/60 aria-[invalid=true]:border-[#B42332]";
 
 const diamondTextureClass =
-  "[background-image:repeating-linear-gradient(45deg,rgba(0,0,0,0.035)_1px,transparent_1px,transparent_26px),repeating-linear-gradient(-45deg,rgba(0,0,0,0.035)_1px,transparent_1px,transparent_26px)] dark:[background-image:repeating-linear-gradient(45deg,rgba(255,255,255,0.04)_1px,transparent_1px,transparent_26px),repeating-linear-gradient(-45deg,rgba(255,255,255,0.04)_1px,transparent_1px,transparent_26px)]";
+  "[background-image:repeating-linear-gradient(45deg,rgba(0,0,0,0.035)_1px,transparent_1px,transparent_26px),repeating-linear-gradient(-45deg,rgba(0,0,0,0.035)_1px,transparent_1px,transparent_26px)]";
 
 const showcaseChips = [
   { text: "Draft in your voice", floatClass: "auth-float-1", offsetClass: "" },
@@ -27,7 +27,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
   return (
     <main className="flex-1 overflow-x-clip">
       <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
-        <div className="auth-rise mx-auto grid overflow-hidden rounded-3xl border border-black/5 bg-surface shadow-none dark:border-white/10 lg:grid-cols-2">
+        <div className="auth-rise mx-auto grid overflow-hidden rounded-3xl border border-black/5 bg-surface shadow-none lg:grid-cols-2">
           <div className="relative px-5 pt-5 pb-6 sm:p-8 lg:p-10">
             <div
               aria-hidden="true"
@@ -37,7 +37,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
               {children}
             </div>
           </div>
-          <div className="relative hidden overflow-hidden bg-surface-accent lg:flex lg:flex-col lg:justify-between lg:p-10 dark:bg-[#1B1829]">
+          <div className="relative hidden overflow-hidden bg-surface-accent lg:flex lg:flex-col lg:justify-between lg:p-10">
             <div
               aria-hidden="true"
               className={`auth-grid-drift pointer-events-none absolute inset-0 ${diamondTextureClass}`}
@@ -61,7 +61,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
               {showcaseChips.map((chip) => (
                 <p
                   key={chip.text}
-                  className={`${chip.floatClass} ${chip.offsetClass} w-fit rounded-2xl border border-black/5 bg-white px-4 py-3 text-sm font-medium shadow-none dark:border-white/10 dark:bg-[#2C2938]`}
+                  className={`${chip.floatClass} ${chip.offsetClass} w-fit rounded-2xl border border-black/5 bg-white px-4 py-3 text-sm font-medium shadow-none`}
                 >
                   {chip.text}
                 </p>
@@ -102,7 +102,7 @@ export function AuthField({
         <p
           id={`${id}-error`}
           style={{ animationDuration: "180ms" }}
-          className="auth-rise-item mt-1.5 text-sm text-[#B42332] dark:text-[#FFA8B5]"
+          className="auth-rise-item mt-1.5 text-sm text-[#B42332]"
         >
           {error}
         </p>
@@ -191,13 +191,13 @@ export function PasswordRules({ password }: { password: string }) {
         {checks.map((check) => (
           <span
             key={check.id}
-            className="auth-meter-segment h-1 w-full overflow-hidden rounded-full bg-black/[0.08] dark:bg-white/[0.12]"
+            className="auth-meter-segment h-1 w-full overflow-hidden rounded-full bg-black/[0.08]"
           >
             <span
               className={`block h-full w-full origin-left rounded-full transition-transform duration-[220ms] ${
                 check.met
                   ? allMet
-                    ? "bg-[#16A34A] dark:bg-[#4ADE80]"
+                    ? "bg-[#16A34A]"
                     : "bg-primary"
                   : "bg-transparent"
               }`}
@@ -213,7 +213,7 @@ export function PasswordRules({ password }: { password: string }) {
             data-met={check.met}
             className={`flex items-center gap-2 text-[13px] transition-colors duration-200 ${
               check.met
-                ? "text-[#16A34A] dark:text-[#4ADE80]"
+                ? "text-[#16A34A]"
                 : "text-muted-foreground"
             }`}
           >
@@ -321,7 +321,7 @@ export function UsernameField({
         className={`mt-1.5 flex min-h-[20px] items-center ${showStatus ? "" : "hidden"}`}
       >
         {error ? (
-          <p className="text-sm text-[#B42332] dark:text-[#FFA8B5]">{error}</p>
+          <p className="text-sm text-[#B42332]">{error}</p>
         ) : status.kind === "idle" ? (
           isFocused ? (
             <p className="text-xs text-muted-foreground">
@@ -343,7 +343,7 @@ export function UsernameField({
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.18 }}
-            className="inline-flex h-5 items-center rounded-full bg-[#DCFCE7] px-2 text-[11px] font-semibold text-[#166534] dark:bg-[#123524] dark:text-[#86EFAC]"
+            className="inline-flex h-5 items-center rounded-full bg-[#DCFCE7] px-2 text-[11px] font-semibold text-[#166534]"
           >
             {status.message}
           </motion.span>
@@ -353,7 +353,7 @@ export function UsernameField({
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.18 }}
-            className="inline-flex h-5 items-center rounded-full bg-[#FEF3F2] px-2 text-[11px] font-semibold text-[#B42332] dark:bg-[#3A1E22] dark:text-[#FFA8B5]"
+            className="inline-flex h-5 items-center rounded-full bg-[#FEF3F2] px-2 text-[11px] font-semibold text-[#B42332]"
           >
             {status.message}
           </motion.span>
@@ -363,7 +363,7 @@ export function UsernameField({
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.18 }}
-            className="text-xs leading-[20px] text-[#B42332] dark:text-[#FFA8B5]"
+            className="text-xs leading-[20px] text-[#B42332]"
           >
             {status.message}
           </motion.p>
@@ -424,7 +424,7 @@ export function GoogleButton({
   return (
     <a
       href={href}
-      className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-black/10 bg-white text-sm font-semibold whitespace-nowrap text-foreground transition-[border-color,transform] duration-150 hover:border-primary/50 active:scale-[0.985] dark:border-white/15 dark:bg-[#2C2938]"
+      className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-black/10 bg-white text-sm font-semibold whitespace-nowrap text-foreground transition-[border-color,transform] duration-150 hover:border-primary/50 active:scale-[0.985]"
     >
       <GoogleGlyph />
       Continue with Google
@@ -450,7 +450,7 @@ export function AuthErrorBanner({ message }: { message: string | null }) {
     <div
       role="alert"
       style={{ animationDuration: "180ms" }}
-      className="auth-rise-item rounded-xl border border-[#B42332]/25 bg-[#FEF3F2] px-4 py-3 text-sm text-[#B42332] dark:border-[#FFA8B5]/25 dark:bg-[#3A1E22] dark:text-[#FFA8B5]"
+      className="auth-rise-item rounded-xl border border-[#B42332]/25 bg-[#FEF3F2] px-4 py-3 text-sm text-[#B42332]"
     >
       {message}
     </div>

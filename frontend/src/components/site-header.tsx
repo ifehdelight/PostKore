@@ -5,7 +5,6 @@ import { Menu, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ThemeToggle } from "@/components/theme-toggle";
 
 const navLinks = [
   { label: "Features", href: "/#capabilities" },
@@ -133,11 +132,10 @@ export function SiteHeader({
           </nav>
 
           <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
-            <ThemeToggle variant="landing" />
             {user ? (
               <>
                 {user.username ? (
-                  <span className="hidden h-8 items-center rounded-full border border-black/[0.06] bg-surface px-3.5 text-[13px] font-semibold whitespace-nowrap dark:border-white/10 md:inline-flex">
+                  <span className="hidden h-8 items-center rounded-full border border-black/[0.06] bg-surface px-3.5 text-[13px] font-semibold whitespace-nowrap md:inline-flex">
                     @{user.username}
                   </span>
                 ) : (

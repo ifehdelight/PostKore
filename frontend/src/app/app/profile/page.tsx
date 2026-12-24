@@ -38,7 +38,7 @@ export default async function ProfilePage() {
             <form action="/api/auth/logout" method="post" className="mt-4">
               <button
                 type="submit"
-                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[rgba(15,10,40,0.12)] bg-surface px-4 text-sm font-semibold whitespace-nowrap transition-colors hover:border-primary/50 dark:border-[rgba(255,255,255,0.16)]"
+                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[rgba(15,10,40,0.12)] bg-surface px-4 text-sm font-semibold whitespace-nowrap transition-colors hover:border-primary/50"
               >
                 <LogOut aria-hidden="true" className="size-4 shrink-0" />
                 Log out

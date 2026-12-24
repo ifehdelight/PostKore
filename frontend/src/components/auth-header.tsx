@@ -37,7 +37,7 @@ export function AuthHeader({
         <div className="flex shrink-0 items-center gap-2">
           <Link
             href={switchHref}
-            className="inline-flex h-8 cursor-pointer items-center rounded-full border border-black/10 bg-surface px-3.5 text-[13px] font-semibold whitespace-nowrap transition-colors hover:border-primary/50 dark:border-white/15"
+            className="inline-flex h-8 cursor-pointer items-center rounded-full border border-black/10 bg-surface px-3.5 text-[13px] font-semibold whitespace-nowrap transition-colors hover:border-primary/50"
           >
             {switchLabel}
           </Link>

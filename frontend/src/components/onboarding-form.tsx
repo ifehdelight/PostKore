@@ -77,7 +77,7 @@ export function OnboardingForm({
         <p className="mt-3 flex items-center gap-1.5 text-sm text-muted-foreground">
           <BadgeCheck
             aria-hidden="true"
-            className="size-4 shrink-0 text-[#16A34A] dark:text-[#4ADE80]"
+            className="size-4 shrink-0 text-[#16A34A]"
           />
           <span className="truncate">{email}</span>
         </p>
@@ -123,7 +123,7 @@ export function OnboardingForm({
               <p
                 id="terms-error"
                 style={{ animationDuration: "180ms" }}
-                className="auth-rise-item mt-1.5 text-sm text-[#B42332] dark:text-[#FFA8B5]"
+                className="auth-rise-item mt-1.5 text-sm text-[#B42332]"
               >
                 {termsError}
               </p>

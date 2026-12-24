@@ -66,20 +66,18 @@ test.describe("app homepage (authenticated shell)", () => {
     expect(new URL(page.url()).pathname).toBe("/app/home");
 
     // Greeting card: dynamic time-of-day heading (never hardcoded names),
-    // a calm inspiration line, and no stat tiles or preview chrome left.
+    // short inline date, plain subtitle, and no stat tiles left.
     await expect(
       page.getByRole("heading", {
         name: /Hey there|Good morning|Good afternoon|Good evening/,
       }),
     ).toBeVisible();
     await expect(
-      page.getByText(
-        /Good writing starts messy|One clear thought|Consistency matters|original voice intact|steady updates|inspiration hits|one reader first|finished thoughts|second look|Review calmly/,
-      ),
+      page.getByText("Ready to plan your next post?", { exact: true }),
     ).toBeVisible();
     await expect(
       page.getByText(
-        /Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday/,
+        /(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}/,
       ),
     ).toBeVisible();
     await expect(page.getByText("Preview mode", { exact: true })).toHaveCount(0);
@@ -97,7 +95,7 @@ test.describe("app homepage (authenticated shell)", () => {
       header.getByRole("link", { name: "Sign up", exact: true }),
     ).toHaveCount(0);
     await expect(
-      header.getByRole("button", { name: /Switch to (dark|light) theme/ }),
+      header.getByRole("button", { name: /Switch to/ }),
     ).toHaveCount(0);
     await expect(header).not.toContainText("Preview");
 
@@ -231,34 +229,6 @@ test.describe("app homepage (authenticated shell)", () => {
         page.getByText("Waiting for your approval", { exact: true }),
       ).toBeVisible();
       await expectNoOverflow(page, `light ${label}`);
-    });
-
-    test(`no horizontal overflow at ${label} in dark mode`, async ({
-      page,
-    }) => {
-      await page.setViewportSize(viewport);
-      // Dark mode is set from the landing toggle (synced site theme); the
-      // stored preference must carry over to the app shell.
-      await page.goto("/");
-      await page
-        .locator("header")
-        .getByRole("button", { name: "Switch to dark theme" })
-        .first()
-        .click();
-      await expect
-        .poll(() => page.evaluate(() => document.documentElement.className))
-        .toContain("dark");
-      await page.goto("/app/home");
-      await expect
-        .poll(() => page.evaluate(() => document.documentElement.className))
-        .toContain("dark");
-      await expect(
-        page.getByText("Waiting for your approval", { exact: true }),
-      ).toBeVisible();
-      await expectNoOverflow(page, `dark ${label}`);
-      await page.screenshot({
-        path: `test-results/verify/app-home-dark-${label.replace("x", "-")}.png`,
-      });
     });
   }
 

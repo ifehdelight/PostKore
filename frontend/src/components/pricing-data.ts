@@ -32,8 +32,8 @@ export const tiers: Tier[] = [
       "100 AI generation credits per month",
     ],
     ctaLabel: "Start with Starter",
-    tintClass: "bg-[#FDFCFA] dark:bg-[#20242E]",
-    priceBoxClass: "border-black/5 dark:border-white/10",
+    tintClass: "bg-[#FDFCFA]",
+    priceBoxClass: "border-black/5",
     ctaClass:
       "border border-border bg-surface text-foreground hover:border-primary/50 hover:bg-surface-accent",
   },
@@ -54,7 +54,7 @@ export const tiers: Tier[] = [
       "Performance tracking over time",
     ],
     ctaLabel: "Start with Creator",
-    tintClass: "bg-[#F2EFFB] dark:bg-[#272038]",
+    tintClass: "bg-[#F2EFFB]",
     priceBoxClass: "border-primary/20",
     ctaClass:
       "bg-primary text-primary-foreground shadow-sm hover:bg-primary-hover",
@@ -76,10 +76,10 @@ export const tiers: Tier[] = [
       "Priority support",
     ],
     ctaLabel: "Start with Pro",
-    tintClass: "bg-[#EDF7F0] dark:bg-[#1C2E26]",
-    priceBoxClass: "border-black/5 dark:border-white/10",
+    tintClass: "bg-[#EDF7F0]",
+    priceBoxClass: "border-black/5",
     ctaClass:
-      "bg-[#211D26] text-white hover:opacity-90 dark:bg-white dark:text-[#211D26]",
+      "bg-[#211D26] text-white hover:opacity-90",
   },
 ];
 

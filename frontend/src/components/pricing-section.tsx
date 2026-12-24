@@ -58,7 +58,7 @@ export function PricingSection() {
 
         <PricingTiers />
 
-        <div className="mt-8 rounded-3xl border border-black/[0.06] bg-surface p-6 shadow-none dark:border-white/10 sm:p-8">
+        <div className="mt-8 rounded-3xl border border-black/[0.06] bg-surface p-6 shadow-none sm:p-8">
           <div className="flex flex-wrap justify-center gap-2.5">
             {trustChips.map((chip) => (
               <span
@@ -90,7 +90,7 @@ export function PricingSection() {
             Compare plans
           </h3>
 
-          <div className="mt-6 hidden overflow-hidden rounded-3xl border border-black/5 bg-surface shadow-none dark:border-white/10 md:block">
+          <div className="mt-6 hidden overflow-hidden rounded-3xl border border-black/5 bg-surface shadow-none md:block">
             <table className="w-full border-collapse text-sm">
               <colgroup>
                 <col className="w-[40%]" />

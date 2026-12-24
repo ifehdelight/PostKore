@@ -26,10 +26,6 @@ export const viewport: Viewport = {
   themeColor: "#fbfaf8",
 };
 
-// Light mode is the default with no system-preference following; a stored
-// explicit choice is applied before first paint to avoid a theme flash.
-const themeInitScript = `try{var t=localStorage.getItem("postkore-theme");if(t==="dark"){document.documentElement.classList.add("dark")}}catch(e){}`;
-
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -55,9 +51,8 @@ export default async function RootLayout({
     : authSwitchHref;
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en">
       <body className="flex min-h-screen flex-col">
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <MotionProvider>
           <a
             href="#main-content"

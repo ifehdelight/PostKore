@@ -11,7 +11,7 @@ import {
 } from "@/components/pricing-data";
 
 const diamondTextureClass =
-  "[background-image:repeating-linear-gradient(45deg,rgba(0,0,0,0.035)_1px,transparent_1px,transparent_26px),repeating-linear-gradient(-45deg,rgba(0,0,0,0.035)_1px,transparent_1px,transparent_26px)] dark:[background-image:repeating-linear-gradient(45deg,rgba(255,255,255,0.04)_1px,transparent_1px,transparent_26px),repeating-linear-gradient(-45deg,rgba(255,255,255,0.04)_1px,transparent_1px,transparent_26px)]";
+  "[background-image:repeating-linear-gradient(45deg,rgba(0,0,0,0.035)_1px,transparent_1px,transparent_26px),repeating-linear-gradient(-45deg,rgba(0,0,0,0.035)_1px,transparent_1px,transparent_26px)]";
 
 export function PricingTiers() {
   return (
@@ -24,7 +24,7 @@ export function PricingTiers() {
               className={`relative flex flex-col overflow-hidden rounded-3xl p-6 shadow-none ${
                 tier.id === "creator"
                   ? "border-[1.5px] border-primary/50"
-                  : "border border-black/5 dark:border-white/10"
+                  : "border border-black/5"
               } ${tier.tintClass}`}
             >
               <div
@@ -136,7 +136,7 @@ export function ComparisonAccordions({ groups }: { groups: ComparisonGroup[] }) 
         return (
           <div
             key={group.title}
-            className="overflow-hidden rounded-2xl border border-black/5 bg-surface shadow-none dark:border-white/10"
+            className="overflow-hidden rounded-2xl border border-black/5 bg-surface shadow-none"
           >
             <h3>
               <button

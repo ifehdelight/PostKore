@@ -14,10 +14,10 @@ const PHASE_COUNT = 4;
 
 const phaseLabels = ["Idea", "Draft", "Preview", "Approved"];
 const phaseBadgeClasses = [
-  "bg-[#FEF3C7] text-[#92400E] dark:bg-[#3A2E14] dark:text-[#FCD34D]",
-  "bg-[#FEF3C7] text-[#92400E] dark:bg-[#3A2E14] dark:text-[#FCD34D]",
-  "bg-[#DBEAFE] text-[#1E40AF] dark:bg-[#172A4A] dark:text-[#93C5FD]",
-  "bg-[#DCFCE7] text-[#166534] dark:bg-[#123524] dark:text-[#86EFAC]",
+  "bg-[#FEF3C7] text-[#92400E]",
+  "bg-[#FEF3C7] text-[#92400E]",
+  "bg-[#DBEAFE] text-[#1E40AF]",
+  "bg-[#DCFCE7] text-[#166534]",
 ];
 
 function SidebarIcon({ children, isActive = false }: { children: React.ReactNode; isActive?: boolean }) {
@@ -178,7 +178,7 @@ function PreviewCard({ showApproveRow = false }: { showApproveRow?: boolean }) {
             Approve post
           </motion.span>
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="size-4 text-[#16A34A] dark:text-[#4ADE80]">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="size-4 text-[#16A34A]">
               <circle cx="12" cy="12" r="9" />
               <path d="M8.5 12.5l2.5 2.5 4.5-5" />
             </svg>

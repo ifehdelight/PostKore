@@ -104,7 +104,7 @@ export function VerifyEmailForm({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-black/10 bg-white px-6 text-sm font-semibold whitespace-nowrap text-foreground transition-colors duration-200 hover:border-primary/50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/15 dark:bg-[#2C2938]"
+          className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-black/10 bg-white px-6 text-sm font-semibold whitespace-nowrap text-foreground transition-colors duration-200 hover:border-primary/50 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting && (
             <Loader2 aria-hidden="true" className="size-4 shrink-0 animate-spin" />
@@ -114,7 +114,7 @@ export function VerifyEmailForm({
         {sentMessage && (
           <p
             role="status"
-            className="auth-rise-item text-center text-sm text-[#166534] dark:text-[#86EFAC]"
+            className="auth-rise-item text-center text-sm text-[#166534]"
           >
             {sentMessage}
           </p>

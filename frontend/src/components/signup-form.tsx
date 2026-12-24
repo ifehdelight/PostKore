@@ -212,7 +212,7 @@ export function SignupForm({
             <p
               id="terms-error"
               style={{ animationDuration: "180ms" }}
-              className="auth-rise-item mt-1.5 text-sm text-[#B42332] dark:text-[#FFA8B5]"
+              className="auth-rise-item mt-1.5 text-sm text-[#B42332]"
             >
               {termsError}
             </p>

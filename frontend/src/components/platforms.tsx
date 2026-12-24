@@ -92,7 +92,7 @@ export function Platforms() {
     >
       <div className="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
         <Reveal>
-          <div className="relative overflow-hidden rounded-3xl border border-black/[0.06] bg-surface-accent dark:border-white/10">
+          <div className="relative overflow-hidden rounded-3xl border border-black/[0.06] bg-surface-accent">
             <p className="sr-only">
               X, Threads, Instagram, Facebook, LinkedIn, GitHub, GitLab and
               Google Drive
@@ -101,7 +101,7 @@ export function Platforms() {
               aria-hidden="true"
               className="tile-stage relative h-[240px] overflow-hidden sm:h-[300px]"
             >
-              <div className="pointer-events-none absolute inset-0 [background-image:repeating-linear-gradient(45deg,rgba(0,0,0,0.035)_1px,transparent_1px,transparent_26px),repeating-linear-gradient(-45deg,rgba(0,0,0,0.035)_1px,transparent_1px,transparent_26px)] dark:[background-image:repeating-linear-gradient(45deg,rgba(255,255,255,0.04)_1px,transparent_1px,transparent_26px),repeating-linear-gradient(-45deg,rgba(255,255,255,0.04)_1px,transparent_1px,transparent_26px)]" />
+              <div className="pointer-events-none absolute inset-0 [background-image:repeating-linear-gradient(45deg,rgba(0,0,0,0.035)_1px,transparent_1px,transparent_26px),repeating-linear-gradient(-45deg,rgba(0,0,0,0.035)_1px,transparent_1px,transparent_26px)]" />
               <div className="tile-angled-wrap">
                 <TileLane ids={laneOne} direction="left" />
                 <TileLane ids={laneTwo} direction="right" />

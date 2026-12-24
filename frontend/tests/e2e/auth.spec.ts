@@ -378,29 +378,23 @@ test.describe("auth screens (UI wired to real API, email/Google need env)", () =
     }
   });
 
-  test("auth page works in dark mode without horizontal overflow", async ({
+  test("auth page stays light without horizontal overflow", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    // Dark mode is set from the landing toggle (auth header has none);
-    // the stored preference must carry over to auth routes.
-    await page.goto("/");
-    await page
-      .locator("header")
-      .getByRole("button", { name: "Switch to dark theme" })
-      .click();
     await page.goto("/signup");
     await expect(page.locator("header")).toContainText("PostKore");
-    await expect
-      .poll(() => page.evaluate(() => document.documentElement.className))
-      .toContain("dark");
+    const scheme = await page.evaluate(
+      () => getComputedStyle(document.documentElement).colorScheme,
+    );
+    expect(scheme).toBe("light");
     const overflow = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       innerWidth: window.innerWidth,
     }));
     expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
     await page.screenshot({
-      path: "test-results/verify/auth-signup-dark-390.png",
+      path: "test-results/verify/auth-signup-light-390.png",
     });
   });
 });

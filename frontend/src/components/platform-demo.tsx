@@ -283,7 +283,7 @@ export function PlatformDemo() {
                     }
                     className="inline-flex items-center gap-1.5 text-[11px] font-semibold whitespace-nowrap sm:text-xs"
                   >
-                    <span className="grid size-5 place-items-center rounded-full bg-[#DCFCE7] text-[#166534] dark:bg-[#123524] dark:text-[#86EFAC]">
+                    <span className="grid size-5 place-items-center rounded-full bg-[#DCFCE7] text-[#166534]">
                       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="size-3">
                         <path d="M5 12.5l4.5 4.5L19 7.5" />
                       </svg>

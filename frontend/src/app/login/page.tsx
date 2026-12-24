@@ -29,7 +29,7 @@ export default async function LoginPage({
       {isVerified && (
         <div
           role="status"
-          className="mb-5 rounded-xl border border-[#16A34A]/25 bg-[#DCFCE7] px-4 py-3 text-sm text-[#166534] dark:bg-[#123524] dark:text-[#86EFAC]"
+          className="mb-5 rounded-xl border border-[#16A34A]/25 bg-[#DCFCE7] px-4 py-3 text-sm text-[#166534]"
         >
           Email verified. Log in to continue.
         </div>

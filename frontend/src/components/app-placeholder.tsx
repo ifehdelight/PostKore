@@ -2,10 +2,10 @@ import { ArrowRight, Plus } from "lucide-react";
 import Link from "next/link";
 
 export const appCardClassName =
-  "rounded-3xl border border-[rgba(15,10,40,0.08)] bg-surface p-5 shadow-none dark:border-[rgba(255,255,255,0.10)] sm:p-6";
+  "rounded-2xl border border-[rgba(15,10,40,0.08)] bg-surface p-4 shadow-none sm:rounded-3xl";
 
 export const appInnerRowClassName =
-  "rounded-2xl border border-[rgba(15,10,40,0.08)] bg-background px-4 py-3.5 shadow-none dark:border-[rgba(255,255,255,0.10)]";
+  "rounded-2xl border border-[rgba(15,10,40,0.08)] bg-background px-4 py-3.5 shadow-none";
 
 export function AppPageShell({
   title,
@@ -17,14 +17,14 @@ export function AppPageShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+    <div className="mx-auto w-full max-w-6xl">
       <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
         {title}
       </h1>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
         {intro}
       </p>
-      <div className="mt-6">{children}</div>
+      <div className="mt-3">{children}</div>
     </div>
   );
 }

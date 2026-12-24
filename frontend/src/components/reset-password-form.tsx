@@ -67,7 +67,7 @@ export function ResetPasswordForm({ token }: { token?: string }) {
       <div className="auth-rise-item">
         <span
           aria-hidden="true"
-          className="grid size-11 place-items-center rounded-full bg-[#DCFCE7] text-[#166534] dark:bg-[#123524] dark:text-[#86EFAC]"
+          className="grid size-11 place-items-center rounded-full bg-[#DCFCE7] text-[#166534]"
         >
           <Check className="size-5" />
         </span>
@@ -92,7 +92,7 @@ export function ResetPasswordForm({ token }: { token?: string }) {
       <div className="auth-rise-item">
         <span
           aria-hidden="true"
-          className="grid size-11 place-items-center rounded-full bg-[#FEF3F2] text-[#B42332] dark:bg-[#3A1E22] dark:text-[#FFA8B5]"
+          className="grid size-11 place-items-center rounded-full bg-[#FEF3F2] text-[#B42332]"
         >
           <CircleAlert className="size-5" />
         </span>

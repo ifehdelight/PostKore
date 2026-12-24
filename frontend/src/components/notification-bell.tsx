@@ -49,9 +49,9 @@ export function NotificationBell() {
         aria-label="Notifications"
         aria-expanded={isOpen}
         aria-haspopup="dialog"
-        className="relative grid h-9 w-9 cursor-pointer place-items-center rounded-full border border-black/10 bg-surface text-foreground shadow-none transition-[border-color,transform] duration-150 hover:border-primary/50 active:scale-95 dark:border-white/15"
+        className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-foreground shadow-none transition-[background-color,transform] duration-150 hover:bg-black/[0.04] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95"
       >
-        <Bell aria-hidden="true" className="size-[18px]" />
+        <Bell aria-hidden="true" className="size-5" strokeWidth={1.8} />
         {unreadCount > 0 && (
           <span
             aria-hidden="true"
@@ -64,7 +64,7 @@ export function NotificationBell() {
         <div
           role="dialog"
           aria-label="Notifications"
-          className="notification-pop absolute top-[calc(100%+8px)] right-0 z-50 w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl border border-[rgba(15,10,40,0.10)] bg-surface p-4 shadow-none dark:border-[rgba(255,255,255,0.12)]"
+          className="notification-pop absolute top-[calc(100%+8px)] right-0 z-50 w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl border border-[rgba(15,10,40,0.10)] bg-surface p-4 shadow-none"
         >
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-sm font-semibold">Notifications</h2>

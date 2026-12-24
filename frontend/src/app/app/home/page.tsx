@@ -93,7 +93,7 @@ export default async function AppHomePage() {
   const user = await getCurrentUser();
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+    <div className="mx-auto w-full max-w-6xl space-y-2.5 sm:space-y-3">
       <AppGreeting username={user?.username} />
 
       {/* Approval-first queue */}
@@ -101,12 +101,12 @@ export default async function AppHomePage() {
         data-app-card
         id="approval-queue"
         aria-labelledby="approval-heading"
-        className="app-grid-texture mt-3.5 rounded-3xl border border-[rgba(15,10,40,0.08)] bg-surface-accent p-5 shadow-none dark:border-[rgba(255,255,255,0.10)] sm:p-6"
+        className="app-grid-texture scroll-mt-20 rounded-2xl border border-[rgba(15,10,40,0.08)] bg-surface-accent p-4 shadow-none sm:rounded-3xl"
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <span
             aria-hidden="true"
-            className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface text-primary shadow-none"
+            className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface text-primary shadow-none"
           >
             <ShieldCheck className="size-5" />
           </span>
@@ -117,15 +117,15 @@ export default async function AppHomePage() {
             Waiting for your approval
           </h2>
         </div>
-        <div className="mt-3">
-          <p className="text-sm leading-relaxed text-muted-foreground">
+        <div className="mt-2">
+          <p className="text-sm leading-[1.5] text-muted-foreground">
             No posts are waiting right now. Anything you create stays a
             draft until you review, edit, and approve it. PostKore never
             schedules or publishes without that approval.
           </p>
           <Link
             href="/app/create"
-            className="mt-4 inline-flex h-10 items-center gap-2 rounded-full border border-[rgba(15,10,40,0.12)] bg-surface px-4 text-sm font-semibold whitespace-nowrap shadow-none transition-colors hover:border-primary/50 dark:border-[rgba(255,255,255,0.16)]"
+            className="mt-3 inline-flex items-center gap-2 rounded-full border border-[rgba(15,10,40,0.12)] bg-surface px-4 py-2 text-sm font-semibold whitespace-nowrap shadow-none transition-colors hover:border-primary/50"
           >
             Start a draft
             <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
@@ -134,16 +134,16 @@ export default async function AppHomePage() {
       </section>
 
       {/* Performance overview + upcoming schedule */}
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-2.5 sm:gap-3 lg:grid-cols-2">
         <section
           data-app-card
           aria-labelledby="performance-heading"
           className={cardClassName}
         >
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <span
               aria-hidden="true"
-              className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-muted text-primary"
+              className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface-muted text-primary"
             >
               <ChartLine className="size-5" />
             </span>
@@ -154,13 +154,13 @@ export default async function AppHomePage() {
               Performance overview
             </h2>
           </div>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-2 text-sm leading-[1.5] text-muted-foreground">
             No platform analytics are connected yet. Figures will appear
             here with their platform and last updated context once an
             account is connected. Unavailable data will never be shown as
             zero.
           </p>
-          <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
+          <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
             <Clock aria-hidden="true" className="size-3.5 shrink-0" />
             Last updated: Not available yet
           </p>
@@ -171,10 +171,10 @@ export default async function AppHomePage() {
           aria-labelledby="upcoming-heading"
           className={cardClassName}
         >
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <span
               aria-hidden="true"
-              className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-muted text-primary"
+              className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface-muted text-primary"
             >
               <CalendarDays className="size-5" />
             </span>
@@ -185,13 +185,13 @@ export default async function AppHomePage() {
               Upcoming schedule
             </h2>
           </div>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-2 text-sm leading-[1.5] text-muted-foreground">
             Nothing is scheduled yet. Approved posts you schedule will
             appear here and in your Calendar.
           </p>
           <Link
             href="/app/calendar"
-            className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-primary underline-offset-4 hover:underline"
+            className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-primary underline-offset-4 hover:underline"
           >
             Open Calendar
             <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
@@ -203,12 +203,12 @@ export default async function AppHomePage() {
       <section
         data-app-card
         aria-labelledby="recommendations-heading"
-        className={`${rowClassName} mt-4 shadow-none`}
+        className={`${rowClassName} shadow-none`}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <span
             aria-hidden="true"
-            className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-muted text-primary"
+            className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface-muted text-primary"
           >
             <Sparkles className="size-5" />
           </span>
@@ -219,14 +219,14 @@ export default async function AppHomePage() {
             AI recommendations
           </h2>
         </div>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+        <p className="mt-2 text-sm leading-[1.5] text-muted-foreground">
           No recommendations yet. Future suggestions will be based on
           available evidence and will not claim certainty.
         </p>
       </section>
 
       {/* Writing workspace quick access */}
-      <section aria-labelledby="writing-heading" className="mt-8">
+      <section aria-labelledby="writing-heading">
         <h2 id="writing-heading" className="text-lg font-semibold">
           Writing workspace
         </h2>
@@ -234,17 +234,17 @@ export default async function AppHomePage() {
           Choose a platform first in Create, then pick how you want to
           write. Your original drafts always stay intact.
         </p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-3 grid gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
           {createModes.map((mode) => (
             <section
               key={mode.title}
               data-app-card
               className={cardClassName}
             >
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5">
                 <span
                   aria-hidden="true"
-                  className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-muted text-primary"
+                  className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface-muted text-primary"
                 >
                   <mode.Icon className="size-5" />
                 </span>
@@ -252,12 +252,12 @@ export default async function AppHomePage() {
                   {mode.title}
                 </h3>
               </div>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              <p className="mt-2 text-sm leading-[1.5] text-muted-foreground">
                 {mode.body}
               </p>
               <Link
                 href="/app/create"
-                className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-primary underline-offset-4 hover:underline"
+                className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-primary underline-offset-4 hover:underline"
               >
                 Start in Create
                 <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
@@ -269,12 +269,12 @@ export default async function AppHomePage() {
         <section
           data-app-card
           aria-labelledby="persona-heading"
-          className="app-grid-texture mt-4 rounded-3xl border border-[rgba(15,10,40,0.08)] bg-surface-accent-soft p-5 shadow-none dark:border-[rgba(255,255,255,0.10)] sm:p-6"
+          className="app-grid-texture mt-2.5 rounded-2xl border border-[rgba(15,10,40,0.08)] bg-surface-accent-soft p-4 shadow-none sm:mt-3 sm:rounded-3xl"
         >
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <span
               aria-hidden="true"
-              className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface text-primary shadow-none"
+              className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface text-primary shadow-none"
             >
               <MessageSquareText className="size-5" />
             </span>
@@ -285,15 +285,15 @@ export default async function AppHomePage() {
               AI Persona
             </h3>
           </div>
-          <div className="mt-3">
-            <p className="text-sm leading-relaxed text-muted-foreground">
+          <div className="mt-2">
+            <p className="text-sm leading-[1.5] text-muted-foreground">
               Your Persona remembers how you like to write. You can
               inspect, edit or reset what PostKore remembers at any time,
               and resetting it never deletes your posts, drafts or media.
             </p>
             <Link
               href="/app/profile"
-              className="mt-4 inline-flex h-10 items-center gap-2 rounded-full border border-[rgba(15,10,40,0.12)] bg-surface px-4 text-sm font-semibold whitespace-nowrap shadow-none transition-colors hover:border-primary/50 dark:border-[rgba(255,255,255,0.16)]"
+              className="mt-3 inline-flex items-center gap-2 rounded-full border border-[rgba(15,10,40,0.12)] bg-surface px-4 py-2 text-sm font-semibold whitespace-nowrap shadow-none transition-colors hover:border-primary/50"
             >
               View Persona
               <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
@@ -303,16 +303,16 @@ export default async function AppHomePage() {
       </section>
 
       {/* Recent drafts and activity */}
-      <div className="mt-8 grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-2.5 sm:gap-3 lg:grid-cols-2">
         <section
           data-app-card
           aria-labelledby="drafts-heading"
           className={cardClassName}
         >
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <span
               aria-hidden="true"
-              className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-muted text-primary"
+              className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface-muted text-primary"
             >
               <FilePen className="size-5" />
             </span>
@@ -323,13 +323,13 @@ export default async function AppHomePage() {
               Recent drafts
             </h2>
           </div>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-2 text-sm leading-[1.5] text-muted-foreground">
             No drafts yet. Drafts you save from Create will appear here for
             review.
           </p>
           <Link
             href="/app/library"
-            className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-primary underline-offset-4 hover:underline"
+            className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-primary underline-offset-4 hover:underline"
           >
             Open Library
             <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
@@ -341,10 +341,10 @@ export default async function AppHomePage() {
           aria-labelledby="activity-heading"
           className={cardClassName}
         >
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <span
               aria-hidden="true"
-              className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-muted text-primary"
+              className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface-muted text-primary"
             >
               <Clock className="size-5" />
             </span>
@@ -355,7 +355,7 @@ export default async function AppHomePage() {
               Recent activity
             </h2>
           </div>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-2 text-sm leading-[1.5] text-muted-foreground">
             No recent activity yet. Approvals, schedules and publishing
             steps will be listed here.
           </p>
@@ -367,7 +367,7 @@ export default async function AppHomePage() {
         data-app-card
         id="platforms"
         aria-labelledby="platforms-heading"
-        className={`${cardClassName} mt-4 scroll-mt-24`}
+        className={`${cardClassName} scroll-mt-24`}
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -379,7 +379,7 @@ export default async function AppHomePage() {
               Profile when integrations are ready.
             </p>
           </div>
-          <span className="inline-flex shrink-0 items-center rounded-full border border-[rgba(15,10,40,0.12)] bg-background px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-muted-foreground dark:border-[rgba(255,255,255,0.16)]">
+          <span className="inline-flex shrink-0 items-center rounded-full border border-[rgba(15,10,40,0.12)] bg-background px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-muted-foreground">
             Not connected
           </span>
         </div>
@@ -391,7 +391,7 @@ export default async function AppHomePage() {
           {publishingPlatforms.map((platform) => (
             <li
               key={platform.name}
-              className={`${rowClassName} flex items-center gap-3 shadow-none`}
+              className={`${rowClassName} flex items-center gap-2.5 shadow-none`}
             >
               <span
                 aria-hidden="true"
@@ -421,7 +421,7 @@ export default async function AppHomePage() {
           {sourcePlatforms.map((platform) => (
             <li
               key={platform.name}
-              className={`${rowClassName} flex items-center gap-3 shadow-none`}
+              className={`${rowClassName} flex items-center gap-2.5 shadow-none`}
             >
               <span
                 aria-hidden="true"
@@ -446,7 +446,7 @@ export default async function AppHomePage() {
 
         <Link
           href="/app/profile"
-          className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-primary underline-offset-4 hover:underline"
+          className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-primary underline-offset-4 hover:underline"
         >
           <Library aria-hidden="true" className="size-4 shrink-0" />
           Manage connections in Profile

@@ -60,13 +60,13 @@ export function SiteFooter() {
   return (
     <footer className="mt-6 mb-6 overflow-x-clip sm:mt-8 sm:mb-10">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-8">
-        <div className="relative overflow-hidden rounded-3xl border border-[rgba(15,10,40,0.08)] bg-[#F5F4F8] shadow-none dark:border-[rgba(255,255,255,0.10)] dark:bg-[#14131D]">
+        <div className="relative overflow-hidden rounded-3xl border border-[rgba(15,10,40,0.08)] bg-[#F5F4F8] shadow-none">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 [background-image:repeating-linear-gradient(45deg,rgba(0,0,0,0.032)_1px,transparent_1px,transparent_26px),repeating-linear-gradient(-45deg,rgba(0,0,0,0.032)_1px,transparent_1px,transparent_26px)] [mask-image:linear-gradient(to_bottom,black,transparent_30%,transparent_70%,black)] dark:[background-image:repeating-linear-gradient(45deg,rgba(255,255,255,0.04)_1px,transparent_1px,transparent_26px),repeating-linear-gradient(-45deg,rgba(255,255,255,0.04)_1px,transparent_1px,transparent_26px)]"
+            className="pointer-events-none absolute inset-0 [background-image:repeating-linear-gradient(45deg,rgba(0,0,0,0.032)_1px,transparent_1px,transparent_26px),repeating-linear-gradient(-45deg,rgba(0,0,0,0.032)_1px,transparent_1px,transparent_26px)] [mask-image:linear-gradient(to_bottom,black,transparent_30%,transparent_70%,black)]"
           />
 
-          <div className="relative z-[1] flex flex-col gap-7 border-b border-black/[0.06] px-5 pt-8 pb-7 dark:border-white/10 sm:px-8 sm:pt-10 lg:px-10 lg:flex-row lg:items-start lg:justify-between">
+          <div className="relative z-[1] flex flex-col gap-7 border-b border-black/[0.06] px-5 pt-8 pb-7 sm:px-8 sm:pt-10 lg:px-10 lg:flex-row lg:items-start lg:justify-between">
             <div>
               <Link href="/" className="flex items-center gap-2" aria-label="PostKore home">
                 <span
@@ -91,7 +91,7 @@ export function SiteFooter() {
                 {trustChips.map((chip) => (
                   <span
                     key={chip}
-                    className="inline-flex items-center rounded-full border border-black/[0.06] bg-white px-2.5 py-1 text-[11px] font-medium shadow-none dark:border-white/10 dark:bg-[#2C2938]"
+                    className="inline-flex items-center rounded-full border border-black/[0.06] bg-white px-2.5 py-1 text-[11px] font-medium shadow-none"
                   >
                     {chip}
                   </span>
@@ -99,7 +99,7 @@ export function SiteFooter() {
               </div>
             </div>
 
-            <div className="w-full shrink-0 rounded-2xl border border-black/[0.06] bg-white p-4 shadow-none dark:border-white/10 dark:bg-[#2C2938] lg:w-80">
+            <div className="w-full shrink-0 rounded-2xl border border-black/[0.06] bg-white p-4 shadow-none lg:w-80">
               <p className="text-xs font-medium text-muted-foreground">
                 Start on your terms
               </p>
@@ -119,7 +119,7 @@ export function SiteFooter() {
                 </Link>
                 <Link
                   href="/#pricing"
-                  className="inline-flex h-9 cursor-pointer items-center rounded-full border border-black/10 px-4 text-sm font-medium whitespace-nowrap transition-colors duration-200 hover:border-primary/50 dark:border-white/15"
+                  className="inline-flex h-9 cursor-pointer items-center rounded-full border border-black/10 px-4 text-sm font-medium whitespace-nowrap transition-colors duration-200 hover:border-primary/50"
                 >
                   Pricing
                 </Link>
@@ -185,7 +185,7 @@ export function SiteFooter() {
           </nav>
 
           <div className="relative z-[1] px-5 pb-6 sm:px-8 lg:px-10">
-            <p className="rounded-2xl border border-black/[0.06] bg-white/60 px-4 py-3 text-xs leading-[1.55] text-muted-foreground dark:border-white/10 dark:bg-white/5">
+            <p className="rounded-2xl border border-black/[0.06] bg-white/60 px-4 py-3 text-xs leading-[1.55] text-muted-foreground">
               Available actions depend on each platform&apos;s current API,
               permissions, and account eligibility. Instagram Professional
               supports Business and Creator accounts. Facebook publishing
@@ -194,7 +194,7 @@ export function SiteFooter() {
             </p>
           </div>
 
-          <div className="relative z-[1] flex flex-col gap-3 border-t border-black/[0.06] px-5 pt-4 pb-2 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
+          <div className="relative z-[1] flex flex-col gap-3 border-t border-black/[0.06] px-5 pt-4 pb-2 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
             <p className="text-sm text-muted-foreground">
               © {year} PostKore. All rights reserved.
             </p>
@@ -203,7 +203,7 @@ export function SiteFooter() {
                 type="button"
                 onClick={handleBackToTop}
                 aria-label="Back to top"
-                className="grid size-8 cursor-pointer place-items-center rounded-full border border-black/[0.06] bg-white text-muted-foreground shadow-none transition-colors hover:border-primary/50 hover:text-primary dark:border-white/10 dark:bg-[#2C2938]"
+                className="grid size-8 cursor-pointer place-items-center rounded-full border border-black/[0.06] bg-white text-muted-foreground shadow-none transition-colors hover:border-primary/50 hover:text-primary"
               >
                 <ArrowUp aria-hidden="true" className="size-4 shrink-0" />
               </button>
@@ -212,7 +212,7 @@ export function SiteFooter() {
 
           <div
             aria-hidden="true"
-            className="pointer-events-none relative z-0 mt-3 -mb-[0.06em] overflow-hidden text-center text-[clamp(3.6rem,18vw,11rem)] leading-[0.78] font-bold tracking-[-0.04em] whitespace-nowrap text-[rgba(15,10,40,0.045)] select-none [mask-image:linear-gradient(to_bottom,rgba(0,0,0,1)_30%,rgba(0,0,0,0)_100%)] dark:text-[rgba(255,255,255,0.04)]"
+            className="pointer-events-none relative z-0 mt-3 -mb-[0.06em] overflow-hidden text-center text-[clamp(3.6rem,18vw,11rem)] leading-[0.78] font-bold tracking-[-0.04em] whitespace-nowrap text-[rgba(15,10,40,0.045)] select-none [mask-image:linear-gradient(to_bottom,rgba(0,0,0,1)_30%,rgba(0,0,0,0)_100%)]"
           >
             PostKore
           </div>

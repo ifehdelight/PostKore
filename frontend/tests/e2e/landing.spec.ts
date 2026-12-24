@@ -402,35 +402,20 @@ test.describe("footer", () => {
   });
 });
 
-test.describe("theme toggle (light default, persisted manual choice)", () => {
-  test("moon toggle flips themes, persists across reload, and flips back", async ({
-    page,
-  }) => {
+test.describe("light mode only", () => {
+  test("no theme toggle exists and the page stays light", async ({ page }) => {
     await page.goto("/");
-    await expect
-      .poll(() => page.evaluate(() => document.documentElement.className))
-      .not.toContain("dark");
-
-    const toggle = page
-      .getByRole("banner")
-      .getByRole("button", { name: "Switch to dark theme" });
-    await toggle.click();
-    await expect
-      .poll(() => page.evaluate(() => document.documentElement.className))
-      .toContain("dark");
-
-    await page.reload();
-    await expect
-      .poll(() => page.evaluate(() => document.documentElement.className))
-      .toContain("dark");
-
-    await page
-      .getByRole("banner")
-      .getByRole("button", { name: "Switch to light theme" })
-      .click();
-    await expect
-      .poll(() => page.evaluate(() => document.documentElement.className))
-      .not.toContain("dark");
+    await expect(
+      page.getByRole("button", { name: /Switch to/ }),
+    ).toHaveCount(0);
+    const scheme = await page.evaluate(
+      () => getComputedStyle(document.documentElement).colorScheme,
+    );
+    expect(scheme).toBe("light");
+    const themeAttr = await page.evaluate(() =>
+      document.documentElement.getAttribute("data-theme"),
+    );
+    expect(themeAttr).toBeNull();
   });
 });
 
