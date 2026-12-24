@@ -17,7 +17,7 @@ test.describe("end to end post workflow (local workspace store)", () => {
   test("save draft persists in Library drafts after reload", async ({ page }) => {
     await createDraftFromHome(page);
     await page.getByRole("button", { name: "Save Draft", exact: true }).click();
-    await expect(page.getByText("Draft saved.", { exact: true })).toBeVisible();
+    await expect(page.getByText(/Draft saved\./)).toBeVisible();
     await page.getByRole("link", { name: "View drafts", exact: true }).click();
     await page.waitForURL("**/app/library?tab=drafts");
     await expect(

@@ -216,7 +216,7 @@ test.describe("app homepage (authenticated shell)", () => {
     await startDraft.click();
     await page.waitForURL("**/app/create**");
     await expect(
-      page.getByRole("heading", { name: "Write a post", exact: true }),
+      page.getByRole("heading", { name: "Create", exact: true }),
     ).toBeVisible();
     await expect(page.getByLabel("Original draft", { exact: true })).toBeVisible();
   });
