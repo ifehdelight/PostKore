@@ -131,7 +131,7 @@ export default async function AppLayout({
 
         <main
           id="main-content"
-          className="flex-1 px-3 pt-4 pb-24 sm:px-4 sm:pb-28"
+          className="flex-1 px-3 pt-4 pb-28 sm:px-4 sm:pb-32"
         >
           {children}
         </main>

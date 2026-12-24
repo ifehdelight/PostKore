@@ -76,27 +76,33 @@ test.describe("app homepage (authenticated shell)", () => {
       page.getByRole("region", { name: "Greeting" }),
     ).toBeVisible();
     await expect(
-      page.getByText("Here is your workspace for today.", { exact: true }),
-    ).toBeVisible();
+      page.getByRole("link", { name: /Drop an idea for a post/ }),
+    ).toHaveAttribute("href", "/app/create");
     await expect(
       page.getByText(
         /(January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}/,
       ),
     ).toBeVisible();
-    // Account strip and glance grid show honest disconnected states.
+    // Account strip and Quick start show honest day-one states.
     await expect(
-      page.getByText("Connect accounts", { exact: true }),
+      page.getByText("Link your socials", { exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByText("No accounts linked yet", { exact: true }),
+      page.getByText("Tap to connect", { exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByText("Today at a glance", { exact: true }),
+      page.getByText("Quick start", { exact: true }),
     ).toBeVisible();
-    await expect(page.getByText("--", { exact: true })).toHaveCount(2);
     await expect(
-      page.getByText("Connect an account", { exact: true }),
-    ).toHaveCount(2);
+      page.getByText("Write a post", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("From a note or link", { exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText("--", { exact: true })).toHaveCount(0);
+    await expect(
+      page.getByText("0 waiting", { exact: true }),
+    ).toBeVisible();
     // The avatar lives in the mobile header (hidden at desktop widths).
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(
@@ -128,11 +134,12 @@ test.describe("app homepage (authenticated shell)", () => {
       page.getByText("Waiting for your approval", { exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByText("No posts waiting right now.", { exact: false }),
+      page.getByText("Drafts stay here until you review and approve them.", {
+        exact: true,
+      }),
     ).toBeVisible();
-    await expect(page.getByText("Not connected", { exact: true }).first()).toBeVisible();
     await expect(
-      page.getByText("Pages only, not personal profiles", { exact: true }),
+      page.getByText("GitHub, GitLab, Google Drive", { exact: true }),
     ).toBeVisible();
 
     const bodyText = await page.locator("body").innerText();
@@ -157,23 +164,24 @@ test.describe("app homepage (authenticated shell)", () => {
     await expect(startDraft).toBeVisible();
     await expect(startDraft).toHaveAttribute("href", "/app/create");
 
+    // Performance overview is gone; Up next and Voice & sources take over.
     await expect(
       page.getByText("Performance overview", { exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByText("Up next", { exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByText("Last updated: Not available yet", { exact: true }),
+      page.getByText("Nothing scheduled this week", { exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByText("Upcoming schedule", { exact: true }),
+      page.getByText("Voice & sources", { exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByText("AI Persona", { exact: true }),
+      page.getByText("Writing voice", { exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByText("Connected platforms and sources", { exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByText("Instagram Professional", { exact: true }),
+      page.getByText("Workspace sources", { exact: true }),
     ).toBeVisible();
     await expectFlatCards(page);
 
@@ -291,12 +299,12 @@ test.describe("app homepage (authenticated shell)", () => {
     await expect(dialog).toHaveCount(0);
     await expect(bell).toBeFocused();
 
-    // Outside click closes (the open panel covers the greeting and the
-    // approval card, so click the Performance card heading below it).
+    // Outside click closes (the open panel covers the greeting area, so
+    // click the approval heading further down the page).
     await bell.click();
     await expect(dialog).toBeVisible();
     await page
-      .getByRole("heading", { name: "Performance overview", exact: true })
+      .getByRole("heading", { name: "Waiting for your approval", exact: true })
       .click();
     await expect(dialog).toHaveCount(0);
 

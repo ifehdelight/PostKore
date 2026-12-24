@@ -1,5 +1,7 @@
 "use client";
 
+import { PenLine } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 function timeGreeting(hour: number): string {
@@ -35,12 +37,21 @@ export function AppGreeting({ username }: { username?: string | null }) {
       <p className="min-h-4 text-[11px] font-semibold tracking-[0.08em] text-primary uppercase">
         {dateLabel}
       </p>
-      <h1 className="mt-1.5 text-[1.75rem] leading-[1.15] font-bold tracking-tight sm:text-3xl">
+      <h1 className="mt-1 text-[1.7rem] leading-[1.15] font-bold tracking-tight sm:text-3xl">
         {greeting}
       </h1>
-      <p className="mt-1.5 text-sm leading-snug text-muted-foreground">
-        Here is your workspace for today.
-      </p>
+      <Link
+        href="/app/create"
+        className="mt-3 flex h-11 w-full items-center justify-between gap-2 rounded-full border border-black/10 bg-white px-4 text-left shadow-none transition-[border-color,transform] duration-150 hover:border-primary/40 active:scale-[0.99]"
+      >
+        <span className="truncate text-sm text-muted-foreground">
+          Drop an idea for a post...
+        </span>
+        <PenLine
+          aria-hidden="true"
+          className="size-[17px] shrink-0 text-primary/70"
+        />
+      </Link>
     </section>
   );
 }
