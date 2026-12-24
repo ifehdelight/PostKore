@@ -5,7 +5,7 @@ const DRAFT_TITLE = `Launch note ${UNIQUE}`;
 
 async function createDraftFromHome(page: import("@playwright/test").Page) {
   await page.goto("/app/home");
-  await page.getByRole("link", { name: "Write a post", exact: true }).click();
+  await page.getByRole("link", { name: /Write a post/ }).click();
   await page.waitForURL("**/app/create?mode=post");
   await page.getByLabel(/Title or label/).fill(DRAFT_TITLE);
   await page.getByLabel("Original draft", { exact: true }).fill(
@@ -30,7 +30,7 @@ test.describe("end to end post workflow (local workspace store)", () => {
     page,
   }) => {
     await page.goto("/app/home");
-    await page.getByRole("link", { name: "From a note or link", exact: true }).click();
+    await page.getByRole("link", { name: /From a note or link/ }).click();
     await page.waitForURL("**/app/create?mode=note");
     await page.getByLabel("Note or link", { exact: true }).fill(
       "Raw launch thought: we shipped the update.",
@@ -70,7 +70,7 @@ test.describe("end to end post workflow (local workspace store)", () => {
     await page.waitForURL("**/app/library?tab=pending**");
 
     await page.getByRole("button", { name: "Approve", exact: true }).click();
-    await expect(page.getByText("Approved", { exact: true }).first()).toBeVisible();
+    await expect(page.locator("#schedule-picker")).toBeVisible();
 
     // Schedule for tomorrow morning.
     const target = new Date(Date.now() + 24 * 60 * 60 * 1000);
