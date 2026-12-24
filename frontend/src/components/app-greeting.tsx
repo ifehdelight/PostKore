@@ -34,17 +34,24 @@ export function AppGreeting({ username }: { username?: string | null }) {
     <section
       data-app-card
       aria-label="Greeting"
-      className="app-card-arrive overflow-hidden rounded-2xl border border-[rgba(15,10,40,0.08)] bg-surface px-4 py-3.5 shadow-none sm:rounded-3xl"
+      // Tint sampled from the PostKore P app icon gradient (deep #3803a1
+      // through #7824e2 to highlight #e0a8fc), layered at soft opacity
+      // over white; border uses the average logo purple at 22%.
+      style={{
+        backgroundImage:
+          "linear-gradient(135deg, rgb(56 3 161 / 0.16) 0%, rgb(120 36 226 / 0.14) 55%, rgb(224 168 252 / 0.2) 100%)",
+      }}
+      className="app-card-arrive flex min-h-[170px] flex-col justify-between overflow-hidden rounded-2xl border border-[rgba(120,36,226,0.22)] bg-white p-5 shadow-none sm:min-h-[185px] sm:rounded-3xl"
     >
       <div className="flex items-baseline justify-between gap-2">
         <h1 className="text-lg leading-snug font-semibold tracking-tight">
           {greeting}
         </h1>
-        <span className="shrink-0 text-xs font-medium whitespace-nowrap text-muted-foreground">
+        <span className="shrink-0 text-xs font-medium whitespace-nowrap text-foreground/80">
           {dateLabel}
         </span>
       </div>
-      <p className="mt-1 text-sm leading-snug text-muted-foreground">
+      <p className="text-sm leading-snug text-foreground/80">
         Ready to plan your next post?
       </p>
     </section>

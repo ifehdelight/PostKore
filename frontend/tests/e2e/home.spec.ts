@@ -73,6 +73,9 @@ test.describe("app homepage (authenticated shell)", () => {
       }),
     ).toBeVisible();
     await expect(
+      page.getByRole("region", { name: "Greeting" }),
+    ).toBeVisible();
+    await expect(
       page.getByText("Ready to plan your next post?", { exact: true }),
     ).toBeVisible();
     await expect(
