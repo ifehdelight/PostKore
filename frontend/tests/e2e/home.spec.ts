@@ -218,7 +218,7 @@ test.describe("app homepage (authenticated shell)", () => {
     await expect(
       page.getByRole("heading", { name: "Create", exact: true }),
     ).toBeVisible();
-    await expect(page.getByLabel("Original draft", { exact: true })).toBeVisible();
+    await expect(page.getByLabel("Topic or idea", { exact: true })).toBeVisible();
   });
 
   test("sidebar navigates on desktop and bottom tabs navigate on mobile", async ({
