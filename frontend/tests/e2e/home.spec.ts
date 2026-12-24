@@ -183,6 +183,24 @@ test.describe("app homepage (authenticated shell)", () => {
     await expect(
       page.getByText("Workspace sources", { exact: true }),
     ).toBeVisible();
+    // Analytics day-one state: decorative chart, connect callout, muted toggle.
+    await expect(
+      page.getByText("Analytics", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Connect an account to unlock your chart", {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Link socials", exact: true }),
+    ).toHaveAttribute("href", "/app/profile");
+    await expect(
+      page.getByRole("button", { name: "7D", exact: true }),
+    ).toBeDisabled();
+    await expect(
+      page.getByRole("button", { name: "30D", exact: true }),
+    ).toBeDisabled();
     await expectFlatCards(page);
 
     await startDraft.click();

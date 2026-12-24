@@ -13,6 +13,7 @@ import {
   SquarePen,
 } from "lucide-react";
 import Link from "next/link";
+import { AppAnalytics } from "@/components/app-analytics";
 import { AppGreeting } from "@/components/app-greeting";
 import { AppWeekStrip } from "@/components/app-week-strip";
 import { getCurrentUser } from "@/lib/auth";
@@ -286,6 +287,8 @@ export default async function AppHomePage() {
       </section>
 
       <AppWeekStrip />
+
+      <AppAnalytics connectedCount={connectedAccountCount} />
 
       {/* Voice and sources */}
       <section aria-labelledby="voice-heading" className="mt-5">
