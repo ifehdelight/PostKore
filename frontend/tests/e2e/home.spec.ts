@@ -266,12 +266,12 @@ test.describe("app homepage (authenticated shell)", () => {
     await expect(dialog).toHaveCount(0);
     await expect(bell).toBeFocused();
 
-    // Outside click closes (the open panel covers the greeting, so click
-    // the approval card heading below it).
+    // Outside click closes (the open panel covers the greeting and the
+    // approval card, so click the Performance card heading below it).
     await bell.click();
     await expect(dialog).toBeVisible();
     await page
-      .getByRole("heading", { name: "Waiting for your approval", exact: true })
+      .getByRole("heading", { name: "Performance overview", exact: true })
       .click();
     await expect(dialog).toHaveCount(0);
 
