@@ -1,12 +1,23 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import {
+  getServerWorkspaceSnapshot,
+  getWorkspaceSnapshot,
   hydrateWorkspace,
   loadLocalWorkspace,
   setWorkspacePersister,
+  subscribeWorkspace,
   type WorkspaceState,
 } from "@/lib/workspace";
+
+export function useWorkspaceState(): WorkspaceState {
+  return useSyncExternalStore(
+    subscribeWorkspace,
+    getWorkspaceSnapshot,
+    getServerWorkspaceSnapshot,
+  );
+}
 
 // Bridges the shared client store to persistence:
 // - Signed-in sessions hydrate from the server workspace passed by the app

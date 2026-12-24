@@ -6,8 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import {
   markAllNotificationsRead,
   markNotificationRead,
-  useWorkspaceState,
 } from "@/lib/workspace";
+import { useWorkspaceState } from "@/components/workspace-provider";
 
 export function NotificationBell() {
   const state = useWorkspaceState();

@@ -3,10 +3,8 @@
 import { ArrowRight, CalendarDays, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import {
-  localDateKey,
-  useWorkspaceState,
-} from "@/lib/workspace";
+import { localDateKey } from "@/lib/workspace";
+import { useWorkspaceState } from "@/components/workspace-provider";
 
 type WeekDay = {
   letter: string;
@@ -17,6 +15,12 @@ type WeekDay = {
 };
 
 const WEEKDAY_LETTERS = ["M", "T", "W", "T", "F", "S", "S"] as const;
+
+function keyOfLocalDate(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
 
 function mondayOf(date: Date): Date {
   const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -57,7 +61,7 @@ export function AppWeekStrip() {
       WEEKDAY_LETTERS.map((letter, index) => {
         const date = new Date(monday);
         date.setDate(monday.getDate() + index);
-        const key = localDateKey(date.toISOString());
+        const key = keyOfLocalDate(date);
         return {
           letter,
           dayNumber: date.getDate(),

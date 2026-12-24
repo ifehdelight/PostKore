@@ -3,10 +3,8 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import {
-  connectedSocialCount,
-  useWorkspaceState,
-} from "@/lib/workspace";
+import { connectedSocialCount } from "@/lib/workspace";
+import { useWorkspaceState } from "@/components/workspace-provider";
 
 type RangeKey = "7D" | "30D";
 type MetricKey = "views" | "likes";

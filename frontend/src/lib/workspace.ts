@@ -1,5 +1,3 @@
-import { useSyncExternalStore } from "react";
-
 // Shared PostKore workspace state (posts, notifications, writing voice,
 // connections). One store backs every /app/* screen:
 // - Signed-in sessions hydrate from and persist to the authenticated API
@@ -236,23 +234,19 @@ function notify() {
   for (const listener of listeners) listener();
 }
 
-function subscribe(listener: () => void): () => void {
+export function subscribeWorkspace(listener: () => void): () => void {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
   };
 }
 
-function getSnapshot(): WorkspaceState {
+export function getWorkspaceSnapshot(): WorkspaceState {
   return cachedState;
 }
 
-function getServerSnapshot(): WorkspaceState {
+export function getServerWorkspaceSnapshot(): WorkspaceState {
   return EMPTY_WORKSPACE;
-}
-
-export function useWorkspaceState(): WorkspaceState {
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 
 export function loadLocalWorkspace(): WorkspaceState {

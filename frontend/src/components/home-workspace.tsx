@@ -21,10 +21,9 @@ import {
 } from "@/components/platform-icons";
 import {
   connectedSocialCount,
-  PLATFORM_IDS,
   PLATFORM_LABELS,
-  useWorkspaceState,
 } from "@/lib/workspace";
+import { useWorkspaceState } from "@/components/workspace-provider";
 
 const stripPlatforms = [
   { id: "x", Icon: XIcon },

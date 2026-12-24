@@ -183,24 +183,34 @@ test.describe("app homepage (authenticated shell)", () => {
     await expect(
       page.getByText("Workspace sources", { exact: true }),
     ).toBeVisible();
-    // Analytics day-one state: decorative chart, connect callout, muted toggle.
+    // Analytics day-one state: decorative chart, connect callout, live toggle.
     await expect(
       page.getByText("Analytics", { exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByText("Connect an account to unlock your chart", {
+      page.getByText("Connect an account to unlock your 7-day chart", {
         exact: true,
       }),
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Link socials", exact: true }),
-    ).toHaveAttribute("href", "/app/profile");
+    ).toHaveAttribute("href", "/app/profile#socials");
+    const range7 = page.getByRole("button", { name: "7D", exact: true });
+    const range30 = page.getByRole("button", { name: "30D", exact: true });
+    await expect(range7).toBeEnabled();
+    await expect(range30).toBeEnabled();
+    await expect(range7).toHaveAttribute("aria-pressed", "true");
+    await range30.click();
+    await expect(range30).toHaveAttribute("aria-pressed", "true");
     await expect(
-      page.getByRole("button", { name: "7D", exact: true }),
-    ).toBeDisabled();
-    await expect(
-      page.getByRole("button", { name: "30D", exact: true }),
-    ).toBeDisabled();
+      page.getByText("Connect an account to unlock your 30-day chart", {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(page.getByText("30-day preview", { exact: true })).toBeVisible();
+    await range7.click();
+    await expect(range7).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText("7-day preview", { exact: true })).toBeVisible();
     await expectFlatCards(page);
 
     await startDraft.click();
