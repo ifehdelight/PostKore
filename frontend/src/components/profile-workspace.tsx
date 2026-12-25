@@ -1,6 +1,15 @@
 "use client";
 
-import { FolderGit2, LogOut, RotateCcw, Save, Sparkles, X } from "lucide-react";
+import {
+  ChevronDown,
+  FolderGit2,
+  LogOut,
+  RotateCcw,
+  Save,
+  Sparkles,
+  User,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -14,55 +23,74 @@ import {
   XIcon,
 } from "@/components/platform-icons";
 import {
+  PLATFORM_IDS,
+  SOURCE_IDS,
   resetWritingVoice,
   saveWritingVoice,
+  type PlatformId,
+  type SourceId,
   type WritingVoice,
 } from "@/lib/workspace";
 import { useWorkspaceState } from "@/components/workspace-provider";
 
-const SOCIAL_ROWS = [
-  { id: "x", name: "X", note: "Posts and multi-post threads", Icon: XIcon },
+const SOCIAL_ROWS: Array<{
+  id: PlatformId;
+  name: string;
+  subline: string;
+  Icon: typeof XIcon;
+}> = [
+  { id: "x", name: "X", subline: "Posts and threads", Icon: XIcon },
   {
     id: "instagram",
-    name: "Instagram Professional",
-    note: "Business and Creator accounts",
+    name: "Instagram Pro",
+    subline: "Business and Creator",
     Icon: InstagramIcon,
   },
   {
     id: "linkedin",
     name: "LinkedIn",
-    note: "Text, image and link posts",
+    subline: "Text, images, and links",
     Icon: LinkedInIcon,
   },
   {
     id: "facebook",
     name: "Facebook Pages",
-    note: "Pages only, not personal profiles",
+    subline: "Pages only, not personal",
     Icon: FacebookIcon,
   },
-  { id: "threads", name: "Threads", note: "Text sequences and media", Icon: ThreadsIcon },
-] as const;
+  {
+    id: "threads",
+    name: "Threads",
+    subline: "Text, images, and video",
+    Icon: ThreadsIcon,
+  },
+];
 
-const SOURCE_ROWS = [
+const SOURCE_ROWS: Array<{
+  id: SourceId;
+  name: string;
+  subline: string;
+  Icon: typeof GitHubIcon;
+}> = [
   {
     id: "github",
     name: "GitHub",
-    note: "Read only ideas from your projects",
+    subline: "Read-only repo ideas",
     Icon: GitHubIcon,
   },
   {
     id: "gitlab",
     name: "GitLab",
-    note: "Read only ideas from your projects",
+    subline: "Read-only project ideas",
     Icon: GitLabIcon,
   },
   {
     id: "google-drive",
     name: "Google Drive",
-    note: "Import media into your Library",
+    subline: "Copy media into PostKore",
     Icon: GoogleDriveIcon,
   },
-] as const;
+];
 
 const PERSONA_CATEGORIES = [
   "Identity and Background",
@@ -75,6 +103,23 @@ const PERSONA_CATEGORIES = [
 
 const inputClassName =
   "w-full rounded-xl border border-black/[0.10] bg-white px-3.5 py-2.5 text-base shadow-none outline-none placeholder:text-muted-foreground focus-visible:border-primary/60 focus-visible:ring-2 focus-visible:ring-primary/25 sm:text-sm";
+
+const connectPillClassName =
+  "inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full border border-black/[0.12] bg-white px-3.5 text-xs font-semibold whitespace-nowrap text-gray-900 shadow-none transition hover:border-purple-200 hover:bg-purple-50 hover:text-purple-700 active:scale-[0.98]";
+
+function StatusLine({ connected }: { connected: boolean }) {
+  return (
+    <span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-muted-foreground">
+      <span
+        aria-hidden="true"
+        className={`size-1.5 shrink-0 rounded-full ${
+          connected ? "bg-emerald-500" : "bg-black/25"
+        }`}
+      />
+      {connected ? "Connected" : "Not connected"}
+    </span>
+  );
+}
 
 function SetupDialog({
   title,
@@ -190,96 +235,150 @@ export function ProfileWorkspace({
     setSaveNotice("Voice memory reset.");
   }
 
+  const hasVoice =
+    tone.trim() !== "" || notes.trim() !== "" || avoid.trim() !== "";
+  const connectedSocials = PLATFORM_IDS.filter(
+    (id) => state.connections[id],
+  ).length;
+  const connectedSources = SOURCE_IDS.filter(
+    (id) => state.connections[id],
+  ).length;
+
   return (
     <div className="mx-auto w-full max-w-6xl">
-      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-        Profile
-      </h1>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-        Your account, connected socials, writing voice, and workspace
-        sources.
-      </p>
+      <div className="pt-3 pb-2">
+        <h1 className="text-2xl font-bold tracking-tight">Profile</h1>
+        <p className="mt-0.5 text-sm text-muted-foreground">
+          Account, linked channels, and writing voice.
+        </p>
+        <nav
+          aria-label="Profile sections"
+          className="mt-2.5 grid grid-cols-3 gap-1 rounded-2xl border border-black/[0.08] bg-white p-1 shadow-none"
+        >
+          {(
+            [
+              { label: "Socials", href: "#socials" },
+              { label: "Voice", href: "#voice" },
+              { label: "Sources", href: "#sources" },
+            ] as const
+          ).map((entry) => (
+            <Link
+              key={entry.href}
+              href={entry.href}
+              className="rounded-xl px-2 py-1.5 text-center text-xs font-semibold whitespace-nowrap text-foreground/80 shadow-none transition-colors hover:bg-purple-50 hover:text-purple-700"
+            >
+              {entry.label}
+            </Link>
+          ))}
+        </nav>
+      </div>
 
       {/* Account */}
       <section
         data-app-card
         id="connected-accounts"
-        aria-labelledby="account-heading"
-        className="mt-5 scroll-mt-20 rounded-2xl border border-black/[0.08] bg-white p-4 shadow-none sm:rounded-3xl"
+        aria-label="Account"
+        className="mt-3 flex scroll-mt-20 items-center gap-3 rounded-2xl border border-black/[0.08] bg-white p-3.5 shadow-none"
       >
-        <h2 id="account-heading" className="text-base font-semibold">
-          Account
-        </h2>
-        {email ? (
-          <>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {username ? `@${username}` : "Signed in"} · {email}
-            </p>
-            <form action="/api/auth/logout" method="post" className="mt-3">
-              <button
-                type="submit"
-                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-black/[0.12] bg-white px-4 text-sm font-semibold whitespace-nowrap shadow-none transition-colors hover:border-primary/50"
-              >
-                <LogOut aria-hidden="true" className="size-4 shrink-0" />
-                Log out
-              </button>
-            </form>
-          </>
-        ) : (
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Account signup paused.{" "}
-            <Link
-              href="/signup"
-              className="font-semibold text-primary underline-offset-4 hover:underline"
-            >
-              Go to sign up
-            </Link>{" "}
-            to return when it is ready.
+        <span
+          aria-hidden="true"
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-surface-accent text-primary shadow-none"
+        >
+          {username ? (
+            <span className="text-base font-bold">
+              {username.charAt(0).toUpperCase()}
+            </span>
+          ) : (
+            <User className="size-5" />
+          )}
+        </span>
+        <span className="min-w-0 flex-1">
+          <h2 className="truncate text-sm font-semibold">
+            {email ? (username ? `@${username}` : email) : "Workspace preview"}
+          </h2>
+          <p className="truncate text-xs text-muted-foreground">
+            {email
+              ? `Signed in as ${email}`
+              : "Account signup is paused right now."}
           </p>
+        </span>
+        {email ? (
+          <form action="/api/auth/logout" method="post" className="shrink-0">
+            <button
+              type="submit"
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-black/[0.12] bg-white px-3 text-xs font-semibold whitespace-nowrap shadow-none transition-colors hover:border-primary/50"
+            >
+              <LogOut aria-hidden="true" className="size-3.5 shrink-0" />
+              Log out
+            </button>
+          </form>
+        ) : (
+          <Link
+            href="/signup"
+            className="inline-flex h-8 shrink-0 items-center rounded-full border border-black/[0.12] bg-white px-3 text-xs font-semibold whitespace-nowrap shadow-none transition-colors hover:border-primary/50"
+          >
+            Sign up
+          </Link>
         )}
       </section>
 
       {/* Socials */}
-      <section aria-labelledby="socials-heading" className="mt-6 scroll-mt-20" id="socials">
-        <h2 id="socials-heading" className="text-base font-semibold tracking-tight">
-          Social accounts
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Connect a channel before PostKore can plan posts for it.
+      <section
+        aria-labelledby="socials-heading"
+        className="mt-5 scroll-mt-20"
+        id="socials"
+      >
+        <div className="mb-1 flex items-center justify-between gap-2">
+          <h2
+            id="socials-heading"
+            className="text-base font-semibold tracking-tight"
+          >
+            Social accounts
+          </h2>
+          <span className="shrink-0 rounded-full border border-black/[0.08] bg-white px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-muted-foreground tabular-nums shadow-none">
+            {connectedSocials} of 5 linked
+          </span>
+        </div>
+        <p className="mb-2.5 text-xs text-muted-foreground sm:text-sm">
+          Link accounts to auto-publish and sync analytics.
         </p>
-        <ul className="mt-3 space-y-2" >
+        <div
+          data-app-card
+          className="divide-y divide-black/[0.08] overflow-hidden rounded-2xl border border-black/[0.08] bg-white shadow-none"
+        >
           {SOCIAL_ROWS.map((row) => {
             const connected = state.connections[row.id];
             return (
-              <li
-                key={row.id}
-                data-app-card
-                className="flex items-center gap-3 rounded-2xl border border-black/[0.08] bg-white px-3.5 py-3 shadow-none"
-              >
+              <div key={row.id} className="flex items-center gap-3 px-3.5 py-3">
                 <span
                   aria-hidden="true"
-                  className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-muted"
+                  className="grid size-[38px] shrink-0 place-items-center rounded-full border border-black/[0.08] bg-white shadow-none"
                 >
                   <row.Icon className="size-5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold">
+                  <span className="block text-sm font-semibold text-gray-900">
                     {row.name}
                   </span>
-                  <span className="block truncate text-xs text-muted-foreground">
-                    {row.note}
+                  <span className="block text-xs text-muted-foreground">
+                    {row.subline}
                   </span>
+                  <StatusLine connected={connected} />
                 </span>
-                <span
-                  className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap ${
-                    connected
-                      ? "bg-emerald-50 text-emerald-700"
-                      : "bg-surface-muted text-muted-foreground"
-                  }`}
-                >
-                  {connected ? "Connected" : "Not connected"}
-                </span>
-                {!connected && (
+                {connected ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSetupDialog({
+                        title: `Manage ${row.name}`,
+                        body: `${row.name} is connected. Connection management will appear here once platform setup is configured.`,
+                      })
+                    }
+                    className="inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full bg-emerald-50 px-3.5 text-xs font-semibold whitespace-nowrap text-emerald-700 shadow-none transition active:scale-[0.98]"
+                  >
+                    Manage
+                  </button>
+                ) : (
                   <button
                     type="button"
                     onClick={() =>
@@ -288,31 +387,52 @@ export function ProfileWorkspace({
                         body: `${row.name} posting is not connected in this build yet. Official platform connection setup will appear here once it is configured.`,
                       })
                     }
-                    className="shrink-0 cursor-pointer rounded-full bg-primary px-3.5 py-2 text-xs font-semibold whitespace-nowrap text-primary-foreground shadow-none transition-colors hover:bg-primary-hover"
+                    className={connectPillClassName}
                   >
                     Connect
                   </button>
                 )}
-              </li>
+              </div>
             );
           })}
-        </ul>
+        </div>
       </section>
 
       {/* Writing voice */}
-      <section aria-labelledby="voice-heading" className="mt-6 scroll-mt-20" id="voice">
-        <h2 id="voice-heading" className="flex items-center gap-2 text-base font-semibold tracking-tight">
-          <Sparkles aria-hidden="true" className="size-4 shrink-0 text-primary" />
-          Writing voice
-        </h2>
-        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          These notes shape future drafts. You can inspect, edit, or reset
-          them any time. Resetting never deletes posts, drafts, or media.
+      <section
+        aria-labelledby="voice-heading"
+        className="mt-5 scroll-mt-20"
+        id="voice"
+      >
+        <div className="mb-1 flex items-center justify-between gap-2">
+          <h2
+            id="voice-heading"
+            className="flex items-center gap-1.5 text-base font-semibold tracking-tight"
+          >
+            <Sparkles
+              aria-hidden="true"
+              className="size-[17px] shrink-0 text-primary"
+            />
+            Writing voice
+          </h2>
+          <span
+            className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap shadow-none ${
+              hasVoice
+                ? "bg-surface-accent text-primary"
+                : "border border-black/[0.08] bg-white text-muted-foreground"
+            }`}
+          >
+            {hasVoice ? "Saved" : "Empty"}
+          </span>
+        </div>
+        <p className="mb-2.5 text-xs text-muted-foreground sm:text-sm">
+          Shapes future drafts. Resetting never deletes posts, drafts, or
+          media.
         </p>
 
         <form
-          className="mt-3 space-y-4 rounded-2xl border border-black/[0.08] bg-white p-4 shadow-none sm:rounded-3xl"
           data-app-card
+          className="space-y-3.5 rounded-2xl border border-black/[0.08] bg-white p-4 shadow-none"
           onSubmit={(event) => event.preventDefault()}
         >
           <div>
@@ -338,7 +458,7 @@ export function ProfileWorkspace({
               onChange={(event) => setNotes(event.target.value)}
               rows={4}
               placeholder="How you like posts to sound..."
-              className={`${inputClassName} mt-1.5 resize-y`}
+              className={`${inputClassName} mt-1.5 resize-none`}
             />
           </div>
           <div>
@@ -351,110 +471,144 @@ export function ProfileWorkspace({
               onChange={(event) => setAvoid(event.target.value)}
               rows={2}
               placeholder="Phrases that never sound like you..."
-              className={`${inputClassName} mt-1.5 resize-y`}
+              className={`${inputClassName} mt-1.5 resize-none`}
             />
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
+
+          <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
               onClick={handleSaveVoice}
-              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold whitespace-nowrap text-primary-foreground shadow-none transition-colors hover:bg-primary-hover"
+              className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold whitespace-nowrap text-primary-foreground shadow-none transition-colors hover:bg-primary-hover"
             >
               <Save aria-hidden="true" className="size-4 shrink-0" />
               Save voice
             </button>
             {confirmingReset ? (
-              <>
-                <span className="text-sm font-medium text-[#B42332]">
-                  Reset saved voice memory?
-                </span>
-                <button
-                  type="button"
-                  onClick={handleResetVoice}
-                  className="inline-flex h-10 cursor-pointer items-center rounded-full bg-[#B42332] px-4 text-sm font-semibold whitespace-nowrap text-white shadow-none"
-                >
-                  Confirm reset
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmingReset(false)}
-                  className="inline-flex h-10 cursor-pointer items-center rounded-full border border-black/[0.12] bg-white px-4 text-sm font-medium whitespace-nowrap shadow-none"
-                >
-                  Keep it
-                </button>
-              </>
+              <button
+                type="button"
+                onClick={handleResetVoice}
+                className="inline-flex h-10 cursor-pointer items-center justify-center rounded-full bg-[#B42332] px-4 text-sm font-semibold whitespace-nowrap text-white shadow-none"
+              >
+                Confirm reset
+              </button>
             ) : (
               <button
                 type="button"
                 onClick={() => setConfirmingReset(true)}
-                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-black/[0.12] bg-white px-4 text-sm font-medium whitespace-nowrap shadow-none transition-colors hover:border-primary/50"
+                className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full border border-black/[0.12] bg-white px-4 text-sm font-medium whitespace-nowrap shadow-none transition-colors hover:border-primary/50"
               >
                 <RotateCcw aria-hidden="true" className="size-4 shrink-0" />
                 Reset memory
               </button>
             )}
-            {saveNotice && (
-              <p className="text-sm text-muted-foreground" role="status">
-                {saveNotice}
-              </p>
-            )}
           </div>
-          <ul className="flex flex-wrap gap-1.5 pt-1">
-            {PERSONA_CATEGORIES.map((category) => (
-              <li
-                key={category}
-                className="rounded-full bg-surface-muted px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-muted-foreground"
+          {confirmingReset && (
+            <p className="text-sm font-medium text-[#B42332]">
+              Reset saved voice memory?{" "}
+              <button
+                type="button"
+                onClick={() => setConfirmingReset(false)}
+                className="cursor-pointer font-semibold whitespace-nowrap underline-offset-4 hover:underline"
               >
-                {category}
-              </li>
-            ))}
-          </ul>
+                Keep it
+              </button>
+            </p>
+          )}
+          {saveNotice && (
+            <p className="text-sm text-muted-foreground" role="status">
+              {saveNotice}
+            </p>
+          )}
+
+          <details className="group border-t border-black/[0.08] pt-3">
+            <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium [&::-webkit-details-marker]:hidden">
+              <span>Memory categories (6)</span>
+              <ChevronDown
+                aria-hidden="true"
+                className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
+              />
+            </summary>
+            <ul className="mt-2.5 grid grid-cols-2 gap-1.5">
+              {PERSONA_CATEGORIES.map((category) => (
+                <li
+                  key={category}
+                  className="rounded-lg bg-surface-muted px-2.5 py-2 text-xs font-medium text-muted-foreground"
+                >
+                  {category}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2.5 text-xs leading-snug text-muted-foreground">
+              Automatic learning suggestions will be listed here with
+              source, confidence, and last updated date once enabled.
+            </p>
+          </details>
         </form>
       </section>
 
       {/* Workspace sources */}
-      <section aria-labelledby="sources-heading" className="mt-6 scroll-mt-20" id="sources">
-        <h2 id="sources-heading" className="flex items-center gap-2 text-base font-semibold tracking-tight">
-          <FolderGit2 aria-hidden="true" className="size-4 shrink-0 text-primary" />
-          Workspace sources
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Optional read only sources for post ideas. They never publish or
-          change anything in your projects.
+      <section
+        aria-labelledby="sources-heading"
+        className="mt-5 scroll-mt-20"
+        id="sources"
+      >
+        <div className="mb-1 flex items-center justify-between gap-2">
+          <h2
+            id="sources-heading"
+            className="flex items-center gap-1.5 text-base font-semibold tracking-tight"
+          >
+            <FolderGit2
+              aria-hidden="true"
+              className="size-[17px] shrink-0 text-primary"
+            />
+            Workspace sources
+          </h2>
+          <span className="shrink-0 rounded-full border border-black/[0.08] bg-white px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-muted-foreground tabular-nums shadow-none">
+            {connectedSources} of 3 linked
+          </span>
+        </div>
+        <p className="mb-2.5 text-xs text-muted-foreground sm:text-sm">
+          Optional read-only sources for ideas and media. They never publish
+          or edit your projects.
         </p>
-        <ul className="mt-3 space-y-2">
+        <div
+          data-app-card
+          className="divide-y divide-black/[0.08] overflow-hidden rounded-2xl border border-black/[0.08] bg-white shadow-none"
+        >
           {SOURCE_ROWS.map((row) => {
             const connected = state.connections[row.id];
             return (
-              <li
-                key={row.id}
-                data-app-card
-                className="flex items-center gap-3 rounded-2xl border border-black/[0.08] bg-white px-3.5 py-3 shadow-none"
-              >
+              <div key={row.id} className="flex items-center gap-3 px-3.5 py-3">
                 <span
                   aria-hidden="true"
-                  className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-muted"
+                  className="grid size-[38px] shrink-0 place-items-center rounded-full border border-black/[0.08] bg-white shadow-none"
                 >
                   <row.Icon className="size-5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold">
+                  <span className="block text-sm font-semibold text-gray-900">
                     {row.name}
                   </span>
-                  <span className="block truncate text-xs text-muted-foreground">
-                    {row.note}
+                  <span className="block text-xs text-muted-foreground">
+                    {row.subline}
                   </span>
+                  <StatusLine connected={connected} />
                 </span>
-                <span
-                  className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap ${
-                    connected
-                      ? "bg-emerald-50 text-emerald-700"
-                      : "bg-surface-muted text-muted-foreground"
-                  }`}
-                >
-                  {connected ? "Connected" : "Not connected"}
-                </span>
-                {!connected && (
+                {connected ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSetupDialog({
+                        title: `Manage ${row.name}`,
+                        body: `${row.name} is connected. Connection management will appear here once source setup is configured.`,
+                      })
+                    }
+                    className="inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full bg-emerald-50 px-3.5 text-xs font-semibold whitespace-nowrap text-emerald-700 shadow-none transition active:scale-[0.98]"
+                  >
+                    Manage
+                  </button>
+                ) : (
                   <button
                     type="button"
                     onClick={() =>
@@ -463,15 +617,15 @@ export function ProfileWorkspace({
                         body: `${row.name} import is not connected in this build yet. Source setup will appear here once it is configured.`,
                       })
                     }
-                    className="shrink-0 cursor-pointer rounded-full bg-primary px-3.5 py-2 text-xs font-semibold whitespace-nowrap text-primary-foreground shadow-none transition-colors hover:bg-primary-hover"
+                    className={connectPillClassName}
                   >
                     Connect
                   </button>
                 )}
-              </li>
+              </div>
             );
           })}
-        </ul>
+        </div>
       </section>
 
       {setupDialog && (
