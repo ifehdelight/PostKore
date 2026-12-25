@@ -231,12 +231,10 @@ function MemoryRow({
       {showEvidence && (
         <div className="mt-2 rounded-lg bg-surface-muted px-3 py-2 text-xs leading-snug text-muted-foreground">
           <p>
-            Source: {memory.sourceType} · Confidence: {memory.confidence} ·
-            Confirmed: {memory.confirmed ? "yes" : "no"}
+            Source: {memory.source} · Confidence: {memory.confidence}
           </p>
           <p className="mt-0.5">
-            Created {formatMemoryDate(memory.createdAt)} · Updated{" "}
-            {formatMemoryDate(memory.updatedAt)}
+            Last updated {formatMemoryDate(memory.updatedAt)}
           </p>
           {memory.evidence && <p className="mt-0.5">Evidence: {memory.evidence}</p>}
         </div>
@@ -604,7 +602,7 @@ export function ProfileWorkspace({
                   {field.multiline ? (
                     <textarea
                       id={inputId}
-                      value={brand[field.key]}
+                      value={brand[field.key] as string}
                       onChange={(event) =>
                         setBrand((current) => ({
                           ...current,
@@ -619,7 +617,7 @@ export function ProfileWorkspace({
                     <input
                       id={inputId}
                       type="text"
-                      value={brand[field.key]}
+                      value={brand[field.key] as string}
                       onChange={(event) =>
                         setBrand((current) => ({
                           ...current,
@@ -945,7 +943,7 @@ export function ProfileWorkspace({
                     category: memoryCategory,
                     text: memoryText.trim(),
                     sourceType: "explicit",
-                    confidence: "high",
+                    confidence: "Confirmed",
                     evidence: memoryEvidence.trim() || undefined,
                   });
                   setMemoryText("");

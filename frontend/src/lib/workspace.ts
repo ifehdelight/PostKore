@@ -138,7 +138,8 @@ export interface WritingVoice {
   avoid: string;
 }
 
-// Docs/12 ADR-029 Brand Profile fields (all optional).
+// Docs/12 ADR-029 Brand Profile fields (all optional). The flat legacy
+// fields stay for saved stores; the grouped ADR fields alias them.
 export interface BrandProfile {
   name: string;
   description: string;
@@ -152,6 +153,13 @@ export interface BrandProfile {
   callsToAction: string;
   avoidWords: string;
   instructions: string;
+  brandName: string;
+  identitySummary: string;
+  brandVoice: string;
+  targetAudience: string;
+  platformPreferences: Partial<Record<PlatformId, string>>;
+  referenceResources: BrandReferenceResource[];
+  writingExamples: BrandWritingExample[];
 }
 
 export const PERSONA_CATEGORIES = [
@@ -165,18 +173,29 @@ export const PERSONA_CATEGORIES = [
 
 export type PersonaCategory = (typeof PERSONA_CATEGORIES)[number];
 
-// Docs/06 §7: every learned memory carries source type, confidence,
-// timestamps, concise evidence, and confirmation state.
+// Docs/06 §7 + docs/05 §8.9: every memory carries its source, confidence,
+// and last-updated date. `source` albums user-added / user-edited / learned.
 export interface PersonaMemory {
   id: string;
   category: PersonaCategory;
   text: string;
-  sourceType: "explicit" | "observed" | "inferred";
-  confidence: "high" | "medium" | "low";
+  source: "user_added" | "user_edited" | "learned";
+  confidence: "Confirmed" | "High" | "Medium" | "Low";
   evidence: string;
-  confirmed: boolean;
-  createdAt: string;
   updatedAt: string;
+  // Legacy fields kept readable for previously saved stores.
+  sourceType?: "explicit" | "observed" | "inferred";
+  createdAt?: string;
+  confirmed?: boolean;
+}
+
+export interface PersonaSuggestion {
+  id: string;
+  category: PersonaCategory;
+  text: string;
+  source: string;
+  confidence: "High" | "Medium" | "Low";
+  createdAt: string;
 }
 
 // Docs/05 §8.9 learning consent (Personal and Collective are separate).
@@ -192,15 +211,55 @@ export interface ConnectionMeta {
   requiresReconnection?: boolean;
 }
 
+export interface BrandReferenceResource {
+  id: string;
+  label: string;
+  value: string;
+  addedAt: string;
+}
+
+export interface BrandWritingExample {
+  id: string;
+  title: string;
+  text: string;
+  addedAt: string;
+}
+
+// Docs/05 §8.9 persona shape: quick voice fields plus memories and
+// (strictly empty-seeded) uncertain suggestions awaiting review.
+export interface PersonaState {
+  toneStyle: string;
+  writingNotes: string;
+  avoidPhrases: string;
+  suggestions: PersonaSuggestion[];
+  updatedAt: string | null;
+}
+
+export interface PersonalInfo {
+  displayName: string;
+  handle: string;
+  bio: string;
+  updatedAt: string | null;
+}
+
+export interface NotificationPrefs {
+  approvalReminders: boolean;
+  scheduleUpdates: boolean;
+  accountAlerts: boolean;
+}
+
 export type ConnectionMap = Record<PlatformId | SourceId, boolean>;
 
 export interface WorkspaceState {
   posts: WorkspacePost[];
   notifications: WorkspaceNotification[];
   voice: WritingVoice;
+  personalInfo: PersonalInfo;
   brandProfile: BrandProfile;
   memories: PersonaMemory[];
+  persona: PersonaState;
   learningConsent: LearningConsent;
+  notificationPrefs: NotificationPrefs;
   connectionMeta: Partial<Record<string, ConnectionMeta>>;
   connections: ConnectionMap;
 }
@@ -218,15 +277,35 @@ export const EMPTY_BRAND_PROFILE: BrandProfile = {
   callsToAction: "",
   avoidWords: "",
   instructions: "",
+  brandName: "",
+  identitySummary: "",
+  brandVoice: "",
+  targetAudience: "",
+  platformPreferences: {},
+  referenceResources: [],
+  writingExamples: [],
 };
 
 export const EMPTY_WORKSPACE: WorkspaceState = {
   posts: [],
   notifications: [],
   voice: { tone: "", notes: "", avoid: "" },
+  personalInfo: { displayName: "", handle: "", bio: "", updatedAt: null },
   brandProfile: { ...EMPTY_BRAND_PROFILE },
   memories: [],
-  learningConsent: { personalLearning: true, collectiveLearning: false },
+  persona: {
+    toneStyle: "",
+    writingNotes: "",
+    avoidPhrases: "",
+    suggestions: [],
+    updatedAt: null,
+  },
+  learningConsent: { personalLearning: false, collectiveLearning: false },
+  notificationPrefs: {
+    approvalReminders: true,
+    scheduleUpdates: true,
+    accountAlerts: true,
+  },
   connectionMeta: {},
   connections: {
     x: false,
@@ -412,9 +491,18 @@ export function sanitizeWorkspaceState(value: unknown): WorkspaceState {
 
   const brandProfile = { ...EMPTY_BRAND_PROFILE };
   if (isRecord(value.brandProfile)) {
-    for (const key of Object.keys(EMPTY_BRAND_PROFILE) as Array<
-      keyof BrandProfile
-    >) {
+    const stringKeys: Array<
+      "name" | "description" | "industry" | "audience" | "mission" |
+      "communicationStyle" | "preferredTone" | "writingPreferences" |
+      "contentThemes" | "callsToAction" | "avoidWords" | "instructions" |
+      "brandName" | "identitySummary" | "brandVoice" | "targetAudience"
+    > = [
+      "name", "description", "industry", "audience", "mission",
+      "communicationStyle", "preferredTone", "writingPreferences",
+      "contentThemes", "callsToAction", "avoidWords", "instructions",
+      "brandName", "identitySummary", "brandVoice", "targetAudience",
+    ];
+    for (const key of stringKeys) {
       const field = value.brandProfile[key];
       brandProfile[key] = typeof field === "string" ? field : "";
     }
@@ -429,41 +517,187 @@ export function sanitizeWorkspaceState(value: unknown): WorkspaceState {
       )
         ? (entry.category as PersonaCategory)
         : "Writing Style";
+      const rawConfidence =
+        typeof entry.confidence === "string" ? entry.confidence : "";
+      const confidence: PersonaMemory["confidence"] =
+        rawConfidence === "Confirmed"
+          ? "Confirmed"
+          : rawConfidence === "High" || rawConfidence === "high"
+            ? "High"
+            : rawConfidence === "Medium" || rawConfidence === "medium"
+              ? "Medium"
+              : rawConfidence === "Low" || rawConfidence === "low"
+                ? "Low"
+                : entry.confirmed === true
+                  ? "Confirmed"
+                  : "High";
+      const source: PersonaMemory["source"] =
+        entry.source === "user_edited" || entry.source === "learned"
+          ? entry.source
+          : "user_added";
       memories.push({
         id: entry.id,
         category,
         text: typeof entry.text === "string" ? entry.text : "",
-        sourceType:
-          entry.sourceType === "observed" || entry.sourceType === "inferred"
-            ? entry.sourceType
-            : "explicit",
-        confidence:
-          entry.confidence === "medium" || entry.confidence === "low"
-            ? entry.confidence
-            : "high",
+        source,
+        confidence,
         evidence: typeof entry.evidence === "string" ? entry.evidence : "",
-        confirmed: entry.confirmed === true,
-        createdAt:
-          typeof entry.createdAt === "string"
-            ? entry.createdAt
-            : new Date().toISOString(),
         updatedAt:
           typeof entry.updatedAt === "string"
             ? entry.updatedAt
             : new Date().toISOString(),
+        sourceType:
+          entry.sourceType === "observed" || entry.sourceType === "inferred"
+            ? entry.sourceType
+            : "explicit",
+        createdAt:
+          typeof entry.createdAt === "string"
+            ? entry.createdAt
+            : new Date().toISOString(),
+        confirmed: entry.confirmed === true || confidence === "Confirmed",
       });
     }
   }
 
   const learningConsent: LearningConsent = {
-    personalLearning: true,
+    personalLearning: false,
     collectiveLearning: false,
   };
   if (isRecord(value.learningConsent)) {
+    // Honest default: both stay off until the user opts in. Previously
+    // saved explicit choices are preserved exactly as stored.
     learningConsent.personalLearning =
-      value.learningConsent.personalLearning !== false;
+      value.learningConsent.personalLearning === true;
     learningConsent.collectiveLearning =
       value.learningConsent.collectiveLearning === true;
+  }
+
+  const personalInfo: PersonalInfo = {
+    displayName: "",
+    handle: "",
+    bio: "",
+    updatedAt: null,
+  };
+  if (isRecord(value.personalInfo)) {
+    personalInfo.displayName =
+      typeof value.personalInfo.displayName === "string"
+        ? value.personalInfo.displayName
+        : "";
+    personalInfo.handle =
+      typeof value.personalInfo.handle === "string"
+        ? value.personalInfo.handle
+        : "";
+    personalInfo.bio =
+      typeof value.personalInfo.bio === "string" ? value.personalInfo.bio : "";
+    personalInfo.updatedAt =
+      typeof value.personalInfo.updatedAt === "string"
+        ? value.personalInfo.updatedAt
+        : null;
+  }
+
+  const persona: PersonaState = {
+    toneStyle: voice.tone,
+    writingNotes: voice.notes,
+    avoidPhrases: voice.avoid,
+    suggestions: [],
+    updatedAt: null,
+  };
+  if (isRecord(value.persona)) {
+    persona.toneStyle =
+      typeof value.persona.toneStyle === "string"
+        ? value.persona.toneStyle
+        : voice.tone;
+    persona.writingNotes =
+      typeof value.persona.writingNotes === "string"
+        ? value.persona.writingNotes
+        : voice.notes;
+    persona.avoidPhrases =
+      typeof value.persona.avoidPhrases === "string"
+        ? value.persona.avoidPhrases
+        : voice.avoid;
+    persona.updatedAt =
+      typeof value.persona.updatedAt === "string"
+        ? value.persona.updatedAt
+        : null;
+    if (Array.isArray(value.persona.suggestions)) {
+      for (const entry of value.persona.suggestions) {
+        if (!isRecord(entry) || typeof entry.id !== "string") continue;
+        const category = PERSONA_CATEGORIES.includes(
+          entry.category as PersonaCategory,
+        )
+          ? (entry.category as PersonaCategory)
+          : "Writing Style";
+        persona.suggestions.push({
+          id: entry.id,
+          category,
+          text: typeof entry.text === "string" ? entry.text : "",
+          source: typeof entry.source === "string" ? entry.source : "learned",
+          confidence:
+            entry.confidence === "Medium" || entry.confidence === "Low"
+              ? entry.confidence
+              : "High",
+          createdAt:
+            typeof entry.createdAt === "string"
+              ? entry.createdAt
+              : new Date().toISOString(),
+        });
+      }
+    }
+  }
+
+  const notificationPrefs: NotificationPrefs = {
+    approvalReminders: true,
+    scheduleUpdates: true,
+    accountAlerts: true,
+  };
+  if (isRecord(value.notificationPrefs)) {
+    notificationPrefs.approvalReminders =
+      value.notificationPrefs.approvalReminders !== false;
+    notificationPrefs.scheduleUpdates =
+      value.notificationPrefs.scheduleUpdates !== false;
+    notificationPrefs.accountAlerts =
+      value.notificationPrefs.accountAlerts !== false;
+  }
+
+  // ADR-029 grouped fields read from the flat brandProfile when present.
+  const platformPreferences: Partial<Record<PlatformId, string>> = {};
+  if (isRecord(value.brandProfile) && isRecord(value.brandProfile.platformPreferences)) {
+    for (const id of PLATFORM_IDS) {
+      const text = (value.brandProfile.platformPreferences as Record<string, unknown>)[id];
+      if (typeof text === "string" && text.trim() !== "") {
+        platformPreferences[id] = text;
+      }
+    }
+  }
+  const referenceResources: BrandReferenceResource[] = [];
+  if (isRecord(value.brandProfile) && Array.isArray(value.brandProfile.referenceResources)) {
+    for (const entry of value.brandProfile.referenceResources) {
+      if (!isRecord(entry) || typeof entry.id !== "string") continue;
+      referenceResources.push({
+        id: entry.id,
+        label: typeof entry.label === "string" ? entry.label : "",
+        value: typeof entry.value === "string" ? entry.value : "",
+        addedAt:
+          typeof entry.addedAt === "string"
+            ? entry.addedAt
+            : new Date().toISOString(),
+      });
+    }
+  }
+  const writingExamples: BrandWritingExample[] = [];
+  if (isRecord(value.brandProfile) && Array.isArray(value.brandProfile.writingExamples)) {
+    for (const entry of value.brandProfile.writingExamples) {
+      if (!isRecord(entry) || typeof entry.id !== "string") continue;
+      writingExamples.push({
+        id: entry.id,
+        title: typeof entry.title === "string" ? entry.title : "",
+        text: typeof entry.text === "string" ? entry.text : "",
+        addedAt:
+          typeof entry.addedAt === "string"
+            ? entry.addedAt
+            : new Date().toISOString(),
+      });
+    }
   }
 
   const connectionMeta: Partial<Record<string, ConnectionMeta>> = {};
@@ -490,9 +724,21 @@ export function sanitizeWorkspaceState(value: unknown): WorkspaceState {
     posts,
     notifications,
     voice,
-    brandProfile,
+    personalInfo,
+    brandProfile: {
+      ...brandProfile,
+      brandName: brandProfile.name,
+      identitySummary: brandProfile.description,
+      brandVoice: `${brandProfile.preferredTone} ${brandProfile.communicationStyle}`.trim(),
+      targetAudience: brandProfile.audience,
+      platformPreferences,
+      referenceResources,
+      writingExamples,
+    },
     memories,
+    persona,
     learningConsent,
+    notificationPrefs,
     connectionMeta,
     connections,
   };
@@ -771,13 +1017,63 @@ export function markNotificationRead(id: string) {
 }
 
 export function saveWritingVoice(voice: WritingVoice) {
-  mutate((state) => ({ ...state, voice: { ...voice } }));
+  const now = new Date().toISOString();
+  mutate((state) => ({
+    ...state,
+    voice: { ...voice },
+    persona: {
+      ...state.persona,
+      toneStyle: voice.tone,
+      writingNotes: voice.notes,
+      avoidPhrases: voice.avoid,
+      updatedAt: now,
+    },
+  }));
 }
 
 export function resetWritingVoice() {
   mutate((state) => ({
     ...state,
     voice: { tone: "", notes: "", avoid: "" },
+    persona: {
+      ...state.persona,
+      toneStyle: "",
+      writingNotes: "",
+      avoidPhrases: "",
+    },
+  }));
+}
+
+export function updatePersona(patch: Partial<{
+  toneStyle: string;
+  writingNotes: string;
+  avoidPhrases: string;
+}>) {
+  const now = new Date().toISOString();
+  mutate((state) => ({
+    ...state,
+    persona: { ...state.persona, ...patch, updatedAt: now },
+    voice: {
+      tone: patch.toneStyle ?? state.voice.tone,
+      notes: patch.writingNotes ?? state.voice.notes,
+      avoid: patch.avoidPhrases ?? state.voice.avoid,
+    },
+  }));
+}
+
+export function updatePersonalInfo(info: PersonalInfo) {
+  mutate((state) => ({
+    ...state,
+    personalInfo: { ...info, updatedAt: new Date().toISOString() },
+  }));
+}
+
+export function updateNotificationPrefs(
+  patch: Partial<NotificationPrefs>,
+) {
+  mutate((state) => ({
+    ...state,
+    notificationPrefs: { ...state.notificationPrefs, ...patch },
   }));
 }
 
@@ -788,24 +1084,35 @@ export function saveBrandProfile(profile: BrandProfile) {
   mutate((state) => ({ ...state, brandProfile: { ...profile } }));
 }
 
+export function updateBrandProfile(patch: Partial<BrandProfile>) {
+  mutate((state) => ({
+    ...state,
+    brandProfile: { ...state.brandProfile, ...patch },
+  }));
+}
+
 export function addPersonaMemory(input: {
   category: PersonaCategory;
   text: string;
-  sourceType: PersonaMemory["sourceType"];
-  confidence: PersonaMemory["confidence"];
+  sourceType?: PersonaMemory["sourceType"];
+  source?: PersonaMemory["source"];
+  confidence?: PersonaMemory["confidence"];
   evidence?: string;
 }): PersonaMemory {
   const now = new Date().toISOString();
+  const source = input.source ?? "user_added";
+  const confidence = input.confidence ?? "Confirmed";
   const memory: PersonaMemory = {
     id: createWorkspaceId(),
     category: input.category,
     text: input.text,
-    sourceType: input.sourceType,
-    confidence: input.confidence,
+    source,
+    confidence,
     evidence: input.evidence ?? "",
-    confirmed: input.sourceType === "explicit",
-    createdAt: now,
     updatedAt: now,
+    sourceType: input.sourceType ?? "explicit",
+    createdAt: now,
+    confirmed: confidence === "Confirmed",
   };
   mutate((state) => ({
     ...state,
@@ -820,6 +1127,7 @@ export function updatePersonaMemory(
     category: PersonaCategory;
     text: string;
     sourceType: PersonaMemory["sourceType"];
+    source: PersonaMemory["source"];
     confidence: PersonaMemory["confidence"];
     evidence: string;
     confirmed: boolean;
@@ -828,10 +1136,88 @@ export function updatePersonaMemory(
   const now = new Date().toISOString();
   mutate((state) => ({
     ...state,
-    memories: state.memories.map((memory) =>
-      memory.id === id ? { ...memory, ...patch, updatedAt: now } : memory,
-    ),
+    memories: state.memories.map((memory) => {
+      if (memory.id !== id) return memory;
+      const next: PersonaMemory = {
+        ...memory,
+        ...patch,
+        updatedAt: now,
+        source: patch.text !== undefined ? "user_edited" : memory.source,
+      };
+      if (patch.confirmed !== undefined) {
+        next.confirmed = patch.confirmed;
+        next.confidence = patch.confirmed ? "Confirmed" : next.confidence;
+      }
+      return next;
+    }),
   }));
+}
+
+export function acceptSuggestion(suggestionId: string) {
+  let accepted: PersonaMemory | null = null;
+  mutate((state) => {
+    const suggestion = state.persona.suggestions.find(
+      (entry) => entry.id === suggestionId,
+    );
+    if (!suggestion) return state;
+    const now = new Date().toISOString();
+    accepted = {
+      id: createWorkspaceId(),
+      category: suggestion.category,
+      text: suggestion.text,
+      source: "learned",
+      confidence: suggestion.confidence,
+      evidence: suggestion.source,
+      updatedAt: now,
+      createdAt: now,
+      sourceType: "inferred",
+      confirmed: false,
+    };
+    return {
+      ...state,
+      memories: [accepted, ...state.memories].slice(0, 200),
+      persona: {
+        ...state.persona,
+        suggestions: state.persona.suggestions.filter(
+          (entry) => entry.id !== suggestionId,
+        ),
+      },
+    };
+  });
+  return accepted;
+}
+
+export function dismissSuggestion(suggestionId: string) {
+  mutate((state) => ({
+    ...state,
+    persona: {
+      ...state.persona,
+      suggestions: state.persona.suggestions.filter(
+        (entry) => entry.id !== suggestionId,
+      ),
+    },
+  }));
+}
+
+export function exportWorkspaceJson(): string {
+  return JSON.stringify(
+    {
+      exportedAt: new Date().toISOString(),
+      posts: cachedState.posts,
+      memories: cachedState.memories,
+      persona: cachedState.persona,
+      voice: cachedState.voice,
+      brandProfile: cachedState.brandProfile,
+      personalInfo: cachedState.personalInfo,
+      learningConsent: cachedState.learningConsent,
+      notificationPrefs: cachedState.notificationPrefs,
+      connections: cachedState.connections,
+      connectionMeta: cachedState.connectionMeta,
+      notifications: cachedState.notifications,
+    },
+    null,
+    2,
+  );
 }
 
 export function deletePersonaMemory(id: string) {
@@ -841,13 +1227,19 @@ export function deletePersonaMemory(id: string) {
   }));
 }
 
-// Resetting Persona clears voice, brand profile, and memories only.
-// Posts, drafts, and media are never touched (docs/03 §12).
+// Resetting Persona clears voice, memories, and suggestions only.
+// Posts, drafts, brand profile, and media are never touched (docs/03 §12).
 export function resetPersona() {
   mutate((state) => ({
     ...state,
     voice: { tone: "", notes: "", avoid: "" },
-    brandProfile: { ...EMPTY_BRAND_PROFILE },
+    persona: {
+      toneStyle: "",
+      writingNotes: "",
+      avoidPhrases: "",
+      suggestions: [],
+      updatedAt: new Date().toISOString(),
+    },
     memories: [],
   }));
 }
@@ -859,6 +1251,13 @@ export function setLearningConsent(
   mutate((state) => ({
     ...state,
     learningConsent: { ...state.learningConsent, [key]: value },
+  }));
+}
+
+export function updateLearningConsent(patch: Partial<LearningConsent>) {
+  mutate((state) => ({
+    ...state,
+    learningConsent: { ...state.learningConsent, ...patch },
   }));
 }
 
