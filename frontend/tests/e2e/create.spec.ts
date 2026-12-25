@@ -60,10 +60,14 @@ test.describe("create polish (single chrome, chips, media zone)", () => {
     await expect(page.getByText("Browse", { exact: true })).toBeVisible();
 
     await page.getByLabel("Topic or idea", { exact: true }).fill(`Polish check ${UNIQUE}`);
-    await page.getByRole("button", { name: /^X$/ }).first().click();
-    await expect(
-      page.getByText("3. Review & approve versions", { exact: true }),
-    ).toBeVisible();
+    const xChip = page.getByRole("button", { name: /^X$/ }).first();
+    await xChip.scrollIntoViewIfNeeded();
+    await xChip.click();
+    const versionsHeading = page.getByText("3. Review & approve versions", {
+      exact: true,
+    });
+    await versionsHeading.scrollIntoViewIfNeeded();
+    await expect(versionsHeading).toBeVisible();
     const previewTab = page
       .locator('[aria-label="Version view"]')
       .getByText("Preview", { exact: true });
