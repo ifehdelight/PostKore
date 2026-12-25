@@ -11,6 +11,8 @@ import {
   Plus,
   RotateCcw,
   Save,
+  ChevronDown,
+  ImagePlus,
   Sparkles,
   X,
 } from "lucide-react";
@@ -35,6 +37,25 @@ import {
   type PostWorkflow,
 } from "@/lib/workspace";
 import { useWorkspaceState } from "@/components/workspace-provider";
+import {
+  FacebookIcon,
+  InstagramIcon,
+  LinkedInIcon,
+  ThreadsIcon,
+  XIcon,
+} from "@/components/platform-icons";
+
+const PLATFORM_ICONS: Record<PlatformId, typeof XIcon> = {
+  x: XIcon,
+  instagram: InstagramIcon,
+  linkedin: LinkedInIcon,
+  facebook: FacebookIcon,
+  threads: ThreadsIcon,
+};
+
+function platformDisplayName(id: PlatformId): string {
+  return id === "instagram" ? "Instagram Pro" : PLATFORM_LABELS[id];
+}
 
 const WORKFLOWS: Array<{
   id: PostWorkflow;
@@ -85,13 +106,6 @@ const HELP_CHIPS = [
   "Organising paragraphs or ideas",
 ] as const;
 
-const PLATFORM_SUBLABELS: Record<PlatformId, string> = {
-  x: "Posts & threads",
-  instagram: "Business & Creator",
-  linkedin: "Text, image & link",
-  facebook: "Pages only, not personal",
-  threads: "Text, image & video",
-};
 
 const inputClassName =
   "w-full rounded-xl border border-black/[0.10] bg-white px-3.5 py-2.5 text-base shadow-none outline-none placeholder:text-muted-foreground focus-visible:border-primary/60 focus-visible:ring-2 focus-visible:ring-primary/25 sm:text-sm";
@@ -480,7 +494,7 @@ export function PostComposer({
   return (
     <div className="mx-auto w-full max-w-3xl">
       {/* Slim sticky header */}
-      <div className="sticky top-[52px] z-30 -mx-3 flex h-[52px] items-center justify-between gap-2 border-b border-black/[0.08] bg-background/85 px-3 backdrop-blur-xl sm:-mx-4 sm:px-4 lg:top-0">
+      <div className="-mx-3 mb-3 flex h-[52px] items-center justify-between gap-2 border-b border-black/[0.08] bg-white px-3 sm:-mx-4 sm:px-4">
         <div className="flex min-w-0 items-center gap-2">
           <Link
             href={draftId ? "/app/library" : "/app/home"}
@@ -515,7 +529,7 @@ export function PostComposer({
 
       <form
         ref={formRef}
-        className="mt-4 space-y-3 pb-44 sm:pb-48"
+        className="space-y-3"
         noValidate
         onSubmit={(event) => event.preventDefault()}
       >
@@ -536,34 +550,29 @@ export function PostComposer({
               {channels.length} selected
             </span>
           </div>
-          <div className="mt-2.5 flex flex-wrap gap-1.5">
+          <div className="mt-2.5 flex flex-wrap gap-2">
             {PLATFORM_IDS.map((id) => {
               const selected = channels.includes(id);
+              const Icon = PLATFORM_ICONS[id];
               return (
                 <button
                   key={id}
                   type="button"
                   aria-pressed={selected}
                   onClick={() => toggleChannel(id)}
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 shadow-none transition-colors ${
+                  className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium shadow-none transition-colors ${
                     selected
-                      ? "border-primary/40 bg-surface-accent text-primary"
-                      : "border-black/[0.12] bg-white text-foreground hover:border-primary/40"
+                      ? "border-purple-300 bg-purple-50 text-purple-800"
+                      : "border-black/10 bg-white text-foreground hover:border-primary/40"
                   }`}
                 >
+                  <Icon className="size-4 shrink-0" />
+                  <span className="whitespace-nowrap">
+                    {platformDisplayName(id)}
+                  </span>
                   {selected && (
                     <Check aria-hidden="true" className="size-3.5 shrink-0" />
                   )}
-                  <span className="text-sm font-medium whitespace-nowrap">
-                    {id === "instagram" ? "Instagram Pro" : PLATFORM_LABELS[id]}
-                  </span>
-                  <span
-                    className={`text-[11px] whitespace-nowrap ${
-                      selected ? "text-primary/80" : "text-muted-foreground"
-                    }`}
-                  >
-                    {PLATFORM_SUBLABELS[id]}
-                  </span>
                 </button>
               );
             })}
@@ -571,14 +580,13 @@ export function PostComposer({
           {channelError && (
             <p className="mt-2 text-sm text-[#B42332]">{channelError}</p>
           )}
-          {channels.includes("facebook") && (
+          {(channels.includes("instagram") || channels.includes("facebook")) && (
             <p className="mt-2 text-xs text-muted-foreground">
-              Facebook personal profiles are not a publishing target.
-            </p>
-          )}
-          {channels.includes("instagram") && (
-            <p className="mt-1 text-xs text-muted-foreground">
-              Instagram requires an eligible Business or Creator account.
+              {channels.includes("instagram") &&
+                "Instagram Pro requires a Business or Creator account."}
+              {channels.includes("instagram") && channels.includes("facebook") && " "}
+              {channels.includes("facebook") &&
+                "Facebook supports Pages only."}
             </p>
           )}
         </section>
@@ -601,17 +609,17 @@ export function PostComposer({
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => setWorkflow(option.id)}
-                  className={`cursor-pointer rounded-xl border px-2 py-2.5 text-center shadow-none transition-colors ${
+                  className={`flex h-full min-h-[54px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border px-1.5 py-2 text-center not-italic shadow-none transition-colors ${
                     isActive
                       ? "border-primary/40 bg-surface-accent text-primary"
                       : "border-transparent bg-transparent text-foreground hover:bg-black/[0.04]"
                   }`}
                 >
-                  <span className="block text-[13px] leading-tight font-semibold">
+                  <span className="block text-[12px] leading-[1.15] font-semibold">
                     {option.label}
                   </span>
                   <span
-                    className={`mt-0.5 block text-[11px] leading-tight ${
+                    className={`block text-[10.5px] leading-[1.2] ${
                       isActive ? "text-primary/80" : "text-muted-foreground"
                     }`}
                   >
@@ -627,7 +635,7 @@ export function PostComposer({
         <section
           data-app-card
           aria-labelledby="step-input"
-          className="space-y-3 rounded-2xl border border-black/[0.08] bg-white p-4 shadow-none sm:rounded-3xl"
+          className="space-y-3.5 rounded-2xl border border-black/[0.08] bg-white p-4 shadow-none sm:rounded-3xl"
         >
           <h2 id="step-input" className="sr-only">
             3. Your content
@@ -648,7 +656,7 @@ export function PostComposer({
               placeholder={workflowConfig.placeholder}
               aria-invalid={textError ? true : undefined}
               aria-describedby={textError ? "original-text-error" : "original-text-help"}
-              className={`${inputClassName} mt-1.5 resize-y`}
+              className={`${inputClassName} mt-1.5 min-h-[120px] resize-none`}
             />
             {textError ? (
               <p id="original-text-error" className="mt-1.5 text-sm text-[#B42332]">
@@ -656,7 +664,7 @@ export function PostComposer({
               </p>
             ) : (
               <p id="original-text-help" className="mt-1.5 text-xs text-muted-foreground">
-                Original text is always saved separately and never overwritten.
+                Original text is always saved separately.
               </p>
             )}
           </div>
@@ -683,9 +691,16 @@ export function PostComposer({
             </div>
           )}
 
-          <details className="group">
-            <summary className="cursor-pointer text-sm font-medium">
-              Details
+          <details
+            className="group"
+            open={audienceOrGoal.trim() !== "" || toneOrFormat.trim() !== ""}
+          >
+            <summary className="flex cursor-pointer list-none items-center justify-between rounded-xl border border-black/[0.08] bg-black/[0.025] px-3 py-2.5 text-sm font-medium [&::-webkit-details-marker]:hidden">
+              <span>Options (audience, tone, voice)</span>
+              <ChevronDown
+                aria-hidden="true"
+                className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
+              />
             </summary>
             <div className="mt-3 space-y-3">
               <div>
@@ -697,7 +712,7 @@ export function PostComposer({
                   type="text"
                   value={audienceOrGoal}
                   onChange={(event) => setAudienceOrGoal(event.target.value)}
-                  placeholder="Who is this for, and what should it do?"
+                  placeholder="Who is this post for?"
                   className={`${inputClassName} mt-1.5`}
                 />
               </div>
@@ -741,17 +756,20 @@ export function PostComposer({
                 <button
                   type="button"
                   role="switch"
-                  aria-checked={useVoice}
+                  aria-checked={hasVoice ? useVoice : false}
                   aria-label="Use Writing Voice"
+                  disabled={!hasVoice}
                   onClick={() => setUseVoice((current) => !current)}
-                  className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full shadow-none transition-colors ${
-                    useVoice ? "bg-primary" : "bg-black/15"
-                  }`}
+                  className={`relative h-6 w-11 shrink-0 rounded-full shadow-none transition-colors ${
+                    hasVoice && useVoice
+                      ? "bg-primary"
+                      : "bg-black/15"
+                  } ${hasVoice ? "cursor-pointer" : "cursor-not-allowed opacity-60"}`}
                 >
                   <span
                     aria-hidden="true"
                     className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow-none transition-transform ${
-                      useVoice ? "translate-x-5" : "translate-x-0"
+                      hasVoice && useVoice ? "translate-x-5" : "translate-x-0"
                     }`}
                   />
                 </button>
@@ -768,7 +786,7 @@ export function PostComposer({
                   "AI generation is not connected yet. Your manual edits work immediately and never use AI allowance.",
                 )
               }
-              className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-surface-accent text-sm font-semibold whitespace-nowrap text-primary shadow-none transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-purple-200 bg-purple-50 text-sm font-semibold whitespace-nowrap text-primary shadow-none transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Sparkles aria-hidden="true" className="size-4 shrink-0" />
               {workflowConfig.aiLabel}
@@ -787,62 +805,83 @@ export function PostComposer({
           </div>
 
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm font-medium">Media</span>
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-black/[0.12] bg-white px-3 text-xs font-medium whitespace-nowrap shadow-none transition-colors hover:border-primary/50"
-              >
-                <Plus aria-hidden="true" className="size-3.5 shrink-0" />
-                Add photo or video
-              </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*,video/*"
-                multiple
-                className="sr-only"
-                aria-hidden="true"
-                tabIndex={-1}
-                onChange={(event) => {
-                  void handleMediaFiles(event.target.files);
-                  event.target.value = "";
-                }}
-              />
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="text-sm font-semibold">Media</span>
               <Link
                 href="/app/profile#sources"
-                className="text-xs font-medium whitespace-nowrap text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                className="text-xs font-medium whitespace-nowrap text-purple-700 underline-offset-4 hover:underline"
               >
                 Sources in Profile
               </Link>
             </div>
-            <p className="mt-1.5 text-xs text-muted-foreground">
-              User-uploaded images and video only. AI video generation is
-              not included.
-            </p>
-            {mediaAssets.length > 0 && (
-              <ul className="mt-2 flex flex-wrap gap-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*,video/*"
+              multiple
+              className="sr-only"
+              aria-label="Upload photos or video"
+              tabIndex={-1}
+              onChange={(event) => {
+                void handleMediaFiles(event.target.files);
+                event.target.value = "";
+              }}
+            />
+            {mediaAssets.length === 0 ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="flex w-full items-center gap-3 rounded-xl border-[1.5px] border-dashed border-purple-300 bg-purple-50/45 px-4 py-4 text-left shadow-none transition hover:bg-purple-50 active:scale-[0.99]"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="grid size-10 shrink-0 place-items-center rounded-xl border border-purple-200 bg-white text-primary"
+                  >
+                    <ImagePlus className="size-5" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold text-gray-900">
+                      Add photos or video
+                    </span>
+                    <span className="block text-xs text-muted-foreground">
+                      Tap to upload from your device
+                    </span>
+                  </span>
+                  <span className="shrink-0 rounded-full border border-black/10 bg-white px-3 py-1 text-xs font-semibold whitespace-nowrap shadow-none">
+                    Browse
+                  </span>
+                </button>
+                <p className="mt-1.5 text-[11px] text-muted-foreground">
+                  Uploaded files only. AI video generation is not included.
+                </p>
+              </>
+            ) : (
+              <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                 {mediaAssets.map((asset) => (
                   <li
                     key={asset.id}
-                    className="flex items-center gap-2 rounded-full border border-black/[0.08] bg-surface-muted py-1 pr-1.5 pl-2.5 shadow-none"
+                    className="relative overflow-hidden rounded-xl border border-black/[0.08] bg-surface-muted shadow-none"
                   >
                     {asset.previewUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={asset.previewUrl}
-                        alt=""
-                        className="size-6 rounded-full object-cover"
+                        alt={asset.name}
+                        className="aspect-square w-full object-cover"
                       />
-                    ) : asset.kind === "video" ? (
-                      <FileText aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
                     ) : (
-                      <ImageIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                      <span className="flex aspect-square flex-col items-center justify-center gap-1 p-2 text-muted-foreground">
+                        {asset.kind === "video" ? (
+                          <FileText aria-hidden="true" className="size-5 shrink-0" />
+                        ) : (
+                          <ImageIcon aria-hidden="true" className="size-5 shrink-0" />
+                        )}
+                        <span className="w-full truncate text-center text-[10px] font-medium">
+                          {asset.name}
+                        </span>
+                      </span>
                     )}
-                    <span className="max-w-32 truncate text-xs font-medium">
-                      {asset.name}
-                    </span>
                     <button
                       type="button"
                       aria-label={`Remove ${asset.name}`}
@@ -851,12 +890,22 @@ export function PostComposer({
                           current.filter((entry) => entry.id !== asset.id),
                         )
                       }
-                      className="grid size-5 cursor-pointer place-items-center rounded-full text-muted-foreground hover:text-foreground"
+                      className="absolute top-1.5 right-1.5 grid size-6 cursor-pointer place-items-center rounded-full border border-black/[0.08] bg-white text-muted-foreground shadow-none transition-colors hover:text-foreground"
                     >
                       <X aria-hidden="true" className="size-3 shrink-0" />
                     </button>
                   </li>
                 ))}
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-[1.5px] border-dashed border-purple-300 bg-purple-50/45 text-xs font-medium text-purple-700 shadow-none transition hover:bg-purple-50 active:scale-[0.99]"
+                  >
+                    <ImagePlus aria-hidden="true" className="size-5 shrink-0" />
+                    Add
+                  </button>
+                </li>
               </ul>
             )}
           </div>
@@ -864,15 +913,19 @@ export function PostComposer({
 
         {/* Step 4: platform versions */}
         {channels.length > 0 && activePlatform && (
+          <>
+          <h2
+            id="step-versions"
+            className="text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase"
+          >
+            3. Review &amp; approve versions
+          </h2>
           <section
             data-app-card
             aria-labelledby="step-versions"
             className="overflow-hidden rounded-2xl border border-black/[0.08] bg-white shadow-none sm:rounded-3xl"
           >
-            <h2 id="step-versions" className="sr-only">
-              4. Platform versions
-            </h2>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.08] px-3.5 py-2.5">
+            <div className="border-b border-black/[0.08] px-3.5 py-2.5">
               <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Platforms">
                 {channels.map((id) => {
                   const isActive = id === activePlatform;
@@ -881,6 +934,7 @@ export function PostComposer({
                     editedSinceApproval.has(id) ||
                     (versions[id]?.approvedAt != null &&
                       versions[id]?.approvedTextSnapshot !== versions[id]?.text);
+                  const MiniIcon = PLATFORM_ICONS[id];
                   return (
                     <button
                       key={id}
@@ -898,6 +952,8 @@ export function PostComposer({
                           : "border border-black/[0.12] bg-white hover:border-primary/40"
                       }`}
                     >
+                      <MiniIcon className="size-4 shrink-0" />
+                      {platformDisplayName(id)}
                       {versionApproved ? (
                         <Check
                           aria-hidden="true"
@@ -911,7 +967,6 @@ export function PostComposer({
                           className="size-2 shrink-0 rounded-full bg-amber-500"
                         />
                       ) : null}
-                      {id === "instagram" ? "Instagram Pro" : PLATFORM_LABELS[id]}
                     </button>
                   );
                 })}
@@ -919,7 +974,7 @@ export function PostComposer({
               <div
                 role="group"
                 aria-label="Version view"
-                className="flex shrink-0 items-center gap-0.5 rounded-full border border-black/[0.08] bg-white p-0.5 text-xs font-medium shadow-none"
+                className="mt-2.5 grid w-full grid-cols-3 gap-1 rounded-xl bg-black/[0.04] p-1 shadow-none"
               >
                 {(["edit", "preview", "compare"] as const).map((option) => (
                   <button
@@ -927,10 +982,10 @@ export function PostComposer({
                     type="button"
                     aria-pressed={viewMode === option}
                     onClick={() => setViewMode(option)}
-                    className={`cursor-pointer rounded-full px-2.5 py-1 whitespace-nowrap capitalize transition-colors ${
+                    className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap capitalize shadow-none transition-colors ${
                       viewMode === option
-                        ? "bg-surface-accent font-semibold text-primary"
-                        : "text-muted-foreground hover:text-foreground"
+                        ? "border border-black/[0.08] bg-white font-semibold text-primary"
+                        : "border border-transparent text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     {option}
@@ -1187,11 +1242,12 @@ export function PostComposer({
               )}
             </div>
           </section>
+          </>
         )}
       </form>
 
       {/* Sticky lower action bar */}
-      <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 border-t border-black/[0.08] bg-white/95 backdrop-blur-xl lg:bottom-4">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-black/[0.08] bg-white pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-none">
         <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-2 px-3 py-2.5 sm:px-4">
           <button
             type="button"

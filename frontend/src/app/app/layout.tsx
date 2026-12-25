@@ -33,14 +33,18 @@ export default async function AppLayout({
   const displayName = user?.username ? `@${user.username}` : null;
   const initialWorkspace = user ? await readWorkspaceForUser(user.id) : null;
   const currentPath = (await headers()).get("x-pathname") ?? "";
-  const mainBottomPadding =
-    currentPath === "/app/create" ? "pb-44 sm:pb-48" : "pb-28 sm:pb-32";
+  const isCreateRoute = currentPath === "/app/create";
+  const mainBottomPadding = isCreateRoute ? "pb-24 sm:pb-28" : "pb-28 sm:pb-32";
 
   return (
     <WorkspaceProvider hasSession={!!user} initialState={initialWorkspace}>
     <div className="flex w-full min-h-dvh overflow-x-clip bg-background">
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-[rgba(15,10,40,0.08)] bg-surface px-4 py-5 lg:flex">
+      <aside
+        className={`sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-[rgba(15,10,40,0.08)] bg-surface px-4 py-5 ${
+          isCreateRoute ? "lg:hidden" : "lg:flex"
+        }`}
+      >
         <Link
           href="/app/home"
           className="flex items-center gap-2 px-1"
@@ -91,7 +95,8 @@ export default async function AppLayout({
 
       {/* Main column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Mobile top bar */}
+        {/* Mobile top bar (hidden on Create: the composer owns its header) */}
+        {!isCreateRoute && (
         <header className="sticky top-0 z-50 border-b border-[rgba(15,10,40,0.08)] bg-background/85 backdrop-blur-xl lg:hidden">
           <div className="flex h-[52px] items-center gap-2 px-3 sm:px-4">
             <AppLogoLink />
@@ -117,6 +122,8 @@ export default async function AppLayout({
           </div>
         </header>
 
+        )}
+
         <main
           id="main-content"
           className={`flex-1 px-3 pt-4 sm:px-4 ${mainBottomPadding}`}
@@ -124,10 +131,12 @@ export default async function AppLayout({
           {children}
         </main>
 
-        {/* Mobile bottom tab bar */}
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[rgba(15,10,40,0.08)] bg-surface/95 backdrop-blur-xl lg:hidden">
-          <AppBottomTabs />
-        </div>
+        {/* Mobile bottom tab bar (hidden on Create: its action bar docks at bottom-0) */}
+        {!isCreateRoute && (
+          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[rgba(15,10,40,0.08)] bg-surface/95 backdrop-blur-xl lg:hidden">
+            <AppBottomTabs />
+          </div>
+        )}
       </div>
     </div>
     </WorkspaceProvider>
