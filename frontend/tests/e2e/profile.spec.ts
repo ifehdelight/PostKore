@@ -65,7 +65,9 @@ test.describe("profile polish (grouped lists, no truncation)", () => {
     await expect(categories).not.toHaveAttribute("open", "");
     await page.getByText("Memory categories (6)").click();
     await expect(categories).toHaveAttribute("open", "");
-    await expect(page.getByText("Learned Behaviour", { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("list").getByText("Learned Behaviour", { exact: true }),
+    ).toBeVisible();
     await expectNoOverflow(page, "profile anchors 390");
   });
 
