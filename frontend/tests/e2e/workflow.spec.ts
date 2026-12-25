@@ -106,8 +106,11 @@ test.describe("end to end post workflow (local workspace store)", () => {
       "Calm and direct",
     );
 
-    await page.getByRole("button", { name: /Reset Persona/ }).click();
-    await page.getByRole("button", { name: "Reset Persona", exact: true }).last().click();
+    await page.getByRole("button", { name: "Reset Persona", exact: true }).click();
+    await page
+      .getByRole("dialog", { name: "Reset Persona" })
+      .getByRole("button", { name: "Reset Persona", exact: true })
+      .click();
     await expect(page.getByLabel("Tone style", { exact: true })).toHaveValue("");
 
     await page.goto("/app/profile#socials");

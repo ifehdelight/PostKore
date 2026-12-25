@@ -20,7 +20,11 @@ test.describe("profile docs features (brand, memories, consent)", () => {
     await expect(
       page.getByRole("heading", { name: "Brand identity" }),
     ).toBeVisible();
-    await page.getByText("Brand identity", { exact: true }).first().click();
+    await page
+      .locator("#brand summary")
+      .filter({ hasText: "Brand identity" })
+      .first()
+      .click();
     await page.getByLabel("Brand name", { exact: true }).fill(`Studio ${UNIQUE}`);
     await page.getByLabel("Positioning summary", { exact: true }).fill(
       "Calm software notes for builders.",
@@ -28,7 +32,11 @@ test.describe("profile docs features (brand, memories, consent)", () => {
     await page.getByRole("button", { name: "Save", exact: true }).first().click();
     await expect(page.getByText("Brand identity saved.").first()).toBeVisible();
     await page.reload();
-    await page.getByText("Brand identity", { exact: true }).first().click();
+    await page
+      .locator("#brand summary")
+      .filter({ hasText: "Brand identity" })
+      .first()
+      .click();
     await expect(page.getByLabel("Brand name", { exact: true })).toHaveValue(
       `Studio ${UNIQUE}`,
     );
@@ -49,7 +57,10 @@ test.describe("profile docs features (brand, memories, consent)", () => {
     await expect(page.getByText("user_added", { exact: true })).toBeVisible();
     await expect(page.getByText("Confirmed", { exact: true })).toBeVisible();
 
-    await page.getByRole("button", { name: "Edit", exact: true }).click();
+    await page
+      .locator("#persona")
+      .getByRole("button", { name: "Edit", exact: true })
+      .click();
     await page.getByLabel("Memory text").fill(`Prefer short openers, revised ${UNIQUE}`);
     await page.getByRole("button", { name: "Save memory", exact: true }).click();
     await expect(

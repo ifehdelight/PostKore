@@ -40,7 +40,10 @@ test.describe("profile polish (grouped lists, no truncation)", () => {
     await expect(page.getByText("0 of 3 linked", { exact: true })).toBeVisible();
 
     for (const name of ROW_NAMES) {
-      const el = page.getByText(name, { exact: true }).first();
+      const el = page
+        .locator("#socials, #sources")
+        .getByText(name, { exact: true })
+        .first();
       await el.scrollIntoViewIfNeeded();
       await expect(el).toBeVisible();
       const truncated = await el.evaluate((node) => node.scrollWidth > node.clientWidth + 1);
@@ -63,13 +66,15 @@ test.describe("profile polish (grouped lists, no truncation)", () => {
 
     await page.getByRole("link", { name: "Persona", exact: true }).click();
     await expect(page.getByText("No saved memories yet", { exact: false })).toBeVisible();
-    const accordion = page.locator("details").first();
+    const accordion = page.locator("#brand details").first();
     await expect(accordion).not.toHaveAttribute("open", "");
-    await page.getByText("Memory categories (6)").click();
+    await page
+      .locator("#brand summary")
+      .filter({ hasText: "Brand identity" })
+      .first()
+      .click();
     await expect(accordion).toHaveAttribute("open", "");
-    await expect(
-      page.getByRole("list").getByText("Learned Behaviour", { exact: true }),
-    ).toBeVisible();
+    await expect(page.getByLabel("Brand name", { exact: true })).toBeVisible();
     await expectNoOverflow(page, "profile anchors 390");
   });
 
