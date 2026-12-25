@@ -64,7 +64,9 @@ test.describe("create polish (single chrome, chips, media zone)", () => {
     await expect(
       page.getByText("3. Review & approve versions", { exact: true }),
     ).toBeVisible();
-    const previewTab = page.getByRole("button", { name: "Preview", exact: true });
+    const previewTab = page
+      .locator('[aria-label="Version view"]')
+      .getByText("Preview", { exact: true });
     await previewTab.scrollIntoViewIfNeeded();
     await expect(previewTab).toBeVisible();
     await previewTab.click();
