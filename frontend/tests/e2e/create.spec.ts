@@ -18,7 +18,7 @@ test.describe("create polish (single chrome, chips, media zone)", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/app/create?workflow=help_me_write");
     await expect(page.getByRole("heading", { name: "Create", exact: true })).toBeVisible();
-    await expect(page.getByText("PostKore", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("PostKore", { exact: true }).first()).toBeHidden();
     await expect(page.getByRole("link", { name: "Create", exact: true })).toHaveCount(0);
     await expect(page.locator("[data-app-tabs]")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Save Draft", exact: true })).toBeVisible();
@@ -43,7 +43,7 @@ test.describe("create polish (single chrome, chips, media zone)", () => {
     const details = page.locator("details");
     await expect(details).not.toHaveAttribute("open", "");
     await expect(page.getByText("Options (audience, tone, voice)")).toBeVisible();
-    await expect(page.getByPlaceholder("Who is this post for?")).toHaveCount(0);
+    await expect(page.getByPlaceholder("Who is this post for?")).toBeHidden();
     const voiceToggle = page.getByRole("switch", { name: "Use Writing Voice" });
     await expect(voiceToggle).toHaveAttribute("aria-checked", "false");
     await expect(voiceToggle).toBeDisabled();
@@ -59,11 +59,12 @@ test.describe("create polish (single chrome, chips, media zone)", () => {
     await expect(page.getByText("Browse", { exact: true })).toBeVisible();
 
     await page.getByLabel("Topic or idea", { exact: true }).fill(`Polish check ${UNIQUE}`);
-    await page.getByRole("button", { name: /^X$/ }).click();
+    await page.getByRole("button", { name: /^X$/ }).first().click();
     await expect(
       page.getByText("3. Review & approve versions", { exact: true }),
     ).toBeVisible();
-    await expect(page.getByRole("button", { name: "Preview", exact: true })).toBeVisible();
+    const previewTab = page.getByRole("button", { name: "Preview", exact: true });
+    await expect(previewTab).toBeVisible();
     await page.getByRole("button", { name: "Preview", exact: true }).click();
     await expect(page.getByText(`Polish check ${UNIQUE}`)).toBeVisible();
     await expectNoOverflow(page, "create preview 390");

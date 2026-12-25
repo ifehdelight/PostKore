@@ -9,7 +9,7 @@ async function createDraftFromHome(page: import("@playwright/test").Page) {
   await page.getByLabel("Topic or idea", { exact: true }).fill(
     `Shipping our first update today ${UNIQUE}. Original wording stays right here.`,
   );
-  await page.getByRole("button", { name: /Posts & threads/ }).click();
+  await page.getByRole("button", { name: /^X$/ }).first().click();
   await page.getByLabel("X version").fill("Shipping our first update today!");
 }
 
@@ -38,7 +38,7 @@ test.describe("end to end post workflow (local workspace store)", () => {
     await page.waitForURL("**/app/create?workflow=work_with_ideas");
     const original = page.getByLabel("Rough notes or thoughts", { exact: true });
     await original.fill("Raw launch thought: we shipped the update.");
-    await page.getByRole("button", { name: /Text, image & link/ }).click();
+    await page.getByRole("button", { name: /LinkedIn/ }).first().click();
     await page.getByLabel("LinkedIn version").fill("We shipped the update today.");
     await expect(original).toHaveValue("Raw launch thought: we shipped the update.");
 
@@ -64,7 +64,7 @@ test.describe("end to end post workflow (local workspace store)", () => {
     await page.getByLabel("Topic or idea", { exact: true }).fill(
       `Weekly update ready to schedule ${UNIQUE}.`,
     );
-    await page.getByRole("button", { name: /Text, image & video/ }).click();
+    await page.getByRole("button", { name: /^Threads$/ }).click();
     await page
       .getByRole("button", { name: "Approve Threads version", exact: true })
       .click();
