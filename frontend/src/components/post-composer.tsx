@@ -37,6 +37,41 @@ import {
   type PostWorkflow,
 } from "@/lib/workspace";
 import { useWorkspaceState } from "@/components/workspace-provider";
+import { defaultScheduleParts } from "@/components/schedule-sheet";
+import dynamic from "next/dynamic";
+
+const ScheduleSheet = dynamic(
+  () =>
+    import("@/components/schedule-sheet").then(
+      (mod) => mod.ScheduleSheet,
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/25 sm:items-center sm:p-4">
+        <div className="h-56 w-full rounded-t-3xl border border-black/[0.08] bg-white p-5 shadow-none sm:max-w-md sm:rounded-3xl">
+          <div className="h-2.5 w-2/5 rounded-full bg-black/[0.06]" />
+          <div className="mt-3 h-2.5 w-3/4 rounded-full bg-black/[0.06]" />
+          <div className="mt-3 h-2.5 w-1/2 rounded-full bg-black/[0.06]" />
+        </div>
+      </div>
+    ),
+  },
+);
+
+const VersionCompare = dynamic(
+  () =>
+    import("@/components/version-compare").then((mod) => mod.VersionCompare),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="grid gap-3 rounded-2xl border border-black/[0.08] bg-white p-4 shadow-none lg:grid-cols-2">
+        <div className="h-2.5 w-3/4 rounded-full bg-black/[0.06]" />
+        <div className="h-2.5 w-3/4 rounded-full bg-black/[0.06]" />
+      </div>
+    ),
+  },
+);
 import {
   FacebookIcon,
   InstagramIcon,
@@ -185,9 +220,9 @@ export function PostComposer({
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [showSchedule, setShowSchedule] = useState(false);
-  const [scheduleDate, setScheduleDate] = useState("");
-  const [scheduleTime, setScheduleTime] = useState("");
-  const [scheduleError, setScheduleError] = useState<string | undefined>(undefined);
+  const [scheduleParts, setScheduleParts] = useState(() =>
+    defaultScheduleParts(targetDate),
+  );
   const [scheduledDone, setScheduledDone] = useState<{
     dateKey: string;
     label: string;
@@ -389,58 +424,11 @@ export function PostComposer({
       shakeElement(formRef.current);
       return;
     }
-    const dateValue = targetDateKey ?? todayKeyLocal();
-    const now = new Date();
-    let timeValue = "09:00";
-    const [y, m, d] = dateValue.split("-").map(Number);
-    const candidate = new Date(y, m - 1, d, 9, 0, 0, 0);
-    if (candidate.getTime() <= now.getTime()) {
-      const nextHour = new Date(now);
-      nextHour.setMinutes(0, 0, 0);
-      nextHour.setHours(nextHour.getHours() + 1);
-      timeValue = `${pad2(nextHour.getHours())}:00`;
-      if (keyOfParts(nextHour) !== dateValue) {
-        setScheduleDate(keyOfParts(nextHour));
-        setScheduleTime(timeValue);
-        setScheduleError(undefined);
-        setScheduledDone(null);
-        setShowSchedule(true);
-        return;
-      }
-    }
-    setScheduleDate(dateValue);
-    setScheduleTime(timeValue);
-    setScheduleError(undefined);
+    setScheduleParts(defaultScheduleParts(targetDateKey));
     setScheduledDone(null);
     setShowSchedule(true);
   }
 
-  function keyOfParts(date: Date): string {
-    return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
-  }
-
-  function confirmSchedule() {
-    if (!scheduleDate || !scheduleTime) {
-      setScheduleError("Pick a date and time to schedule.");
-      return;
-    }
-    const target = new Date(`${scheduleDate}T${scheduleTime}:00`);
-    if (Number.isNaN(target.getTime()) || target.getTime() <= Date.now()) {
-      setScheduleError("Choose a future date and time.");
-      return;
-    }
-    const iso = target.toISOString();
-    persistDraft("scheduled", iso);
-    addNotification({
-      title: "Scheduled in PostKore",
-      body: `${deriveTitle(originalText) || "Your post"} · ${formatTargetDate(scheduleDate)}`,
-      href: `/app/calendar?date=${scheduleDate}`,
-    });
-    setScheduledDone({
-      dateKey: scheduleDate,
-      label: `${formatTargetDate(scheduleDate)} at ${scheduleTime}`,
-    });
-  }
 
   async function handleMediaFiles(files: FileList | null) {
     if (!files) return;
@@ -866,6 +854,8 @@ export function PostComposer({
                     {asset.previewUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
+                        loading="lazy"
+                        decoding="async"
                         src={asset.previewUrl}
                         alt={asset.name}
                         className="aspect-square w-full object-cover"
@@ -1157,6 +1147,8 @@ export function PostComposer({
                       {mediaAssets[0].previewUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
+                          loading="lazy"
+                          decoding="async"
                           src={mediaAssets[0].previewUrl}
                           alt=""
                           className="max-h-44 w-full rounded-xl object-cover"
@@ -1184,61 +1176,12 @@ export function PostComposer({
                 </div>
               )}
 
-              {viewMode === "compare" && (
-                <div>
-                  <div className="grid gap-3 lg:grid-cols-2">
-                    <div>
-                      <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                        Original text
-                      </h3>
-                      <p className="mt-1.5 rounded-xl bg-surface-muted px-3 py-2.5 text-sm leading-[1.55] whitespace-pre-wrap">
-                        {originalText || "No original text yet."}
-                      </p>
-                    </div>
-                    <div>
-                      <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                        {activePlatform === "instagram"
-                          ? "Instagram Pro"
-                          : PLATFORM_LABELS[activePlatform]}{" "}
-                        version
-                      </h3>
-                      <div className="mt-1.5 rounded-xl border border-black/[0.08] bg-white px-3 py-2.5 text-sm leading-[1.55] whitespace-pre-wrap">
-                        {activeText.split("\n").map((line, index) => {
-                          const changed =
-                            line.trim() !== "" &&
-                            !originalText
-                              .split("\n")
-                              .includes(line);
-                          return (
-                            <span
-                              key={index}
-                              className={
-                                changed
-                                  ? "rounded bg-amber-100 px-0.5 text-foreground"
-                                  : undefined
-                              }
-                            >
-                              {line}
-                              {"\n"}
-                            </span>
-                          );
-                        })}
-                        {!activeText && "No version text yet."}
-                      </div>
-                    </div>
-                  </div>
-                  <p className="mt-3">
-                    {activeText === originalText ? (
-                      <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-emerald-700">
-                        Matches original
-                      </span>
-                    ) : (
-                      <span className="inline-flex rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-amber-800">
-                        Modified from original
-                      </span>
-                    )}
-                  </p>
-                </div>
+              {viewMode === "compare" && activePlatform && (
+                <VersionCompare
+                  originalText={originalText}
+                  activeText={activeText}
+                  platform={activePlatform}
+                />
               )}
             </div>
           </section>
@@ -1288,157 +1231,41 @@ export function PostComposer({
         )}
       </div>
 
-      {/* Schedule bottom sheet */}
+      {/* Schedule bottom sheet (lazy chunk) */}
       {showSchedule && (
-        <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-4">
-          <button
-            type="button"
-            aria-label="Close scheduling"
-            onClick={() => {
-              setShowSchedule(false);
-              setScheduledDone(null);
-            }}
-            className="absolute inset-0 cursor-pointer bg-black/25"
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Schedule post"
-            className="notification-pop relative max-h-[90dvh] w-full overflow-y-auto rounded-t-3xl border border-black/[0.08] bg-white p-5 shadow-none sm:max-w-md sm:rounded-3xl"
-          >
-            {scheduledDone ? (
-              <div className="text-center">
-                <span
-                  aria-hidden="true"
-                  className="mx-auto grid size-11 place-items-center rounded-full bg-surface-accent text-primary"
-                >
-                  <Check className="size-5" />
-                </span>
-                <h2 className="mt-3 text-base font-semibold tracking-tight">
-                  Scheduled in PostKore
-                </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {scheduledDone.label}
-                </p>
-                <div className="mt-4 flex flex-wrap justify-center gap-2">
-                  <Link
-                    href={`/app/calendar?date=${scheduledDone.dateKey}`}
-                    className="inline-flex h-10 items-center rounded-full bg-primary px-4 text-sm font-semibold whitespace-nowrap text-primary-foreground shadow-none transition-colors hover:bg-primary-hover"
-                  >
-                    View in Calendar
-                  </Link>
-                  <Link
-                    href="/app/library?tab=scheduled"
-                    className="inline-flex h-10 items-center rounded-full border border-black/[0.12] bg-white px-4 text-sm font-medium whitespace-nowrap shadow-none transition-colors hover:border-primary/50"
-                  >
-                    Library scheduled
-                  </Link>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowSchedule(false);
-                    setScheduledDone(null);
-                  }}
-                  className="mt-3 cursor-pointer text-sm font-medium text-muted-foreground underline-offset-4 hover:underline"
-                >
-                  Done
-                </button>
-              </div>
-            ) : (
-              <>
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h2 className="text-base font-semibold tracking-tight">
-                      Schedule in PostKore
-                    </h2>
-                    <p className="mt-1 text-xs leading-snug text-muted-foreground">
-                      Saved to your PostKore schedule. Auto-publishing
-                      requires connecting social accounts first.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    aria-label="Close"
-                    onClick={() => setShowSchedule(false)}
-                    className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border border-black/[0.12] bg-white shadow-none transition-colors hover:border-primary/50"
-                  >
-                    <X aria-hidden="true" className="size-4" />
-                  </button>
-                </div>
-
-                <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Approved versions">
-                  {channels.map((id) => (
-                    <span
-                      key={id}
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap ${
-                        approvedNow(id)
-                          ? "bg-emerald-50 text-emerald-700"
-                          : "bg-surface-muted text-muted-foreground"
-                      }`}
-                    >
-                      {approvedNow(id) && (
-                        <Check aria-hidden="true" className="size-3 shrink-0" />
-                      )}
-                      {id === "instagram" ? "Instagram Pro" : PLATFORM_LABELS[id]}
-                      {approvedNow(id) ? " approved" : " needs approval"}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="mt-4 grid grid-cols-2 gap-2">
-                  <div>
-                    <label htmlFor="schedule-date" className="text-sm font-medium">
-                      Date
-                    </label>
-                    <input
-                      id="schedule-date"
-                      type="date"
-                      value={scheduleDate}
-                      onChange={(event) => {
-                        setScheduleDate(event.target.value);
-                        setScheduleError(undefined);
-                      }}
-                      aria-invalid={scheduleError ? true : undefined}
-                      className={`${inputClassName} mt-1.5`}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="schedule-time" className="text-sm font-medium">
-                      Time
-                    </label>
-                    <input
-                      id="schedule-time"
-                      type="time"
-                      value={scheduleTime}
-                      onChange={(event) => {
-                        setScheduleTime(event.target.value);
-                        setScheduleError(undefined);
-                      }}
-                      aria-invalid={scheduleError ? true : undefined}
-                      aria-describedby={scheduleError ? "schedule-sheet-error" : undefined}
-                      className={`${inputClassName} mt-1.5`}
-                    />
-                  </div>
-                </div>
-                {scheduleError && (
-                  <p id="schedule-sheet-error" className="mt-2 text-sm text-[#B42332]">
-                    {scheduleError}
-                  </p>
-                )}
-
-                <button
-                  type="button"
-                  onClick={confirmSchedule}
-                  className="mt-4 inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold whitespace-nowrap text-primary-foreground shadow-none transition-colors hover:bg-primary-hover"
-                >
-                  <CalendarDays aria-hidden="true" className="size-4 shrink-0" />
-                  Confirm schedule
-                </button>
-              </>
-            )}
-          </div>
-        </div>
+        <ScheduleSheet
+          channels={channels}
+          approvedChannels={approvedChannels}
+          initialDate={scheduleParts.date}
+          initialTime={scheduleParts.time}
+          onClose={() => {
+            setShowSchedule(false);
+            setScheduledDone(null);
+          }}
+          onScheduled={(dateKey, label) => {
+            setScheduledDone({ dateKey, label });
+            setExistingStatus("scheduled");
+          }}
+          persistInput={{
+            id: postId,
+            title: deriveTitle(originalText),
+            originalText,
+            sourceText,
+            workflow,
+            audienceOrGoal,
+            toneOrFormat,
+            useWritingVoice: useVoice,
+            mediaAssets,
+            platformVersions: (() => {
+              const collected: Partial<Record<PlatformId, PlatformVersion>> = {};
+              for (const id of channels) {
+                collected[id] = versions[id] ?? emptyVersion(originalText);
+              }
+              return collected;
+            })(),
+            status: existingStatus ?? "draft",
+          }}
+        />
       )}
     </div>
   );
