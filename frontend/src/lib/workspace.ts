@@ -138,19 +138,96 @@ export interface WritingVoice {
   avoid: string;
 }
 
+// Docs/12 ADR-029 Brand Profile fields (all optional).
+export interface BrandProfile {
+  name: string;
+  description: string;
+  industry: string;
+  audience: string;
+  mission: string;
+  communicationStyle: string;
+  preferredTone: string;
+  writingPreferences: string;
+  contentThemes: string;
+  callsToAction: string;
+  avoidWords: string;
+  instructions: string;
+}
+
+export const PERSONA_CATEGORIES = [
+  "Identity and Background",
+  "Writing Style",
+  "Content Interests",
+  "Preferences and Restrictions",
+  "Audience and Goals",
+  "Learned Behaviour",
+] as const;
+
+export type PersonaCategory = (typeof PERSONA_CATEGORIES)[number];
+
+// Docs/06 §7: every learned memory carries source type, confidence,
+// timestamps, concise evidence, and confirmation state.
+export interface PersonaMemory {
+  id: string;
+  category: PersonaCategory;
+  text: string;
+  sourceType: "explicit" | "observed" | "inferred";
+  confidence: "high" | "medium" | "low";
+  evidence: string;
+  confirmed: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Docs/05 §8.9 learning consent (Personal and Collective are separate).
+export interface LearningConsent {
+  personalLearning: boolean;
+  collectiveLearning: boolean;
+}
+
+// Docs/03 §14 + 08: connection detail shown per linked account.
+export interface ConnectionMeta {
+  accountLabel?: string;
+  scopes?: string;
+  requiresReconnection?: boolean;
+}
+
 export type ConnectionMap = Record<PlatformId | SourceId, boolean>;
 
 export interface WorkspaceState {
   posts: WorkspacePost[];
   notifications: WorkspaceNotification[];
   voice: WritingVoice;
+  brandProfile: BrandProfile;
+  memories: PersonaMemory[];
+  learningConsent: LearningConsent;
+  connectionMeta: Partial<Record<string, ConnectionMeta>>;
   connections: ConnectionMap;
 }
+
+export const EMPTY_BRAND_PROFILE: BrandProfile = {
+  name: "",
+  description: "",
+  industry: "",
+  audience: "",
+  mission: "",
+  communicationStyle: "",
+  preferredTone: "",
+  writingPreferences: "",
+  contentThemes: "",
+  callsToAction: "",
+  avoidWords: "",
+  instructions: "",
+};
 
 export const EMPTY_WORKSPACE: WorkspaceState = {
   posts: [],
   notifications: [],
   voice: { tone: "", notes: "", avoid: "" },
+  brandProfile: { ...EMPTY_BRAND_PROFILE },
+  memories: [],
+  learningConsent: { personalLearning: true, collectiveLearning: false },
+  connectionMeta: {},
   connections: {
     x: false,
     instagram: false,
@@ -333,6 +410,75 @@ export function sanitizeWorkspaceState(value: unknown): WorkspaceState {
       typeof value.voice.avoid === "string" ? value.voice.avoid : "";
   }
 
+  const brandProfile = { ...EMPTY_BRAND_PROFILE };
+  if (isRecord(value.brandProfile)) {
+    for (const key of Object.keys(EMPTY_BRAND_PROFILE) as Array<
+      keyof BrandProfile
+    >) {
+      const field = value.brandProfile[key];
+      brandProfile[key] = typeof field === "string" ? field : "";
+    }
+  }
+
+  const memories: PersonaMemory[] = [];
+  if (Array.isArray(value.memories)) {
+    for (const entry of value.memories) {
+      if (!isRecord(entry) || typeof entry.id !== "string") continue;
+      const category = PERSONA_CATEGORIES.includes(
+        entry.category as PersonaCategory,
+      )
+        ? (entry.category as PersonaCategory)
+        : "Writing Style";
+      memories.push({
+        id: entry.id,
+        category,
+        text: typeof entry.text === "string" ? entry.text : "",
+        sourceType:
+          entry.sourceType === "observed" || entry.sourceType === "inferred"
+            ? entry.sourceType
+            : "explicit",
+        confidence:
+          entry.confidence === "medium" || entry.confidence === "low"
+            ? entry.confidence
+            : "high",
+        evidence: typeof entry.evidence === "string" ? entry.evidence : "",
+        confirmed: entry.confirmed === true,
+        createdAt:
+          typeof entry.createdAt === "string"
+            ? entry.createdAt
+            : new Date().toISOString(),
+        updatedAt:
+          typeof entry.updatedAt === "string"
+            ? entry.updatedAt
+            : new Date().toISOString(),
+      });
+    }
+  }
+
+  const learningConsent: LearningConsent = {
+    personalLearning: true,
+    collectiveLearning: false,
+  };
+  if (isRecord(value.learningConsent)) {
+    learningConsent.personalLearning =
+      value.learningConsent.personalLearning !== false;
+    learningConsent.collectiveLearning =
+      value.learningConsent.collectiveLearning === true;
+  }
+
+  const connectionMeta: Partial<Record<string, ConnectionMeta>> = {};
+  if (isRecord(value.connectionMeta)) {
+    for (const [key, entry] of Object.entries(value.connectionMeta)) {
+      if (!isRecord(entry)) continue;
+      connectionMeta[key] = {
+        accountLabel:
+          typeof entry.accountLabel === "string" ? entry.accountLabel : undefined,
+        scopes: typeof entry.scopes === "string" ? entry.scopes : undefined,
+        requiresReconnection: entry.requiresReconnection === true,
+      };
+    }
+  }
+
   const connections = { ...EMPTY_WORKSPACE.connections };
   if (isRecord(value.connections)) {
     for (const key of [...PLATFORM_IDS, ...SOURCE_IDS]) {
@@ -340,7 +486,16 @@ export function sanitizeWorkspaceState(value: unknown): WorkspaceState {
     }
   }
 
-  return { posts, notifications, voice, connections };
+  return {
+    posts,
+    notifications,
+    voice,
+    brandProfile,
+    memories,
+    learningConsent,
+    connectionMeta,
+    connections,
+  };
 }
 
 export function createWorkspaceId(): string {
@@ -623,5 +778,100 @@ export function resetWritingVoice() {
   mutate((state) => ({
     ...state,
     voice: { tone: "", notes: "", avoid: "" },
+  }));
+}
+
+// --- Brand Profile, memories, consent, connections (docs/12 ADR-029,
+// docs/06 §7, docs/05 §8.9) ----------------------------------------------
+
+export function saveBrandProfile(profile: BrandProfile) {
+  mutate((state) => ({ ...state, brandProfile: { ...profile } }));
+}
+
+export function addPersonaMemory(input: {
+  category: PersonaCategory;
+  text: string;
+  sourceType: PersonaMemory["sourceType"];
+  confidence: PersonaMemory["confidence"];
+  evidence?: string;
+}): PersonaMemory {
+  const now = new Date().toISOString();
+  const memory: PersonaMemory = {
+    id: createWorkspaceId(),
+    category: input.category,
+    text: input.text,
+    sourceType: input.sourceType,
+    confidence: input.confidence,
+    evidence: input.evidence ?? "",
+    confirmed: input.sourceType === "explicit",
+    createdAt: now,
+    updatedAt: now,
+  };
+  mutate((state) => ({
+    ...state,
+    memories: [memory, ...state.memories].slice(0, 200),
+  }));
+  return memory;
+}
+
+export function updatePersonaMemory(
+  id: string,
+  patch: Partial<{
+    category: PersonaCategory;
+    text: string;
+    sourceType: PersonaMemory["sourceType"];
+    confidence: PersonaMemory["confidence"];
+    evidence: string;
+    confirmed: boolean;
+  }>,
+) {
+  const now = new Date().toISOString();
+  mutate((state) => ({
+    ...state,
+    memories: state.memories.map((memory) =>
+      memory.id === id ? { ...memory, ...patch, updatedAt: now } : memory,
+    ),
+  }));
+}
+
+export function deletePersonaMemory(id: string) {
+  mutate((state) => ({
+    ...state,
+    memories: state.memories.filter((memory) => memory.id !== id),
+  }));
+}
+
+// Resetting Persona clears voice, brand profile, and memories only.
+// Posts, drafts, and media are never touched (docs/03 §12).
+export function resetPersona() {
+  mutate((state) => ({
+    ...state,
+    voice: { tone: "", notes: "", avoid: "" },
+    brandProfile: { ...EMPTY_BRAND_PROFILE },
+    memories: [],
+  }));
+}
+
+export function setLearningConsent(
+  key: keyof LearningConsent,
+  value: boolean,
+) {
+  mutate((state) => ({
+    ...state,
+    learningConsent: { ...state.learningConsent, [key]: value },
+  }));
+}
+
+export function setConnectionState(
+  id: PlatformId | SourceId,
+  connected: boolean,
+  meta?: ConnectionMeta,
+) {
+  mutate((state) => ({
+    ...state,
+    connections: { ...state.connections, [id]: connected },
+    connectionMeta: meta
+      ? { ...state.connectionMeta, [id]: meta }
+      : state.connectionMeta,
   }));
 }
