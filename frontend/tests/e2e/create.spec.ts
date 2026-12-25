@@ -68,7 +68,7 @@ test.describe("create polish (single chrome, chips, media zone)", () => {
     });
     await versionsHeading.scrollIntoViewIfNeeded();
     await expect(versionsHeading).toBeVisible();
-    const previewTab = page.getByText("Preview", { exact: true }).first();
+    const previewTab = page.getByRole("button", { name: "preview", exact: true });
     await previewTab.scrollIntoViewIfNeeded();
     await expect(previewTab).toBeVisible();
     await previewTab.click();
