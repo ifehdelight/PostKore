@@ -43,7 +43,8 @@ test.describe("create polish (single chrome, chips, media zone)", () => {
     const details = page.locator("details");
     await expect(details).not.toHaveAttribute("open", "");
     await expect(page.getByText("Options (audience, tone, voice)")).toBeVisible();
-    await expect(page.getByPlaceholder("Who is this post for?")).toBeHidden();
+    await page.getByText("Options (audience, tone, voice)").click();
+    await expect(page.getByPlaceholder("Who is this post for?")).toBeVisible();
     const voiceToggle = page.getByRole("switch", { name: "Use Writing Voice" });
     await expect(voiceToggle).toHaveAttribute("aria-checked", "false");
     await expect(voiceToggle).toBeDisabled();
@@ -64,8 +65,9 @@ test.describe("create polish (single chrome, chips, media zone)", () => {
       page.getByText("3. Review & approve versions", { exact: true }),
     ).toBeVisible();
     const previewTab = page.getByRole("button", { name: "Preview", exact: true });
+    await previewTab.scrollIntoViewIfNeeded();
     await expect(previewTab).toBeVisible();
-    await page.getByRole("button", { name: "Preview", exact: true }).click();
+    await previewTab.click();
     await expect(page.getByText(`Polish check ${UNIQUE}`)).toBeVisible();
     await expectNoOverflow(page, "create preview 390");
   });
