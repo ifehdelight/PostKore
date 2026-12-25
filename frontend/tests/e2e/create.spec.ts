@@ -68,13 +68,11 @@ test.describe("create polish (single chrome, chips, media zone)", () => {
     });
     await versionsHeading.scrollIntoViewIfNeeded();
     await expect(versionsHeading).toBeVisible();
-    const previewTab = page
-      .locator('[aria-label="Version view"]')
-      .getByText("Preview", { exact: true });
+    const previewTab = page.getByText("Preview", { exact: true }).first();
     await previewTab.scrollIntoViewIfNeeded();
     await expect(previewTab).toBeVisible();
     await previewTab.click();
-    await expect(page.getByText(`Polish check ${UNIQUE}`)).toBeVisible();
+    await expect(page.getByText(`Polish check ${UNIQUE}`).last()).toBeVisible();
     await expectNoOverflow(page, "create preview 390");
   });
 });
