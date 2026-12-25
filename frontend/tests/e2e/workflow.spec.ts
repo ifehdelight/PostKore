@@ -96,7 +96,7 @@ test.describe("end to end post workflow (local workspace store)", () => {
   test("writing voice saves and resets, social drawer opens honestly", async ({
     page,
   }) => {
-    await page.goto("/app/profile#voice");
+    await page.goto("/app/profile#persona");
     await page.getByLabel("Tone style", { exact: true }).fill("Calm and direct");
     await page.getByLabel("Writing notes", { exact: true }).fill("Short sentences.");
     await page.getByRole("button", { name: "Save voice", exact: true }).click();
@@ -106,15 +106,16 @@ test.describe("end to end post workflow (local workspace store)", () => {
       "Calm and direct",
     );
 
-    await page.getByRole("button", { name: /Reset memory/ }).click();
-    await page.getByRole("button", { name: "Confirm reset", exact: true }).click();
+    await page.getByRole("button", { name: /Reset Persona/ }).click();
+    await page.getByRole("button", { name: "Reset Persona", exact: true }).last().click();
     await expect(page.getByLabel("Tone style", { exact: true })).toHaveValue("");
 
     await page.goto("/app/profile#socials");
     await page.getByRole("button", { name: "Connect", exact: true }).first().click();
-    await expect(page.getByRole("dialog").first()).toBeVisible();
-    await expect(page.getByText(/is not connected in this build yet/)).toBeVisible();
+    const dialog = page.getByRole("dialog", { name: "Connection details" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText("None connected yet");
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog").first()).toHaveCount(0);
+    await expect(dialog).toHaveCount(0);
   });
 });

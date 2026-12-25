@@ -101,8 +101,7 @@ test.describe("profile alignment and settings route", () => {
   });
 
   test("export workspace data downloads JSON", async ({ page }) => {
-    await page.goto("/app/profile#voice");
-    await page.getByText("Memory categories (6)").click();
+    await page.goto("/app/profile#persona");
     await page.getByRole("button", { name: "Add memory" }).click();
     await page.getByLabel("Memory", { exact: true }).fill(
       `Export memory ${UNIQUE}`,

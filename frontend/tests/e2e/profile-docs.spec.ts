@@ -20,34 +20,38 @@ test.describe("profile docs features (brand, memories, consent)", () => {
     await expect(
       page.getByRole("heading", { name: "Brand identity" }),
     ).toBeVisible();
-    await page.getByLabel("Brand or creator name").fill(`Studio ${UNIQUE}`);
-    await page.getByLabel("Preferred tone").fill("Calm and direct");
-    await page.getByRole("button", { name: "Save brand identity" }).click();
-    await expect(page.getByText("Brand identity saved.")).toBeVisible();
+    await page.getByText("Brand identity", { exact: true }).first().click();
+    await page.getByLabel("Brand name", { exact: true }).fill(`Studio ${UNIQUE}`);
+    await page.getByLabel("Positioning summary", { exact: true }).fill(
+      "Calm software notes for builders.",
+    );
+    await page.getByRole("button", { name: "Save", exact: true }).first().click();
+    await expect(page.getByText("Brand identity saved.").first()).toBeVisible();
     await page.reload();
-    await expect(page.getByLabel("Brand or creator name")).toHaveValue(
+    await page.getByText("Brand identity", { exact: true }).first().click();
+    await expect(page.getByLabel("Brand name", { exact: true })).toHaveValue(
       `Studio ${UNIQUE}`,
     );
     await expectNoOverflow(page, "brand 390");
   });
 
-  test("memory add, view source, edit, confirm and delete", async ({ page }) => {
+  test("memory add via sheet, edit and delete with source shown", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/app/profile#voice");
-    await page.getByText("Memory categories (6)").click();
+    await page.goto("/app/profile#persona");
+    await page.getByRole("button", { name: "Add memory" }).click();
     await page.getByLabel("Memory", { exact: true }).fill(
       `Prefer short openers ${UNIQUE}`,
     );
-    await page.getByRole("button", { name: "Add memory" }).click();
-    await expect(page.getByText(`Prefer short openers ${UNIQUE}`)).toBeVisible();
-
-    await page.getByRole("button", { name: "View source" }).click();
-    await expect(page.getByText(/Source: explicit/)).toBeVisible();
-    await expect(page.getByText(/Confidence: high/)).toBeVisible();
+    await page.getByRole("button", { name: "Save memory", exact: true }).click();
+    await expect(
+      page.getByText(`Prefer short openers ${UNIQUE}`, { exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText("user_added", { exact: true })).toBeVisible();
+    await expect(page.getByText("Confirmed", { exact: true })).toBeVisible();
 
     await page.getByRole("button", { name: "Edit", exact: true }).click();
     await page.getByLabel("Memory text").fill(`Prefer short openers, revised ${UNIQUE}`);
-    await page.getByRole("button", { name: "Save memory" }).click();
+    await page.getByRole("button", { name: "Save memory", exact: true }).click();
     await expect(
       page.getByText(`Prefer short openers, revised ${UNIQUE}`),
     ).toBeVisible();
@@ -60,20 +64,24 @@ test.describe("profile docs features (brand, memories, consent)", () => {
     await expectNoOverflow(page, "memories 390");
   });
 
-  test("learning consent toggles persist and reset keeps posts", async ({ page }) => {
-    await page.goto("/app/profile#voice");
-    await page.getByText("Memory categories (6)").click();
-    const personal = page.getByRole("switch", { name: "Personal Learning" });
-    await expect(personal).toHaveAttribute("aria-checked", "true");
-    await personal.click();
-    await expect(personal).toHaveAttribute("aria-checked", "false");
-    await page.reload();
-    await page.getByText("Memory categories (6)").click();
+  test("personal learning toggle persists across profile and settings", async ({
+    page,
+  }) => {
+    await page.goto("/app/profile#persona");
+    const label = page.getByRole("switch", {
+      name: "Automatic Personal Learning",
+    });
+    await expect(label).toHaveAttribute("aria-checked", "false");
+    await label.click();
+    await expect(label).toHaveAttribute("aria-checked", "true");
+
+    await page.goto("/app/settings#privacy");
     await expect(
       page.getByRole("switch", { name: "Personal Learning" }),
-    ).toHaveAttribute("aria-checked", "false");
-    await page
-      .getByRole("switch", { name: "Personal Learning" })
-      .click();
+    ).toHaveAttribute("aria-checked", "true");
+    await page.reload();
+    await expect(
+      page.getByRole("switch", { name: "Personal Learning" }),
+    ).toHaveAttribute("aria-checked", "true");
   });
 });

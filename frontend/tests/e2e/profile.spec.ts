@@ -33,7 +33,7 @@ test.describe("profile polish (grouped lists, no truncation)", () => {
       "href",
       "/signup",
     );
-    for (const label of ["Socials", "Voice", "Sources"]) {
+    for (const label of ["Persona", "Brand", "Socials", "Sources"]) {
       await expect(page.getByRole("link", { name: label, exact: true })).toBeVisible();
     }
     await expect(page.getByText("0 of 5 linked", { exact: true })).toBeVisible();
@@ -49,36 +49,40 @@ test.describe("profile polish (grouped lists, no truncation)", () => {
     await expectNoOverflow(page, "profile 360");
   });
 
-  test("jump pills land on anchors and memory categories start collapsed", async ({
+  test("jump pills land on anchors and categories accordion works", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/app/profile");
-    await page.getByRole("link", { name: "Voice", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Writing voice" })).toBeInViewport();
+    await page.getByRole("link", { name: "Persona", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "AI Persona" })).toBeInViewport();
     await page.getByRole("link", { name: "Sources", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Workspace sources" })).toBeInViewport();
+    await expect(
+      page.getByRole("heading", { name: "Developer & media sources" }),
+    ).toBeInViewport();
 
-    await page.getByRole("link", { name: "Voice", exact: true }).click();
-    await expect(page.getByText("Memory categories (6)")).toBeVisible();
-    const categories = page.locator("details").last();
-    await expect(categories).not.toHaveAttribute("open", "");
+    await page.getByRole("link", { name: "Persona", exact: true }).click();
+    await expect(page.getByText("No saved memories yet", { exact: false })).toBeVisible();
+    const accordion = page.locator("details").first();
+    await expect(accordion).not.toHaveAttribute("open", "");
     await page.getByText("Memory categories (6)").click();
-    await expect(categories).toHaveAttribute("open", "");
+    await expect(accordion).toHaveAttribute("open", "");
     await expect(
       page.getByRole("list").getByText("Learned Behaviour", { exact: true }),
     ).toBeVisible();
     await expectNoOverflow(page, "profile anchors 390");
   });
 
-  test("connect buttons open the honest setup dialog", async ({ page }) => {
+  test("connect buttons open the honest connection details sheet", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/app/profile#socials");
     await page.getByRole("button", { name: "Connect", exact: true }).first().click();
-    await expect(page.getByRole("dialog").first()).toBeVisible();
-    await expect(page.getByText(/is not connected in this build yet/)).toBeVisible();
+    const dialog = page.getByRole("dialog", { name: "Connection details" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText("None connected yet");
+    await expect(dialog).toContainText("None granted yet");
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog").first()).toHaveCount(0);
+    await expect(dialog).toHaveCount(0);
     await expectNoOverflow(page, "profile dialog 390");
   });
 });
