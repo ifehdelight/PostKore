@@ -5218,3 +5218,25 @@ Adopt SQLAlchemy 2.x, asyncpg, controlled PostgreSQL pooling, short explicit tra
 
 Database connection limits and pooling configuration must be validated against the actual Supabase deployment before production launch.
 
+## ADR-036 — Confirmed Application Architecture and Staging Isolation
+
+**Date:** 2026-12-27
+
+**Status:** Approved
+
+**Decision:** PostKore will use FastAPI as the backend application framework, PostgreSQL through Supabase as the relational database, Supabase Auth for authentication, and Supabase Storage for user media. The existing Next.js application in `frontend/` remains the browser UI client.
+
+**Implementation boundary:**
+
+- The frontend will call FastAPI `/api/v1` endpoints with a Supabase Auth Bearer JWT.
+- FastAPI resolves the authenticated user only from a verified token and never accepts a client-supplied user identifier as authority.
+- Privileged Supabase credentials and service-role keys remain backend-only and must never be exposed to browser bundles.
+- Staging and production must use separate Supabase projects, credentials, environment files, and deployment values.
+- Local Next.js API routes, JSON file persistence, and browser `localStorage` workspace storage are temporary preview scaffolding. They remain only while the FastAPI and Supabase foundation is verified, then the frontend will be cut over to FastAPI and the temporary persistence paths retired.
+- This decision does not authorize Redis/Celery workers, live social OAuth publishing, AI model calls, payments, Content Series, or AI video generation; those remain later steps.
+
+**Consequences:**
+
+- The documented modular monolith in `docs/04-backend-architecture.md` becomes the implementation target.
+- Database access will use SQLAlchemy 2.x with asyncpg and short explicit transactions, consistent with ADR-035.
+- Row Level Security and backend ownership checks remain defense in depth; neither replaces the other.

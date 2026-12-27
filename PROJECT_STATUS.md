@@ -171,6 +171,12 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - None. Hero clip fix verified, committing it next.
 
+### Temporary architecture note (2026-12-27)
+
+- ADR-036 confirms FastAPI plus PostgreSQL/Supabase, Supabase Auth, and Supabase Storage as the implementation target.
+- The current Next.js API routes, JSON files, and browser localStorage workspace remain temporary preview scaffolding while the backend foundation is built beside the frontend.
+- Backend foundation work is isolated in `backend/` and `supabase/`; frontend cutover follows Step 2 verification.
+
 ## Pending tasks
 
 - Yearly billing/discount is not in the docs and the toggle was removed per owner (monthly only until a yearly offer is proposed).
