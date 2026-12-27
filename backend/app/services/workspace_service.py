@@ -284,11 +284,12 @@ class WorkspaceService:
         user_uuid = UUID(user.id)
         profile = await self.repository.ensure_profile(user_uuid, user.email)
         workspace = await self.repository.ensure_workspace(user_uuid)
-        fields = {
+        raw_fields = {
             "display_name": payload.display_name,
             "handle": payload.handle,
             "bio": payload.bio,
         }
+        fields = {key: value for key, value in raw_fields.items() if value is not None}
         updated = await self.repository.update_profile(user_uuid, fields)
         updated.email = profile.email or user.email
         return profile_payload(updated, workspace.id)
@@ -322,10 +323,11 @@ class WorkspaceService:
         payload: CampaignUpdate,
     ) -> dict[str, Any]:
         await self.require_workspace(user, workspace_id)
-        fields = {
+        raw_fields = {
             "title": payload.title,
             "central_message": payload.central_message,
         }
+        fields = {key: value for key, value in raw_fields.items() if value is not None}
         campaign = await self.repository.update_campaign(workspace_id, campaign_id, fields)
         if campaign is None:
             raise not_found("Campaign not found.")
@@ -366,8 +368,9 @@ class WorkspaceService:
     async def _validate_post_references(
         self, workspace_id: UUID, payload: PostCreate | PostUpdate
     ) -> None:
-        if getattr(payload, "campaign_id", None):
-            campaign = await self.repository.get_campaign(workspace_id, payload.campaign_id)
+        campaign_id = getattr(payload, "campaign_id", None)
+        if campaign_id is not None:
+            campaign = await self.repository.get_campaign(workspace_id, campaign_id)
             if campaign is None:
                 raise bad_request("Campaign not found in this workspace.", "VALIDATION_ERROR")
         media_ids = getattr(payload, "media_asset_ids", None) or []
@@ -548,11 +551,12 @@ class WorkspaceService:
         self, user: AuthenticatedUser, workspace_id: UUID, payload: PersonaUpdate
     ) -> dict[str, Any]:
         await self.require_workspace(user, workspace_id)
-        fields = {
+        raw_fields = {
             "tone_style": payload.tone_style,
             "writing_notes": payload.writing_notes,
             "avoid_phrases": payload.avoid_phrases,
         }
+        fields = {key: value for key, value in raw_fields.items() if value is not None}
         persona = await self.repository.update_persona(workspace_id, fields)
         return persona_payload(persona)
 
@@ -654,10 +658,11 @@ class WorkspaceService:
         self, user: AuthenticatedUser, workspace_id: UUID, payload: ConsentUpdate
     ) -> dict[str, Any]:
         await self.require_workspace(user, workspace_id)
-        fields = {
+        raw_fields = {
             "personal_learning": payload.personal_learning,
             "collective_learning": payload.collective_learning,
         }
+        fields = {key: value for key, value in raw_fields.items() if value is not None}
         return consent_payload(await self.repository.update_consent(workspace_id, fields))
 
     async def get_brand_profile(

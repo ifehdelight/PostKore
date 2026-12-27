@@ -66,8 +66,10 @@ async def get_current_user(request: Request) -> AuthenticatedUser:
     override = getattr(request.app.state, "auth_verifier", None)
     authorization = request.headers.get("Authorization", "")
     if override is not None:
-        user = override(authorization)
+        user: Any = override(authorization)
         if user is None:
+            raise unauthorized()
+        if not isinstance(user, AuthenticatedUser):
             raise unauthorized()
         return user
     if not authorization.startswith("Bearer "):

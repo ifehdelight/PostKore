@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Path, Query, Request, Response
+from fastapi import APIRouter, Depends, Query, Request, Response
 
 from app.core.errors import ApiError
 from app.core.responses import success_payload
@@ -32,11 +32,10 @@ router = APIRouter(tags=["workspace"])
 
 
 def get_service(request: Request) -> WorkspaceService:
-    return request.app.state.service
-
-
-def workspace_id_param() -> UUID:
-    return Path(...)
+    service = request.app.state.service
+    if not isinstance(service, WorkspaceService):
+        raise RuntimeError("Workspace service is not configured")
+    return service
 
 
 @router.get("/me")

@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.db.records import (
@@ -252,26 +252,34 @@ class SqlAlchemyWorkspaceRepository:
             await session.execute(select(func.now()))
 
     async def _ensure_singletons(self, session: AsyncSession, workspace_id: UUID) -> None:
-        checks = [
-            (PersonaSettingsRow, PersonaSettingsRow.workspace_id == workspace_id),
-            (LearningConsentRow, LearningConsentRow.workspace_id == workspace_id),
-            (BrandProfileRow, BrandProfileRow.workspace_id == workspace_id),
-            (
-                NotificationPreferencesRow,
-                NotificationPreferencesRow.workspace_id == workspace_id,
-            ),
-        ]
-        for model, condition in checks:
-            found = await session.scalar(select(model.id.is_not(None)).where(condition))
-            if found is None:
-                if model is PersonaSettingsRow:
-                    session.add(PersonaSettingsRow(id=new_id(), workspace_id=workspace_id))
-                elif model is LearningConsentRow:
-                    session.add(LearningConsentRow(workspace_id=workspace_id))
-                elif model is BrandProfileRow:
-                    session.add(BrandProfileRow(id=new_id(), workspace_id=workspace_id))
-                else:
-                    session.add(NotificationPreferencesRow(workspace_id=workspace_id))
+        persona_exists = await session.scalar(
+            select(PersonaSettingsRow.id).where(
+                PersonaSettingsRow.workspace_id == workspace_id
+            )
+        )
+        if persona_exists is None:
+            session.add(PersonaSettingsRow(id=new_id(), workspace_id=workspace_id))
+        consent_exists = await session.scalar(
+            select(LearningConsentRow.workspace_id).where(
+                LearningConsentRow.workspace_id == workspace_id
+            )
+        )
+        if consent_exists is None:
+            session.add(LearningConsentRow(workspace_id=workspace_id))
+        brand_exists = await session.scalar(
+            select(BrandProfileRow.id).where(
+                BrandProfileRow.workspace_id == workspace_id
+            )
+        )
+        if brand_exists is None:
+            session.add(BrandProfileRow(id=new_id(), workspace_id=workspace_id))
+        prefs_exists = await session.scalar(
+            select(NotificationPreferencesRow.workspace_id).where(
+                NotificationPreferencesRow.workspace_id == workspace_id
+            )
+        )
+        if prefs_exists is None:
+            session.add(NotificationPreferencesRow(workspace_id=workspace_id))
         await session.flush()
 
     async def ensure_profile(self, user_id: UUID, email: str | None) -> ProfileRecord:
@@ -392,7 +400,7 @@ class SqlAlchemyWorkspaceRepository:
             if row is None or row.workspace_id != workspace_id:
                 return False
             await session.execute(
-                PostRow.__table__.update()
+                update(PostRow)
                 .where(PostRow.campaign_id == campaign_id)
                 .values(campaign_id=None)
             )
@@ -513,8 +521,8 @@ class SqlAlchemyWorkspaceRepository:
                     if platform not in incoming_platforms:
                         await session.delete(existing)
                 for incoming in versions:
-                    existing = existing_by_platform.get(incoming.platform)
-                    if existing is None:
+                    existing_row = existing_by_platform.get(incoming.platform)
+                    if existing_row is None:
                         session.add(
                             PostVersionRow(
                                 id=incoming.id,
@@ -525,15 +533,15 @@ class SqlAlchemyWorkspaceRepository:
                             )
                         )
                     else:
-                        record = _version(existing)
+                        record = _version(existing_row)
                         apply_version_edit(record, incoming.content_text)
-                        existing.content_text = record.content_text
-                        existing.status = record.status
-                        existing.approved_at = record.approved_at
-                        existing.approved_text_snapshot = record.approved_text_snapshot
-                        existing.approved_by = record.approved_by
-                        existing.scheduled_for = record.scheduled_for
-                        existing.updated_at = record.updated_at
+                        existing_row.content_text = record.content_text
+                        existing_row.status = record.status
+                        existing_row.approved_at = record.approved_at
+                        existing_row.approved_text_snapshot = record.approved_text_snapshot
+                        existing_row.approved_by = record.approved_by
+                        existing_row.scheduled_for = record.scheduled_for
+                        existing_row.updated_at = record.updated_at
             if media_asset_ids is not None:
                 await session.execute(
                     delete(PostMediaLinkRow).where(PostMediaLinkRow.post_id == post_id)
@@ -1029,7 +1037,7 @@ class SqlAlchemyWorkspaceRepository:
     async def mark_all_notifications_read(self, workspace_id: UUID) -> int:
         async with self.sessions() as session:
             result = await session.execute(
-                NotificationRow.__table__.update()
+                update(NotificationRow)
                 .where(
                     NotificationRow.workspace_id == workspace_id,
                     NotificationRow.read_at.is_(None),
@@ -1037,7 +1045,8 @@ class SqlAlchemyWorkspaceRepository:
                 .values(read_at=utcnow())
             )
             await session.commit()
-            return int(result.rowcount or 0)
+            rowcount = getattr(result, "rowcount", 0)
+            return int(rowcount or 0)
 
     async def get_notification_preferences(
         self, workspace_id: UUID

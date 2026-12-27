@@ -188,7 +188,7 @@ class BrandProfile(Base):
     identity_summary: Mapped[str] = mapped_column(Text, default="", nullable=False)
     brand_voice: Mapped[str] = mapped_column(Text, default="", nullable=False)
     target_audience: Mapped[str] = mapped_column(String, default="", nullable=False)
-    platform_preferences: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    platform_preferences: Mapped[dict[str, str]] = mapped_column(JSON, default=dict, nullable=False)
     created_at: Mapped[datetime] = created_at_column()
     updated_at: Mapped[datetime] = updated_at_column()
 
@@ -259,7 +259,7 @@ class Connection(Base):
     kind: Mapped[str] = mapped_column(String, nullable=False)
     account_label: Mapped[str] = mapped_column(String, default="", nullable=False)
     status: Mapped[str] = mapped_column(String, default="disconnected", nullable=False)
-    granted_scopes: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+    granted_scopes: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
     created_at: Mapped[datetime] = created_at_column()
     updated_at: Mapped[datetime] = updated_at_column()
 

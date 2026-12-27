@@ -15,7 +15,7 @@ def create_app(
     app = FastAPI(title="PostKore API", version="0.1.0")
     app.state.settings = resolved_settings
     app.state.repository = repository or InMemoryWorkspaceRepository()
-    app.state.service = WorkspaceService(app.state.repository)  # type: ignore[arg-type]
+    app.state.service = WorkspaceService(app.state.repository)
     app.state.auth_verifier = None
 
     app.add_middleware(

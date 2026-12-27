@@ -383,9 +383,9 @@ class InMemoryWorkspaceRepository:
         post.updated_at = utcnow()
         if versions is not None:
             incoming_platforms = {version.platform for version in versions}
-            for key in list(self.versions):
-                if key[0] == post_id and key[1] not in incoming_platforms:
-                    del self.versions[key]
+            for version_key in list(self.versions):
+                if version_key[0] == post_id and version_key[1] not in incoming_platforms:
+                    del self.versions[version_key]
             for version in versions:
                 existing = self.versions.get((post_id, version.platform))
                 if existing is None:
