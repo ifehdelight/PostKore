@@ -3,19 +3,32 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_router
 from app.core.config import Settings, get_settings
-from app.db.repository import InMemoryWorkspaceRepository
+from app.db.repository import InMemoryWorkspaceRepository, WorkspaceRepository
+from app.db.session import make_engine, make_session_factory, normalize_database_url
+from app.db.sqlalchemy_repository import SqlAlchemyWorkspaceRepository
 from app.services.workspace_service import WorkspaceService
 
 
 def create_app(
     settings: Settings | None = None,
-    repository: object | None = None,
+    repository: WorkspaceRepository | None = None,
 ) -> FastAPI:
     resolved_settings = settings or get_settings()
     app = FastAPI(title="PostKore API", version="0.1.0")
     app.state.settings = resolved_settings
-    app.state.repository = repository or InMemoryWorkspaceRepository()
-    app.state.service = WorkspaceService(app.state.repository)
+    resolved_repository: WorkspaceRepository
+    if repository is not None:
+        resolved_repository = repository
+    elif resolved_settings.database_url.strip():
+        engine = make_engine(normalize_database_url(resolved_settings))
+        resolved_repository = SqlAlchemyWorkspaceRepository(
+            make_session_factory(engine)
+        )
+        app.state.engine = engine
+    else:
+        resolved_repository = InMemoryWorkspaceRepository()
+    app.state.repository = resolved_repository
+    app.state.service = WorkspaceService(resolved_repository)
     app.state.auth_verifier = None
 
     app.add_middleware(
