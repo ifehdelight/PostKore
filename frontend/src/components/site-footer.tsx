@@ -117,12 +117,6 @@ export function SiteFooter() {
                     className="size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
                   />
                 </Link>
-                <Link
-                  href="/#pricing"
-                  className="inline-flex h-9 cursor-pointer items-center rounded-full border border-black/10 px-4 text-sm font-medium whitespace-nowrap transition-colors duration-200 hover:border-primary/50"
-                >
-                  Pricing
-                </Link>
               </div>
             </div>
           </div>

@@ -26,7 +26,7 @@ export function Hero() {
           <MotionEntrance delay={0.05}>
             <h1
               id="hero-heading"
-              className="mx-auto max-w-[24ch] text-4xl leading-[1.05] font-semibold tracking-[-0.04em] text-balance hyphens-none sm:text-5xl lg:text-6xl"
+              className="mx-auto max-w-[16ch] text-4xl leading-[1.05] font-semibold tracking-[-0.04em] hyphens-none sm:text-5xl lg:max-w-[14ch] lg:text-6xl"
             >
               <span className="block">Write once.</span>
               <span className="block">

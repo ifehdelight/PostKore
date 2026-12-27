@@ -28,7 +28,7 @@ export const tiers: Tier[] = [
       "Basic AI Persona you can inspect and reset",
       "Core post review and manual approval flow",
       "Starter Calendar view",
-      "[X] connected social platforms",
+      "Limited connected social platforms",
       "100 AI generation credits per month",
     ],
     ctaLabel: "Start with Starter",
@@ -70,7 +70,7 @@ export const tiers: Tier[] = [
     features: [
       "Everything in Creator",
       "Higher monthly generation and storage limits",
-      "[X] workspaces or brand personas",
+      "Multiple workspaces or brand personas",
       "Expanded performance history and content patterns",
       "Shared review and approval workflows",
       "Priority support",

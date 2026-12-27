@@ -66,12 +66,6 @@ export function FinalCta() {
                     className="size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
                   />
                 </Link>
-                <Link
-                  href="/#pricing"
-                  className="inline-flex h-11 w-full max-w-[260px] cursor-pointer items-center justify-center gap-2 rounded-full border border-black/10 bg-white px-6 text-sm font-medium whitespace-nowrap transition-colors duration-200 hover:border-primary/50 sm:w-auto sm:max-w-none"
-                >
-                  See pricing
-                </Link>
               </div>
               <p className="mt-4 text-xs text-muted-foreground">
                 No automatic posting, and you stay in control of every edit.

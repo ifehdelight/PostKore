@@ -19,12 +19,14 @@ const platforms: {
   tint: string;
   icon: React.ReactNode;
   meta: string;
+  scheduleLabel: string;
+  scheduleDay: string;
 }[] = [
-  { id: "x", name: "X", tint: "#F0EFEC", icon: <XIcon className="size-5 text-foreground" />, meta: "Thread · 3 posts" },
-  { id: "instagram", name: "Instagram", tint: "#FFF1E6", icon: <InstagramIcon className="size-6" />, meta: "Photo post" },
-  { id: "linkedin", name: "LinkedIn", tint: "#EAF2FD", icon: <LinkedInIcon className="size-6" />, meta: "Article post" },
-  { id: "facebook", name: "Facebook", tint: "#EAF1FE", icon: <FacebookIcon className="size-6" />, meta: "Page · link preview" },
-  { id: "threads", name: "Threads", tint: "#F3F0FF", icon: <ThreadsIcon className="size-6" />, meta: "Thread · replies open" },
+  { id: "x", name: "X", tint: "#F0EFEC", icon: <XIcon className="size-5 text-foreground" />, meta: "Post · Thread", scheduleLabel: "Mon 8:30 AM", scheduleDay: "Mon" },
+  { id: "instagram", name: "Instagram", tint: "#FFF1E6", icon: <InstagramIcon className="size-6" />, meta: "Carousel · Pro", scheduleLabel: "Tue 12:00 PM", scheduleDay: "Tue" },
+  { id: "linkedin", name: "LinkedIn", tint: "#EAF2FD", icon: <LinkedInIcon className="size-6" />, meta: "Article · Feed", scheduleLabel: "Wed 9:00 AM", scheduleDay: "Wed" },
+  { id: "facebook", name: "Facebook", tint: "#EAF1FE", icon: <FacebookIcon className="size-6" />, meta: "Page · Link post", scheduleLabel: "Thu 5:30 PM", scheduleDay: "Thu" },
+  { id: "threads", name: "Threads", tint: "#F3F0FF", icon: <ThreadsIcon className="size-6" />, meta: "Thread · Replies", scheduleLabel: "Fri 11:00 AM", scheduleDay: "Fri" },
 ];
 
 const fanPositions = [
@@ -52,24 +54,41 @@ function PreviewBody({ platformId }: { platformId: PlatformId }) {
         <div>
           <div
             aria-hidden="true"
-            className="h-24 rounded-lg bg-gradient-to-br from-amber-200 via-rose-300 to-violet-400"
-          />
+            className="flex h-24 flex-col items-center justify-center gap-1.5 rounded-lg bg-gradient-to-br from-amber-200 via-rose-300 to-violet-400"
+          >
+            <span className="rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-semibold text-foreground">
+              1 / 4
+            </span>
+            <span className="text-[11px] font-medium text-white/90">
+              Carousel preview
+            </span>
+          </div>
           <p className="mt-3 text-sm leading-relaxed">
-            We built PostKore so every post starts as one idea, drafted in
-            your voice, shaped for each platform, and published only when you
-            approve it.
+            Write once. Adapt with care. Publish only when it sounds like
+            you.
           </p>
-          <p className="mt-1.5 text-xs font-medium text-primary">#buildinpublic #saas</p>
+          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+            Swipe through how one rough note turns into five
+            platform-ready drafts, with your original saved untouched.
+          </p>
         </div>
       );
     case "linkedin":
       return (
         <div>
-          <p className="text-sm font-semibold">What we shipped this week</p>
+          <p className="text-sm leading-relaxed">
+            Most scheduling tools rush you straight to Publish.
+          </p>
           <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-            One idea, drafted in your voice and adapted per platform, reviewed
-            by you, then scheduled in one place. Here is how the workflow
-            comes together.
+            We built PostKore around a calmer sequence:
+          </p>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-muted-foreground">
+            <li>Keep your original draft intact</li>
+            <li>Adapt copy per channel without starting over</li>
+            <li>Approve the exact version before it schedules</li>
+          </ul>
+          <p className="mt-2.5 text-sm leading-relaxed">
+            What slows your content workflow down most?
           </p>
         </div>
       );
@@ -77,12 +96,15 @@ function PreviewBody({ platformId }: { platformId: PlatformId }) {
       return (
         <div>
           <p className="text-sm leading-relaxed">
-            We built PostKore so every post starts as one idea, drafted in
-            your voice, shaped for each platform, and published only when you
-            approve it.
+            Ever notice how a quick idea turns into a whole afternoon of
+            rewriting for every page? PostKore keeps your original safe
+            while helping you tailor a clear version for your Page before
+            you hit approve.
           </p>
           <div className="mt-3 rounded-lg border border-border bg-surface-muted/60 p-2.5">
-            <p className="text-xs font-semibold">PostKore, Write once</p>
+            <p className="text-xs font-semibold">
+              PostKore: Write once, adapt clearly
+            </p>
             <p className="text-[11px] text-muted-foreground">postkore.app</p>
           </div>
         </div>
@@ -91,12 +113,14 @@ function PreviewBody({ platformId }: { platformId: PlatformId }) {
       return (
         <div>
           <p className="text-sm leading-relaxed">
-            We built PostKore so every post starts as one idea, drafted in
-            your voice, shaped for each platform, and published only when you
-            approve it.
+            Hot take: auto-posting ruins half the fun of writing online.
           </p>
-          <p className="mt-3 rounded-xl bg-surface-muted/70 p-2.5 text-xs text-muted-foreground italic">
-            Reply to join the thread…
+          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+            Draft it in your voice, tweak it for the room, tap approve.
+            That is the whole flow.
+          </p>
+          <p className="mt-3 rounded-xl bg-surface-muted/70 p-2.5 text-xs text-muted-foreground">
+            Reply to join the thread...
           </p>
         </div>
       );
@@ -104,12 +128,17 @@ function PreviewBody({ platformId }: { platformId: PlatformId }) {
       return (
         <div>
           <p className="text-sm leading-relaxed">
-            We built PostKore so every post starts as one idea, drafted in
-            your voice, shaped for each platform, and published only when you
-            approve it.
+            One idea should not take five rewrites.
           </p>
-          <p className="mt-3 border-t border-border pt-2.5 text-xs font-medium text-muted-foreground">
-            1/3 · Tap to read the thread
+          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+            Draft it once in your own voice. Shape each version for the
+            feed it lands on. Nothing goes live until you approve it.
+            (1/2)
+          </p>
+          <p className="mt-3">
+            <span className="inline-flex rounded-full bg-surface-muted px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
+              Thread 1/2
+            </span>
           </p>
         </div>
       );
@@ -249,7 +278,7 @@ export function PlatformDemo() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold">PostKore</span>
-                  <span className="block truncate text-xs text-muted-foreground">{active.meta}</span>
+                  <span className="block text-[11px] whitespace-nowrap text-muted-foreground sm:text-xs">{active.meta}</span>
                 </span>
                 <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-semibold">
                   {active.icon}
@@ -288,7 +317,7 @@ export function PlatformDemo() {
                         <path d="M5 12.5l4.5 4.5L19 7.5" />
                       </svg>
                     </span>
-                    Approved · Scheduled Wed 9:00 AM
+                    Approved · Scheduled {active.scheduleLabel}
                   </motion.span>
                 </AnimatePresence>
               </div>
@@ -303,7 +332,7 @@ export function PlatformDemo() {
               <span
                 key={day.day}
                 className={`rounded-xl px-1 py-2 text-center sm:py-2.5 ${
-                  day.isScheduled
+                  day.day === active.scheduleDay
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground"
                 }`}
@@ -317,7 +346,7 @@ export function PlatformDemo() {
           </div>
           <span className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-primary">
             <span className="size-1.5 rounded-full bg-primary" />
-            9:00 AM
+            {active.scheduleLabel.split(" ").slice(1).join(" ")}
           </span>
         </div>
       </div>
