@@ -26,10 +26,10 @@ export function Hero() {
           <MotionEntrance delay={0.05}>
             <h1
               id="hero-heading"
-              className="mx-auto max-w-[16ch] text-4xl leading-[1.05] font-semibold tracking-[-0.04em] hyphens-none sm:text-5xl lg:max-w-[14ch] lg:text-6xl"
+              className="mx-auto text-[clamp(1.75rem,8vw,3.75rem)] leading-[1.08] font-semibold tracking-[-0.04em] hyphens-none"
             >
-              <span className="block">Write once.</span>
-              <span className="block">
+              <span className="block whitespace-nowrap">Write once.</span>
+              <span className="block whitespace-nowrap">
                 Sound like <em>you</em>, everywhere.
               </span>
             </h1>
