@@ -208,7 +208,7 @@ export function PlatformDemo() {
         </div>
 
         {/* Layered card scene */}
-        <div className="relative mx-auto h-[340px] w-full max-w-[620px] sm:h-[380px]">
+        <div className="relative mx-auto h-[420px] w-full max-w-[620px] sm:h-[380px]">
           {platforms.map((platform, index) => {
             const fan = fanPositions[index];
             return (
