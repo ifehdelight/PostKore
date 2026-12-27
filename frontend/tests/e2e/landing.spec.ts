@@ -263,11 +263,11 @@ test.describe("platform preview tabs", () => {
     await preview.scrollIntoViewIfNeeded();
 
     const expectations: Record<string, string> = {
-      X: "Tap to read the thread",
-      Instagram: "#buildinpublic #saas",
-      LinkedIn: "What we shipped this week",
+      X: "One idea should not take five rewrites.",
+      Instagram: "Swipe through how one rough note",
+      LinkedIn: "Most scheduling tools rush you straight to Publish.",
       Facebook: "postkore.app",
-      Threads: "Reply to join the thread",
+      Threads: "Hot take: auto-posting ruins half the fun",
     };
 
     for (const [name, marker] of Object.entries(expectations)) {
