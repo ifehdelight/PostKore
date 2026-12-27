@@ -26,29 +26,41 @@ test.describe("legal pages and two-line hero", () => {
     page,
   }) => {
     for (const viewport of [
+      { width: 320, height: 700 },
       { width: 360, height: 800 },
       { width: 390, height: 844 },
+      { width: 412, height: 915 },
       { width: 768, height: 1024 },
       { width: 1280, height: 800 },
     ]) {
       await page.setViewportSize(viewport);
       await page.goto("/");
       const heading = page.locator("#hero-heading");
+      await page.evaluate(() => document.fonts.ready);
       await expect(heading).toBeVisible();
-      const lines = await heading.locator("span").evaluateAll((els) =>
-        els.map((el) => {
-          const rect = el.getBoundingClientRect();
-          return {
-            top: Math.round(rect.top),
-            height: Math.round(rect.height),
-            text: el.textContent?.trim() ?? "",
-          };
-        }),
-      );
-      expect(lines).toHaveLength(2);
-      expect(lines[0].text).toBe("Write once.");
-      expect(lines[1].text).toBe("Sound like you, everywhere.");
-      expect(lines[1].top).toBeGreaterThan(lines[0].top + lines[0].height / 2);
+      const metrics = await heading.evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const rects = Array.from(range.getClientRects());
+        const box = el.getBoundingClientRect();
+        return {
+          lineCount: new Set(rects.map((r) => Math.round(r.top))).size,
+          scrollWidth: el.scrollWidth,
+          clientWidth: el.clientWidth,
+          text: el.textContent?.replace(/\s+/g, " ").trim() ?? "",
+          leftGap: Math.round(
+            Math.min(...rects.map((r) => r.left)) - box.left,
+          ),
+          rightGap: Math.round(
+            box.right - Math.max(...rects.map((r) => r.right)),
+          ),
+        };
+      });
+      expect(metrics.text).toBe("Write once.Sound like you, everywhere.");
+      expect(metrics.lineCount, `lines at ${viewport.width}`).toBe(2);
+      expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth);
+      expect(metrics.leftGap).toBeGreaterThanOrEqual(10);
+      expect(metrics.rightGap).toBeGreaterThanOrEqual(10);
       await expectNoOverflow(page, `hero ${viewport.width}`);
     }
   });

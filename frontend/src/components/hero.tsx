@@ -21,17 +21,16 @@ export function Hero() {
         aria-hidden="true"
         className="pointer-events-none absolute top-[42%] left-1/2 size-[36rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(108,77,255,0.14),transparent_68%)]"
       />
-      <div className="relative mx-auto flex w-full max-w-7xl flex-col items-center px-5 pt-14 pb-16 text-center sm:px-8 sm:pt-20 sm:pb-24 lg:pt-24 lg:pb-28">
+      <div className="relative mx-auto flex w-full max-w-7xl flex-col items-center px-3 pt-14 pb-16 text-center sm:px-4 sm:pt-20 sm:pb-24 lg:px-8 lg:pt-24 lg:pb-28">
         <div className="mx-auto w-full max-w-3xl">
           <MotionEntrance delay={0.05}>
             <h1
               id="hero-heading"
-              className="mx-auto text-[clamp(1.75rem,8vw,3.75rem)] leading-[1.08] font-semibold tracking-[-0.04em] hyphens-none"
+              className="mx-auto w-full text-[clamp(1.25rem,6.2vw,3.75rem)] leading-[1.08] font-semibold tracking-[-0.03em] hyphens-none"
             >
-              <span className="block whitespace-nowrap">Write once.</span>
-              <span className="block whitespace-nowrap">
-                Sound like <em>you</em>, everywhere.
-              </span>
+              Write once.
+              <br />
+              Sound like <em className="pr-[0.06em]">you</em>, everywhere.
             </h1>
           </MotionEntrance>
           <MotionEntrance delay={0.18}>
