@@ -22,7 +22,7 @@ export function Hero() {
         className="pointer-events-none absolute top-[42%] left-1/2 size-[36rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(108,77,255,0.14),transparent_68%)]"
       />
       <div className="relative mx-auto flex w-full max-w-7xl flex-col items-center px-3 pt-14 pb-16 text-center sm:px-4 sm:pt-20 sm:pb-24 lg:px-8 lg:pt-24 lg:pb-28">
-        <div className="mx-auto w-full max-w-3xl">
+        <div className="mx-auto w-full max-w-5xl">
           <MotionEntrance delay={0.05}>
             <h1
               id="hero-heading"

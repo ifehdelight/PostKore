@@ -71,14 +71,15 @@ test.describe("landing pricing and social previews (surgical fixes)", () => {
   test("hero headline renders in two lines at desktop width", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
     const heading = page.getByRole("heading", { name: /Write once/ });
-    const boxes = await heading.locator("span").evaluateAll((els) =>
-      els.map((el) => {
-        const rect = el.getBoundingClientRect();
-        return { top: Math.round(rect.top), height: Math.round(rect.height) };
-      }),
-    );
-    expect(boxes).toHaveLength(2);
-    expect(boxes[1].top).toBeGreaterThan(boxes[0].top + boxes[0].height / 2);
+    const lineCount = await heading.evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return new Set(
+        Array.from(range.getClientRects()).map((r) => Math.round(r.top)),
+      ).size;
+    });
+    expect(lineCount).toBe(2);
   });
 });
