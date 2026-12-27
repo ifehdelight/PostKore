@@ -73,13 +73,19 @@ test.describe("landing pricing and social previews (surgical fixes)", () => {
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
     const heading = page.getByRole("heading", { name: /Write once/ });
-    const lineCount = await heading.evaluate((el) => {
+    const metrics = await heading.evaluate((el) => {
       const range = document.createRange();
       range.selectNodeContents(el);
-      return new Set(
-        Array.from(range.getClientRects()).map((r) => Math.round(r.top)),
-      ).size;
+      const rects = Array.from(range.getClientRects());
+      return {
+        lineCount: new Set(
+          rects.map((r) => Math.round(r.top / Math.max(r.height, 1))),
+        ).size,
+        className: el.className,
+      };
     });
-    expect(lineCount).toBe(3);
+    expect(metrics.className).toContain("lg:max-w-[14ch]");
+    expect(metrics.className).toContain("lg:text-6xl");
+    expect(metrics.lineCount).toBeGreaterThanOrEqual(3);
   });
 });

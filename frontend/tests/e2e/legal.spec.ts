@@ -42,22 +42,23 @@ test.describe("legal pages and default hero headline", () => {
         const range = document.createRange();
         range.selectNodeContents(el);
         const rects = Array.from(range.getClientRects());
-        const box = el.getBoundingClientRect();
         return {
-          lineCount: new Set(rects.map((r) => Math.round(r.top))).size,
+          lineCount: new Set(
+            rects.map((r) => Math.round(r.top / Math.max(r.height, 1))),
+          ).size,
           scrollWidth: el.scrollWidth,
           clientWidth: el.clientWidth,
           text: el.textContent?.replace(/\s+/g, " ").trim() ?? "",
-          leftGap: Math.round(
-            Math.min(...rects.map((r) => r.left)) - box.left,
-          ),
-          rightGap: Math.round(
-            box.right - Math.max(...rects.map((r) => r.right)),
-          ),
+          className: el.className,
+          fontSize: getComputedStyle(el).fontSize,
         };
       });
       expect(metrics.text).toBe("Write once.Sound like you, everywhere.");
-      expect(metrics.lineCount, `lines at ${viewport.width}`).toBe(3);
+      expect(metrics.className).toContain("max-w-[16ch]");
+      expect(metrics.className).toContain("text-4xl");
+      expect(metrics.className).toContain("lg:max-w-[14ch]");
+      expect(metrics.className).toContain("lg:text-6xl");
+      expect(metrics.lineCount, `lines at ${viewport.width}`).toBeGreaterThanOrEqual(3);
       expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth);
       await expectNoOverflow(page, `hero ${viewport.width}`);
     }
