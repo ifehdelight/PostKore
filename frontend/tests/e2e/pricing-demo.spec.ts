@@ -68,7 +68,7 @@ test.describe("landing pricing and social previews (surgical fixes)", () => {
     await expectNoOverflow(page, "social previews 360");
   });
 
-  test("hero headline renders in two lines at desktop width", async ({ page }) => {
+  test("hero headline keeps its original three-line layout at desktop width", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
@@ -80,6 +80,6 @@ test.describe("landing pricing and social previews (surgical fixes)", () => {
         Array.from(range.getClientRects()).map((r) => Math.round(r.top)),
       ).size;
     });
-    expect(lineCount).toBe(2);
+    expect(lineCount).toBe(3);
   });
 });

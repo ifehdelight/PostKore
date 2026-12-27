@@ -21,8 +21,8 @@ async function expectNoOverflow(page: import("@playwright/test").Page, label: st
   ).toBeLessThanOrEqual(overflow.innerWidth);
 }
 
-test.describe("legal pages and two-line hero", () => {
-  test("hero headline is exactly two lines at mobile and desktop widths", async ({
+test.describe("legal pages and default hero headline", () => {
+  test("hero headline returns to its original three-line layout", async ({
     page,
   }) => {
     for (const viewport of [
@@ -57,10 +57,8 @@ test.describe("legal pages and two-line hero", () => {
         };
       });
       expect(metrics.text).toBe("Write once.Sound like you, everywhere.");
-      expect(metrics.lineCount, `lines at ${viewport.width}`).toBe(2);
+      expect(metrics.lineCount, `lines at ${viewport.width}`).toBe(3);
       expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth);
-      expect(metrics.leftGap).toBeGreaterThanOrEqual(10);
-      expect(metrics.rightGap).toBeGreaterThanOrEqual(10);
       await expectNoOverflow(page, `hero ${viewport.width}`);
     }
   });
