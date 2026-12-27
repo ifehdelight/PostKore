@@ -3,10 +3,12 @@
 import {
   ArrowLeft,
   Bell,
+  ChevronRight,
   Download,
   Languages,
   Lock,
   MonitorSmartphone,
+  Scale,
   ShieldCheck,
   Trash2,
   User,
@@ -298,6 +300,35 @@ export function SettingsWorkspace({
           Personal and Collective Learning are separate controls. Turning
           Personal Learning off keeps your saved memories.
         </p>
+      </SectionCard>
+
+      <SectionCard title="Legal & policies" icon={Scale}>
+        <ul className="divide-y divide-black/[0.08]">
+          {(
+            [
+              { label: "Terms of Service", href: "/terms" },
+              { label: "Privacy Policy", href: "/privacy" },
+              { label: "Cookie Policy", href: "/cookies" },
+              { label: "AI & Data Policy", href: "/ai-policy" },
+              { label: "Acceptable Use", href: "/acceptable-use" },
+              { label: "Data Deletion", href: "/data-deletion" },
+              { label: "Security", href: "/security" },
+            ] as const
+          ).map((entry) => (
+            <li key={entry.href}>
+              <Link
+                href={entry.href}
+                className="flex items-center justify-between gap-2 py-2.5"
+              >
+                <span className="text-sm font-medium">{entry.label}</span>
+                <ChevronRight
+                  aria-hidden="true"
+                  className="size-4 shrink-0 text-muted-foreground"
+                />
+              </Link>
+            </li>
+          ))}
+        </ul>
       </SectionCard>
 
       <SectionCard title="Subscription and usage" icon={Wallet}>

@@ -29,8 +29,13 @@ const resourceLinks = [
 ];
 
 const trustLinks = [
-  { label: "AI Persona & data controls", href: "/#faq" },
-  { label: "Platform permissions", href: "/#platforms" },
+  { label: "Terms of Service", href: "/terms" },
+  { label: "Privacy Policy", href: "/privacy" },
+  { label: "Cookie Policy", href: "/cookies" },
+  { label: "AI & Data Policy", href: "/ai-policy" },
+  { label: "Acceptable Use", href: "/acceptable-use" },
+  { label: "Data Deletion", href: "/data-deletion" },
+  { label: "Security", href: "/security" },
 ];
 
 const trustChips = [
