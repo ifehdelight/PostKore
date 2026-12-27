@@ -293,9 +293,12 @@ class WorkspaceService:
         updated.email = profile.email or user.email
         return profile_payload(updated, workspace.id)
 
-    async def list_campaigns(self, user: AuthenticatedUser, workspace_id: UUID) -> list[dict[str, Any]]:
+    async def list_campaigns(
+        self, user: AuthenticatedUser, workspace_id: UUID
+    ) -> list[dict[str, Any]]:
         await self.require_workspace(user, workspace_id)
-        return [campaign_payload(item) for item in await self.repository.list_campaigns(workspace_id)]
+        campaigns = await self.repository.list_campaigns(workspace_id)
+        return [campaign_payload(item) for item in campaigns]
 
     async def create_campaign(
         self, user: AuthenticatedUser, workspace_id: UUID, payload: CampaignCreate
@@ -336,7 +339,11 @@ class WorkspaceService:
             raise not_found("Campaign not found.")
 
     def _build_versions(
-        self, workspace_id: UUID, post_id: UUID, payload: PostCreate | PostUpdate, fallback_text: str
+        self,
+        workspace_id: UUID,
+        post_id: UUID,
+        payload: PostCreate | PostUpdate,
+        fallback_text: str,
     ) -> list[PostVersionRecord]:
         versions: list[PostVersionRecord] = []
         seen: set[str] = set()
@@ -549,9 +556,12 @@ class WorkspaceService:
         persona = await self.repository.update_persona(workspace_id, fields)
         return persona_payload(persona)
 
-    async def list_memories(self, user: AuthenticatedUser, workspace_id: UUID) -> list[dict[str, Any]]:
+    async def list_memories(
+        self, user: AuthenticatedUser, workspace_id: UUID
+    ) -> list[dict[str, Any]]:
         await self.require_workspace(user, workspace_id)
-        return [memory_payload(item) for item in await self.repository.list_memories(workspace_id)]
+        memories = await self.repository.list_memories(workspace_id)
+        return [memory_payload(item) for item in memories]
 
     async def create_memory(
         self, user: AuthenticatedUser, workspace_id: UUID, payload: MemoryCreate

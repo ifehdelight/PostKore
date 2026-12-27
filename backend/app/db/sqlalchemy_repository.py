@@ -307,7 +307,9 @@ class SqlAlchemyWorkspaceRepository:
     async def ensure_workspace(self, user_id: UUID) -> WorkspaceRecord:
         async with self.sessions() as session:
             row = await session.scalar(
-                select(WorkspaceRow).where(WorkspaceRow.owner_user_id == user_id).order_by(WorkspaceRow.created_at)
+                select(WorkspaceRow)
+                .where(WorkspaceRow.owner_user_id == user_id)
+                .order_by(WorkspaceRow.created_at)
             )
             if row is None:
                 row = WorkspaceRow(id=new_id(), owner_user_id=user_id)

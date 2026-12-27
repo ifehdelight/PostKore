@@ -2,11 +2,9 @@ from __future__ import annotations
 
 import os
 import sys
-from collections.abc import Iterator
-from datetime import datetime, timedelta, timezone
-from uuid import UUID, uuid4
+from datetime import UTC, datetime, timedelta
+from uuid import uuid4
 
-import pytest
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -176,7 +174,7 @@ def test_schedule_requires_current_approval_and_future_time() -> None:
     client = make_client()
     wid = workspace_id(client, "token-a")
     post = create_post(client, "token-a", wid)
-    future = (datetime.now(timezone.utc) + timedelta(days=1)).isoformat()
+    future = (datetime.now(UTC) + timedelta(days=1)).isoformat()
 
     rejected = client.post(
         f"/api/v1/workspaces/{wid}/posts/{post['id']}/versions/x/schedule",
@@ -194,7 +192,7 @@ def test_schedule_requires_current_approval_and_future_time() -> None:
         ).status_code
         == 200
     )
-    past = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+    past = (datetime.now(UTC) - timedelta(hours=1)).isoformat()
     past_response = client.post(
         f"/api/v1/workspaces/{wid}/posts/{post['id']}/versions/x/schedule",
         headers=headers("token-a"),

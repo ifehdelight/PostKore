@@ -78,7 +78,11 @@ def register_exception_handlers(app: FastAPI) -> None:
             501: "NOT_IMPLEMENTED",
         }
         code = code_by_status.get(exc.status_code, "HTTP_ERROR")
-        message = exc.detail if isinstance(exc.detail, str) else "The request could not be completed."
+        message = (
+            exc.detail
+            if isinstance(exc.detail, str)
+            else "The request could not be completed."
+        )
         return JSONResponse(
             status_code=exc.status_code,
             content=error_payload(code, message, request),
