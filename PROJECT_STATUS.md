@@ -167,7 +167,9 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Two-line hero + full legal pages (owner spec): hero headline now renders on strictly two explicit lines at every width using `text-[clamp(1.75rem,8vw,3.75rem)] leading-[1.08]` with `whitespace-nowrap` block spans (Line 2 `Sound like you, everywhere.` measured inside the 336px usable width at 360px); italic `you` kept, balance/max-width constraints removed. Shared legal layout (`legal-page-layout.tsx`: slim 52px header, hidden-scrollbar switcher for Terms/Privacy/Cookies/AI & Data/Acceptable Use/Data Deletion/Security with lavender active pill, numbered-section article card `Last updated: December 27, 2026`, preview-build callout, compact legal footer) backs seven accurate plain-English pages grounded in docs/01, 03, 05, 06, 07, 08, 09 and ADR-006 (Paystack named from the approved ADR; no refund policy, jurisdiction, entity, address, or email invented, and no contact email exists anywhere in the repo beyond a test placeholder, so every page carries the honest `Contact email to be added before public launch` note). Wiring: footer Trust & Legal now links all seven routes (replacing the faq/platforms anchors), signup agreement text links Terms/Privacy in new tabs, and Settings gained a `Legal & policies` card linking all seven. Verified: typecheck + build pass; fresh-build smoke (all seven routes 200, clamp present in served HTML, signup links present); CI run 52078157574 **68/68 passed** in Chromium including 5 new legal tests (two-line geometry at 360/390/768/1280, switcher routes render with no invented emails and zero em/en dashes, footer/signup/settings wiring).
 
-- None. Hero + legal pages verified, committing it next.
+- Hero clip fix (owner spec): removed `whitespace-nowrap` spans (which sliced `everywhere.` at 360px) and split the headline with a single `<br />` — `Write once.` / `Sound like you, everywhere.` with italic `you` plus `pr-[0.06em]` overhang room. Size is now `text-[clamp(1.25rem,6.2vw,3.75rem)] leading-[1.08] tracking-[-0.03em]`, the h1 is `w-full` with no narrow max-width, the hero container padding is `px-3 sm:px-4 lg:px-8`, and the inner wrapper widened from `max-w-3xl` to `max-w-5xl` after CI proved the 60px desktop cap wrapped Line 2 to a third line inside 768px. Accessibility-safe: no nowrap means zoomed/large-font users wrap gracefully instead of clipping behind `overflow-x: clip`. Verified: typecheck + build pass; fresh-build smoke (clamp present, hero nowrap gone); CI run 52079870855 **68/68 passed** in Chromium with Range-rect line counting at 320/360/390/412/768/1280 (strictly 2 lines, scrollWidth <= clientWidth, >=10px gaps both sides, zero page overflow, fonts-ready measured).
+
+- None. Hero clip fix verified, committing it next.
 
 ## Pending tasks
 
@@ -185,4 +187,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`babf11b` — fix(landing): force two-line hero headline and legal tests (CI 68/68 passed)
+`6c9a7d5` — fix(landing): widen hero wrapper so line two fits at desktop (CI 68/68 passed)
