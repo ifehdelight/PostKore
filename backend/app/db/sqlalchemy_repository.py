@@ -28,26 +28,24 @@ from app.db.records import (
     utcnow,
 )
 from app.db.repository import PostBundle, apply_version_edit
-from app.models.entities import (
-    BrandProfile as BrandProfileRow,
-    BrandResource as BrandResourceRow,
-    BrandWritingExample as BrandExampleRow,
-    Campaign as CampaignRow,
-    Connection as ConnectionRow,
-    LearningConsent as LearningConsentRow,
-    MediaAsset as MediaAssetRow,
-    Notification as NotificationRow,
-    NotificationPreferences as NotificationPreferencesRow,
-    PersonaMemory as PersonaMemoryRow,
-    PersonaSettings as PersonaSettingsRow,
-    PersonaSuggestion as PersonaSuggestionRow,
-    Post as PostRow,
-    PostMediaLink as PostMediaLinkRow,
-    PostVersion as PostVersionRow,
-    Profile as ProfileRow,
-    Workspace as WorkspaceRow,
-    WorkspaceMember as WorkspaceMemberRow,
-)
+from app.models.entities import BrandProfile as BrandProfileRow
+from app.models.entities import BrandResource as BrandResourceRow
+from app.models.entities import BrandWritingExample as BrandExampleRow
+from app.models.entities import Campaign as CampaignRow
+from app.models.entities import Connection as ConnectionRow
+from app.models.entities import LearningConsent as LearningConsentRow
+from app.models.entities import MediaAsset as MediaAssetRow
+from app.models.entities import Notification as NotificationRow
+from app.models.entities import NotificationPreferences as NotificationPreferencesRow
+from app.models.entities import PersonaMemory as PersonaMemoryRow
+from app.models.entities import PersonaSettings as PersonaSettingsRow
+from app.models.entities import PersonaSuggestion as PersonaSuggestionRow
+from app.models.entities import Post as PostRow
+from app.models.entities import PostMediaLink as PostMediaLinkRow
+from app.models.entities import PostVersion as PostVersionRow
+from app.models.entities import Profile as ProfileRow
+from app.models.entities import Workspace as WorkspaceRow
+from app.models.entities import WorkspaceMember as WorkspaceMemberRow
 
 
 def _profile(row: ProfileRow) -> ProfileRecord:

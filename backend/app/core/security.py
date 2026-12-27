@@ -9,7 +9,7 @@ import jwt
 from fastapi import Depends, Request
 from jwt import PyJWKClient
 
-from app.core.config import Settings, get_settings
+from app.core.config import Settings
 from app.core.errors import unauthorized
 
 _JWK_CACHE: dict[str, Any] = {}

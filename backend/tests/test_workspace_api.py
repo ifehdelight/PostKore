@@ -14,7 +14,6 @@ from app.core.security import AuthenticatedUser
 from app.db.repository import InMemoryWorkspaceRepository
 from app.main import create_app
 
-
 USER_A = uuid4()
 USER_B = uuid4()
 
