@@ -177,6 +177,13 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 - The current Next.js API routes, JSON files, and browser localStorage workspace remain temporary preview scaffolding while the backend foundation is built beside the frontend.
 - Backend foundation work is isolated in `backend/` and `supabase/`; frontend cutover follows Step 2 verification.
 
+### Backend foundation note (2026-12-27)
+
+- ADR-036 and the initial FastAPI/Supabase foundation are committed beside the existing frontend.
+- `backend/` contains FastAPI configuration, Supabase JWT verification, SQLAlchemy and repository layers, workspace/post/campaign/persona/brand/media/connection/notification/export routers, and an in-memory repository for isolated tests.
+- `supabase/migrations/001_initial_schema.sql` contains the initial schema, per-version approval trigger, indexes, RLS policies, and private `media-assets` bucket policies.
+- The current Next.js workspace API, JSON stores, and browser localStorage remain the active preview path until frontend cutover after Step 2 verification.
+
 ## Pending tasks
 
 - Yearly billing/discount is not in the docs and the toggle was removed per owner (monthly only until a yearly offer is proposed).
