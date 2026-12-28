@@ -176,6 +176,7 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 - ADR-036 confirms FastAPI plus PostgreSQL/Supabase, Supabase Auth, and Supabase Storage as the implementation target.
 - The current Next.js API routes, JSON files, and browser localStorage workspace remain temporary preview scaffolding while the backend foundation is built beside the frontend.
 - Backend foundation work is isolated in `backend/` and `supabase/`; frontend cutover follows Step 2 verification.
+- Hosted staging `postkore-staging` (`kiwbqfsgquulnqpttvbx`) is linked and migration `001_initial_schema.sql` is applied. Read-only and transactional verification confirmed 18 public tables, RLS enabled on all of them with 72 policies, the private `media-assets` bucket with 4 storage policies, EC JWKS availability, approval invalidation on edit, authenticated-role workspace isolation, storage-object isolation, and complete rollback/cleanup of temporary verification rows. Direct backend `DATABASE_URL` connectivity and real SQLAlchemy queries remain unverified until backend env credentials are configured privately.
 
 ### Backend foundation note (2026-12-27)
 
