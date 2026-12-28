@@ -1,0 +1,41 @@
+name: Backend Database Verification
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging_write:
+        description: "Confirm temporary staging verification rows may be created and rolled back"
+        type: boolean
+        required: true
+        default: false
+
+jobs:
+  verify-database:
+    if: ${{ inputs.confirm_staging_write }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+      SUPABASE_URL: https://kiwbqfsgquulnqpttvbx.supabase.co
+      SUPABASE_JWKS_URL: https://kiwbqfsgquulnqpttvbx.supabase.co/auth/v1/.well-known/jwks.json
+      SUPABASE_JWT_ISSUER: https://kiwbqfsgquulnqpttvbx.supabase.co/auth/v1
+      SUPABASE_JWT_AUDIENCE: authenticated
+      SUPABASE_STORAGE_BUCKET: media-assets
+      ENVIRONMENT: staging
+      ALLOWED_ORIGINS: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+      - name: Verify SQLAlchemy connection and repositories
+        run: python -m tests.database_verification
