@@ -41,6 +41,8 @@ class WorkspaceRepository(Protocol):
 
     async def update_profile(self, user_id: UUID, fields: dict[str, str]) -> ProfileRecord: ...
 
+    async def get_profile_by_handle(self, canonical_handle: str) -> ProfileRecord | None: ...
+
     async def ensure_workspace(self, user_id: UUID) -> WorkspaceRecord: ...
 
     async def get_workspace_for_user(
@@ -268,6 +270,12 @@ class InMemoryWorkspaceRepository:
                 setattr(profile, key, value)
         profile.updated_at = utcnow()
         return profile
+
+    async def get_profile_by_handle(self, canonical_handle: str) -> ProfileRecord | None:
+        for profile in self.profiles.values():
+            if profile.handle and profile.handle.strip().lower() == canonical_handle:
+                return profile
+        return None
 
     async def ensure_workspace(self, user_id: UUID) -> WorkspaceRecord:
         for workspace in self.workspaces.values():

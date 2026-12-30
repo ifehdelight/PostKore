@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from datetime import datetime
 from typing import Any
 from uuid import UUID
@@ -57,6 +58,65 @@ ALLOWED_VIDEO_MIME_TYPES = {
     "video/quicktime",
     "video/webm",
 }
+
+RESERVED_HANDLES = frozenset(
+    {
+        "admin", "administrator", "root", "system", "support", "help",
+        "postkore", "login", "logout", "signup", "register", "signin",
+        "onboarding", "settings", "profile", "account", "dashboard",
+        "app", "api", "auth", "oauth", "pricing", "faq", "terms",
+        "privacy", "security", "status", "about", "blog", "docs",
+        "null", "undefined", "me",
+    }
+)
+
+PLATFORM_LABELS = {
+    "x": "X",
+    "instagram_professional": "Instagram",
+    "linkedin": "LinkedIn",
+    "facebook_pages": "Facebook",
+    "threads": "Threads",
+}
+
+# Extended brand fields persisted inside platform_preferences under
+# reserved keys until a dedicated migration adds real columns.
+BRAND_EXTRA_FIELDS = (
+    "description",
+    "industry",
+    "audience",
+    "mission",
+    "communication_style",
+    "preferred_tone",
+    "writing_preferences",
+    "content_themes",
+    "calls_to_action",
+    "avoid_words",
+    "instructions",
+)
+BRAND_EXTRA_PREFIX = "__extra__:"
+
+_HANDLE_PATTERN = re.compile(r"[a-z0-9_]+")
+
+
+def canonical_handle(value: str) -> str:
+    return value.strip().lower()
+
+
+def handle_validation_error(canonical: str) -> str | None:
+    if len(canonical) < 3 or len(canonical) > 20:
+        return "Use 3 to 20 characters."
+    if (
+        _HANDLE_PATTERN.fullmatch(canonical) is None
+        or not canonical[0].isalnum()
+        or not canonical[-1].isalnum()
+    ):
+        return (
+            "Use letters, numbers, and underscores, starting and ending "
+            "with a letter or number."
+        )
+    if canonical in RESERVED_HANDLES:
+        return "That username is reserved."
+    return None
 
 
 def iso(value: datetime | None) -> str | None:
@@ -176,15 +236,22 @@ def consent_payload(consent: LearningConsentRecord) -> dict[str, Any]:
 
 
 def brand_payload(brand: BrandProfileRecord) -> dict[str, Any]:
-    return {
+    preferences = dict(brand.platform_preferences or {})
+    extras: dict[str, Any] = {}
+    for field_name in BRAND_EXTRA_FIELDS:
+        raw = preferences.pop(f"{BRAND_EXTRA_PREFIX}{field_name}", "")
+        extras[field_name] = raw if isinstance(raw, str) else ""
+    payload: dict[str, Any] = {
         "workspace_id": str(brand.workspace_id),
         "brand_name": brand.brand_name,
         "identity_summary": brand.identity_summary,
         "brand_voice": brand.brand_voice,
         "target_audience": brand.target_audience,
-        "platform_preferences": brand.platform_preferences,
+        "platform_preferences": preferences,
         "updated_at": iso(brand.updated_at),
     }
+    payload.update(extras)
+    return payload
 
 
 def brand_resource_payload(resource: BrandResourceRecord) -> dict[str, Any]:
@@ -284,15 +351,43 @@ class WorkspaceService:
         user_uuid = UUID(user.id)
         profile = await self.repository.ensure_profile(user_uuid, user.email)
         workspace = await self.repository.ensure_workspace(user_uuid)
+        handle_value = payload.handle
+        if handle_value is not None:
+            canonical = canonical_handle(handle_value)
+            error = handle_validation_error(canonical)
+            if error is not None:
+                raise bad_request(error, "VALIDATION_ERROR")
+            existing = await self.repository.get_profile_by_handle(canonical)
+            if existing is not None and existing.id != user_uuid:
+                raise ApiError(409, "USERNAME_TAKEN", "That username is taken.")
+            handle_value = canonical
         raw_fields = {
             "display_name": payload.display_name,
-            "handle": payload.handle,
+            "handle": handle_value,
             "bio": payload.bio,
         }
         fields = {key: value for key, value in raw_fields.items() if value is not None}
         updated = await self.repository.update_profile(user_uuid, fields)
         updated.email = profile.email or user.email
         return profile_payload(updated, workspace.id)
+
+    async def check_username_availability(
+        self, user: AuthenticatedUser, handle: str
+    ) -> dict[str, Any]:
+        user_uuid = UUID(user.id)
+        await self.repository.ensure_profile(user_uuid, user.email)
+        canonical = canonical_handle(handle)
+        error = handle_validation_error(canonical)
+        if error is not None:
+            return {"available": False, "handle": canonical, "message": error}
+        existing = await self.repository.get_profile_by_handle(canonical)
+        if existing is not None and existing.id != user_uuid:
+            return {
+                "available": False,
+                "handle": canonical,
+                "message": "That username is taken.",
+            }
+        return {"available": True, "handle": canonical, "message": None}
 
     async def list_campaigns(
         self, user: AuthenticatedUser, workspace_id: UUID
@@ -388,7 +483,13 @@ class WorkspaceService:
     ) -> dict[str, Any]:
         await self.require_workspace(user, workspace_id)
         await self._validate_post_references(workspace_id, payload)
-        post_id = new_id()
+        post_id = payload.id or new_id()
+        if payload.id is not None:
+            existing = await self.repository.get_post(workspace_id, post_id)
+            if existing is not None:
+                raise ApiError(
+                    409, "POST_ALREADY_EXISTS", "A post with this id already exists."
+                )
         post = PostRecord(
             id=post_id,
             workspace_id=workspace_id,
@@ -472,6 +573,26 @@ class WorkspaceService:
                 return version
         raise not_found("Post version not found.")
 
+    async def _notify(
+        self,
+        workspace_id: UUID,
+        *,
+        ntype: str,
+        title: str,
+        body: str,
+        target_route: str,
+    ) -> None:
+        await self.repository.create_notification(
+            NotificationRecord(
+                id=new_id(),
+                workspace_id=workspace_id,
+                type=ntype,
+                title=title,
+                body=body,
+                target_route=target_route,
+            )
+        )
+
     async def approve_version(
         self, user: AuthenticatedUser, workspace_id: UUID, post_id: UUID, platform: str
     ) -> dict[str, Any]:
@@ -481,7 +602,38 @@ class WorkspaceService:
         )
         if version is None:
             raise not_found("Post version not found.")
+        label = PLATFORM_LABELS.get(platform, platform)
+        await self._notify(
+            workspace_id,
+            ntype="version_approved",
+            title="Version approved",
+            body=f"{label} version approved",
+            target_route=f"/app/library?tab=pending&draft={post_id}",
+        )
         return version_payload(version)
+
+    async def approve_all_versions(
+        self, user: AuthenticatedUser, workspace_id: UUID, post_id: UUID
+    ) -> dict[str, Any]:
+        await self.require_workspace(user, workspace_id)
+        bundle = await self.repository.get_post(workspace_id, post_id)
+        if bundle is None:
+            raise not_found("Post not found.")
+        if not bundle.versions:
+            raise not_found("Post version not found.")
+        for item in bundle.versions:
+            await self.repository.approve_version(
+                workspace_id, post_id, item.platform, UUID(user.id)
+            )
+        await self._notify(
+            workspace_id,
+            ntype="post_approved",
+            title="Post approved",
+            body=bundle.post.title or "Your post was approved.",
+            target_route=f"/app/library?tab=approved&draft={post_id}",
+        )
+        fresh = await self.repository.get_post(workspace_id, post_id)
+        return post_payload(fresh if fresh is not None else bundle)
 
     async def unapprove_version(
         self, user: AuthenticatedUser, workspace_id: UUID, post_id: UUID, platform: str
@@ -515,11 +667,22 @@ class WorkspaceService:
                 "VERSION_NOT_APPROVED",
                 "This version must be approved before it can be scheduled.",
             )
+        was_scheduled = version.scheduled_for is not None
         scheduled = await self.repository.schedule_version(
             workspace_id, post_id, platform, payload.scheduled_for
         )
         if scheduled is None:
             raise not_found("Post version not found.")
+        when = scheduled.scheduled_for or payload.scheduled_for
+        bundle = await self.repository.get_post(workspace_id, post_id)
+        post_title = bundle.post.title if bundle is not None else ""
+        await self._notify(
+            workspace_id,
+            ntype="rescheduled" if was_scheduled else "scheduled",
+            title="Rescheduled in PostKore" if was_scheduled else "Scheduled in PostKore",
+            body=f"{post_title or 'Your post'} · {when:%a, %b %-d at %-I:%M %p}",
+            target_route=f"/app/calendar?date={when:%Y-%m-%d}",
+        )
         return version_payload(scheduled)
 
     async def unschedule_version(
@@ -529,7 +692,32 @@ class WorkspaceService:
         version = await self.repository.unschedule_version(workspace_id, post_id, platform)
         if version is None:
             raise not_found("Post version not found.")
+        bundle = await self.repository.get_post(workspace_id, post_id)
+        post_title = bundle.post.title if bundle is not None else ""
+        await self._notify(
+            workspace_id,
+            ntype="unscheduled",
+            title="Removed from schedule",
+            body=post_title or "Your post",
+            target_route="/app/calendar",
+        )
         return version_payload(version)
+
+    async def submit_post(
+        self, user: AuthenticatedUser, workspace_id: UUID, post_id: UUID
+    ) -> dict[str, Any]:
+        await self.require_workspace(user, workspace_id)
+        bundle = await self.repository.get_post(workspace_id, post_id)
+        if bundle is None:
+            raise not_found("Post not found.")
+        await self._notify(
+            workspace_id,
+            ntype="post_submitted",
+            title="Sent for review",
+            body=bundle.post.title or "Your post",
+            target_route=f"/app/library?tab=pending&draft={post_id}",
+        )
+        return post_payload(bundle)
 
     async def calendar(
         self,
@@ -571,8 +759,16 @@ class WorkspaceService:
         self, user: AuthenticatedUser, workspace_id: UUID, payload: MemoryCreate
     ) -> dict[str, Any]:
         await self.require_workspace(user, workspace_id)
+        if payload.id is not None:
+            existing = await self.repository.get_memory(workspace_id, payload.id)
+            if existing is not None:
+                raise ApiError(
+                    409,
+                    "MEMORY_ALREADY_EXISTS",
+                    "A memory with this id already exists.",
+                )
         memory = PersonaMemoryRecord(
-            id=new_id(),
+            id=payload.id or new_id(),
             workspace_id=workspace_id,
             category=payload.category,
             text=payload.text,
@@ -679,6 +875,18 @@ class WorkspaceService:
     ) -> dict[str, Any]:
         await self.require_workspace(user, workspace_id)
         fields = payload.model_dump(exclude_unset=True)
+        extras = {
+            name: fields.pop(name) for name in BRAND_EXTRA_FIELDS if name in fields
+        }
+        if extras or "platform_preferences" in fields:
+            current = await self.repository.get_brand_profile(workspace_id)
+            merged: dict[str, Any] = dict(
+                fields.get("platform_preferences") or current.platform_preferences or {}
+            )
+            for name, value in extras.items():
+                if value is not None:
+                    merged[f"{BRAND_EXTRA_PREFIX}{name}"] = value
+            fields["platform_preferences"] = merged
         brand = await self.repository.update_brand_profile(workspace_id, fields)
         return brand_payload(brand)
 
@@ -695,8 +903,19 @@ class WorkspaceService:
         self, user: AuthenticatedUser, workspace_id: UUID, payload: BrandResourceCreate
     ) -> dict[str, Any]:
         await self.require_workspace(user, workspace_id)
+        if payload.id is not None:
+            existing_items = await self.repository.list_brand_resources(workspace_id)
+            if any(item.id == payload.id for item in existing_items):
+                raise ApiError(
+                    409,
+                    "RESOURCE_ALREADY_EXISTS",
+                    "A resource with this id already exists.",
+                )
         resource = BrandResourceRecord(
-            id=new_id(), workspace_id=workspace_id, label=payload.label, value=payload.value
+            id=payload.id or new_id(),
+            workspace_id=workspace_id,
+            label=payload.label,
+            value=payload.value,
         )
         return brand_resource_payload(await self.repository.create_brand_resource(resource))
 
@@ -720,8 +939,19 @@ class WorkspaceService:
         self, user: AuthenticatedUser, workspace_id: UUID, payload: BrandExampleCreate
     ) -> dict[str, Any]:
         await self.require_workspace(user, workspace_id)
+        if payload.id is not None:
+            existing_items = await self.repository.list_brand_examples(workspace_id)
+            if any(item.id == payload.id for item in existing_items):
+                raise ApiError(
+                    409,
+                    "EXAMPLE_ALREADY_EXISTS",
+                    "An example with this id already exists.",
+                )
         example = BrandExampleRecord(
-            id=new_id(), workspace_id=workspace_id, title=payload.title, text=payload.text
+            id=payload.id or new_id(),
+            workspace_id=workspace_id,
+            title=payload.title,
+            text=payload.text,
         )
         return brand_example_payload(await self.repository.create_brand_example(example))
 
@@ -745,7 +975,13 @@ class WorkspaceService:
             raise bad_request("Unsupported media type.", "VALIDATION_ERROR")
         if payload.size_bytes > max_bytes:
             raise ApiError(413, "PAYLOAD_TOO_LARGE", "The uploaded file exceeds the size limit.")
-        asset_id = new_id()
+        asset_id = payload.id or new_id()
+        if payload.id is not None:
+            existing = await self.repository.get_media(workspace_id, asset_id)
+            if existing is not None:
+                raise ApiError(
+                    409, "MEDIA_ALREADY_EXISTS", "A media asset with this id exists."
+                )
         safe_name = payload.original_filename.replace("/", "_").replace("\\", "_") or "upload"
         asset = MediaAssetRecord(
             id=asset_id,

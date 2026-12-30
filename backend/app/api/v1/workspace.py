@@ -57,6 +57,16 @@ async def update_me(
     return success_payload(data, request)
 
 
+@router.get("/me/username-availability")
+async def username_availability(
+    request: Request,
+    handle: str = Query(...),
+    user: AuthenticatedUser = Depends(get_current_user),
+) -> dict[str, Any]:
+    data = await get_service(request).check_username_availability(user, handle)
+    return success_payload(data, request)
+
+
 @router.get("/workspaces/{workspace_id}/campaigns")
 async def list_campaigns(
     workspace_id: UUID,
@@ -177,6 +187,21 @@ async def approve_version(
 
 
 @router.post(
+    "/workspaces/{workspace_id}/posts/{post_id}/versions/approve-all"
+)
+async def approve_all_versions(
+    workspace_id: UUID,
+    post_id: UUID,
+    request: Request,
+    user: AuthenticatedUser = Depends(get_current_user),
+) -> dict[str, Any]:
+    return success_payload(
+        await get_service(request).approve_all_versions(user, workspace_id, post_id),
+        request,
+    )
+
+
+@router.post(
     "/workspaces/{workspace_id}/posts/{post_id}/versions/{platform}/unapprove"
 )
 async def unapprove_version(
@@ -223,6 +248,19 @@ async def unschedule_version(
 ) -> dict[str, Any]:
     return success_payload(
         await get_service(request).unschedule_version(user, workspace_id, post_id, platform),
+        request,
+    )
+
+
+@router.post("/workspaces/{workspace_id}/posts/{post_id}/submit")
+async def submit_post(
+    workspace_id: UUID,
+    post_id: UUID,
+    request: Request,
+    user: AuthenticatedUser = Depends(get_current_user),
+) -> dict[str, Any]:
+    return success_payload(
+        await get_service(request).submit_post(user, workspace_id, post_id),
         request,
     )
 

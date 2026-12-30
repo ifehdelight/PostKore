@@ -310,6 +310,15 @@ class SqlAlchemyWorkspaceRepository:
             await session.refresh(row)
             return _profile(row)
 
+    async def get_profile_by_handle(self, canonical_handle: str) -> ProfileRecord | None:
+        async with self.sessions() as session:
+            row = await session.scalar(
+                select(ProfileRow)
+                .where(func.lower(ProfileRow.handle) == canonical_handle)
+                .limit(1)
+            )
+            return _profile(row) if row is not None else None
+
     async def ensure_workspace(self, user_id: UUID) -> WorkspaceRecord:
         async with self.sessions() as session:
             row = await session.scalar(

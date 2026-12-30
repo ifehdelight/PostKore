@@ -43,6 +43,7 @@ class PostVersionInput(ApiModel):
 
 
 class PostCreate(ApiModel):
+    id: UUID | None = None
     campaign_id: UUID | None = None
     workflow: Workflow = "create_for_me"
     title: str = ""
@@ -89,6 +90,7 @@ class PersonaUpdate(ApiModel):
 
 
 class MemoryCreate(ApiModel):
+    id: UUID | None = None
     category: PersonaCategory
     text: str
     source: Literal["user_added", "user_edited", "learned"] = "user_added"
@@ -115,19 +117,36 @@ class BrandProfileUpdate(ApiModel):
     brand_voice: str | None = None
     target_audience: str | None = None
     platform_preferences: dict[str, str] | None = None
+    # Extended ADR-029 brand fields. Persisted inside platform_preferences
+    # under reserved "__extra__:<field>" keys until a dedicated migration
+    # adds columns; the service layer packs and unpacks transparently.
+    description: str | None = None
+    industry: str | None = None
+    audience: str | None = None
+    mission: str | None = None
+    communication_style: str | None = None
+    preferred_tone: str | None = None
+    writing_preferences: str | None = None
+    content_themes: str | None = None
+    calls_to_action: str | None = None
+    avoid_words: str | None = None
+    instructions: str | None = None
 
 
 class BrandResourceCreate(ApiModel):
+    id: UUID | None = None
     label: str = ""
     value: str
 
 
 class BrandExampleCreate(ApiModel):
+    id: UUID | None = None
     title: str = ""
     text: str
 
 
 class MediaCreate(ApiModel):
+    id: UUID | None = None
     original_filename: str
     kind: Literal["image", "video"]
     mime_type: str
