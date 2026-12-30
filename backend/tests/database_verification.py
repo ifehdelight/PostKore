@@ -6,6 +6,7 @@ import sys
 from uuid import UUID
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
 from sqlalchemy import text
 
 from app.core.config import Settings
@@ -19,7 +20,6 @@ from app.db.records import (
 from app.db.session import make_engine, make_session_factory, normalize_database_url
 from app.db.sqlalchemy_repository import SqlAlchemyWorkspaceRepository
 from app.main import create_app
-
 
 USER_A = UUID("11111111-1111-4111-8111-111111111111")
 USER_B = UUID("22222222-2222-4222-8222-222222222222")
