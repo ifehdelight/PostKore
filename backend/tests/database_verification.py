@@ -6,7 +6,6 @@ import sys
 from uuid import UUID
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-
 from sqlalchemy import text
 
 from app.core.config import Settings

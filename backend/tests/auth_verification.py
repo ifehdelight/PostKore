@@ -264,7 +264,8 @@ async def main() -> int:
                     blocked_by_rate_limit = True
                 if response.status_code not in {200, 201}:
                     signup_ok = False
-                    print(format_error_context(f"signup_{user['label']}", safe_error_fields(body, response)))
+                    fields = safe_error_fields(body, response)
+                    print(format_error_context(f"signup_{user['label']}", fields))
                     continue
                 user_id = body.get("id") or (body.get("user") or {}).get("id")
                 session = body.get("session") or {}
@@ -281,7 +282,7 @@ async def main() -> int:
                 check(
                     "user signup",
                     CheckStatus.BLOCKED,
-                    "Supabase Auth returned HTTP 429; see sanitized status/code/message/Retry-After above",
+                    "HTTP 429; see sanitized diagnostics above",
                 )
                 mark_remaining(CheckStatus.NOT_TESTED, downstream)
                 raise RuntimeError("auth-users-not-ready")
@@ -316,7 +317,8 @@ async def main() -> int:
                         user["id"] = str(session_user["id"])
                 else:
                     login_ok = False
-                    print(format_error_context(f"login_{user['label']}", safe_error_fields(body, response)))
+                    fields = safe_error_fields(body, response)
+                    print(format_error_context(f"login_{user['label']}", fields))
 
             all_tokens = all(
                 u["id"] and u["access_token"] and u["refresh_token"] for u in users
@@ -575,7 +577,10 @@ async def main() -> int:
                     check(
                         "logout revokes refresh/session",
                         results["logout"],
-                        f"logout_status={logout_response.status_code} refresh_after_logout_status={refresh_after_logout.status_code}",
+                        (
+                            f"logout_status={logout_response.status_code} "
+                            f"refresh_after_logout_status={refresh_after_logout.status_code}"
+                        ),
                     )
 
                 access_still_valid: bool | None = None
