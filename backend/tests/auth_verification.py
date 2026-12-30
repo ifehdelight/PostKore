@@ -596,7 +596,10 @@ async def main() -> int:
             UUID(str(u["workspace_id"])) for u in users if u.get("workspace_id")
         ]
         cleanup_ok = await cleanup(engine, user_ids, workspace_ids)
-        check("temporary users/sessions/workspace cleanup", cleanup_ok)
+        check(
+            "temporary users/sessions/workspace cleanup",
+            CheckStatus.PASS if cleanup_ok else CheckStatus.FAIL,
+        )
         await engine.dispose()
 
     print(f"signup_requests_made: {request_counts['signup']}")
