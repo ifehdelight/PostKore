@@ -197,7 +197,7 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 - Startup fail-fast: `create_app` raises `RuntimeError` when `ENVIRONMENT` is `staging` or `production` (case-insensitive, whitespace-tolerant) and `DATABASE_URL` is empty, instead of silently using the in-memory repository. In-memory storage remains available for `local`/`test` environments and for tests that inject a repository explicitly.
 - Pooling and readiness review: the engine now sets explicit `pool_size=5`, `max_overflow=10`, and `pool_recycle=1800` (existing `pool_pre_ping=True` retained). asyncpg `statement_cache_size=0` is passed only for transaction-pooler URLs (port 6543), which reject prepared statements. `GET /ready` now returns HTTP 503 with the same `{ready, database}` payload when not ready (previously HTTP 200), so platform health checks cannot mistake an unavailable database for healthy. `GET /health` liveness is unchanged.
 - Added `backend/tests/test_deployment_config.py` (fail-fast rule including whitespace-only URL, in-memory preservation for local/test/development, injected-repository seam, readiness 503, pooler connect args, Dockerfile and .dockerignore contents).
-- Validation (local, this device): `py_compile` on changed Python files passes; the real `asyncpg_connect_args` function and the Dockerfile/.dockerignore assertions pass under a stdlib harness; changed Python files respect the ruff 100 character line limit. Full pytest/ruff/mypy and `docker build` were not run locally because Termux/Android has no compatible wheels for `pydantic-core`/`cryptography` and no Docker; they run in backend CI on the push that follows review approval. Nothing committed, pushed, deployed, or changed on hosted resources; presented for review first.
+- Validation (local, this device): `py_compile` on changed Python files passes; the real `asyncpg_connect_args` function and the Dockerfile/.dockerignore assertions pass under a stdlib harness; changed Python files respect the ruff 100 character line limit. Full pytest/ruff/mypy were not run locally because Termux/Android has no compatible wheels for `pydantic-core`/`cryptography`; after review approval they ran in backend CI on commit `36a7e7b` (Backend run 52810814912: Lint, Typecheck, and Test all success; E2E run 52810814760 success). `docker build` was not run (no Docker locally) and remains covered by the Dockerfile content tests. Nothing committed, pushed, deployed, or changed on hosted resources; presented for review first.
 
 ## Pending tasks
 
@@ -215,4 +215,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`1264c68` feat(supabase): align persona memory source check with backend vocabulary
+`36a7e7b` feat(backend): add Phase 2 deployment preparation (Backend CI 52810814912 and E2E 52810814760 passed)
