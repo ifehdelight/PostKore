@@ -1,0 +1,16 @@
+# Local environments and secrets must never enter the image
+.git
+.env
+.env.*
+.venv/
+venv/
+
+# Python caches and tooling
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Tests are not shipped in the production image
+tests/

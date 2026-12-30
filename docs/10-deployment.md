@@ -201,7 +201,7 @@ The backend uses:
 
 ### 5.2 Hosting
 
-The backend hosting provider has not been selected.
+Render is the selected backend hosting provider (owner decision, 2026-12-30). The service is defined by `backend/Dockerfile` with build context `backend/`; no Render service has been created or deployed yet (Phase 2 local preparation only).
 
 Evaluate potential providers using:
 
@@ -236,6 +236,8 @@ Requirements:
 
 Development-only reload settings must not be enabled in production.
 
+Implemented for the current FastAPI backend: the Docker image runs `uvicorn app.main:app` bound to `0.0.0.0:${PORT:-10000}`, and startup fails fast when `ENVIRONMENT` is `staging` or `production` and `DATABASE_URL` is missing, rather than silently falling back to the in-memory repository used in local development and tests.
+
 ### 5.4 API health checks
 
 Implement appropriate health endpoints.
@@ -247,6 +249,8 @@ The system should distinguish:
 - **Dependency health:** Whether critical dependencies are reachable.
 
 Health endpoints must not expose credentials, internal configuration, database connection strings, or sensitive infrastructure details.
+
+Implemented endpoints: `GET /health` is the liveness check (HTTP 200 while the process runs). `GET /ready` is the readiness check: it pings the repository and returns HTTP 200 only when the ping succeeds, otherwise HTTP 503 with a `{ready, database}` payload (`not_configured` or `unavailable`) containing no sensitive details.
 
 ---
 

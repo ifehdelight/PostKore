@@ -191,6 +191,14 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 - Earlier runs were blocked by staging email rate limiting (`mailer_autoconfirm=false`, no custom SMTP, `rate_limit_email_sent=2`, HTTP 429). For this single run only, staging `mailer_autoconfirm` was temporarily set to `true`, then restored to `false` immediately afterwards and confirmed read-only (`mailer_autoconfirm=false`, `rate_limit_email_sent=2` unchanged). Production was not touched.
 - `supabase/migrations/002_align_persona_memory_source.sql` was applied to staging first and is now tracked in commit `1264c68`, so the repository matches staging. Committing it made no hosted changes.
 
+### Backend deployment preparation, Phase 2 local only (2026-12-30)
+
+- Render is the selected backend host (owner decision). Added `backend/Dockerfile` (build context `backend/`, binds `0.0.0.0:${PORT:-10000}`, non-root `app` user, `/health` HEALTHCHECK) and `backend/.dockerignore` (excludes `.env` files, caches, and `tests/`). No Render service was created and nothing was deployed.
+- Startup fail-fast: `create_app` raises `RuntimeError` when `ENVIRONMENT` is `staging` or `production` (case-insensitive, whitespace-tolerant) and `DATABASE_URL` is empty, instead of silently using the in-memory repository. In-memory storage remains available for `local`/`test` environments and for tests that inject a repository explicitly.
+- Pooling and readiness review: the engine now sets explicit `pool_size=5`, `max_overflow=10`, and `pool_recycle=1800` (existing `pool_pre_ping=True` retained). asyncpg `statement_cache_size=0` is passed only for transaction-pooler URLs (port 6543), which reject prepared statements. `GET /ready` now returns HTTP 503 with the same `{ready, database}` payload when not ready (previously HTTP 200), so platform health checks cannot mistake an unavailable database for healthy. `GET /health` liveness is unchanged.
+- Added `backend/tests/test_deployment_config.py` (fail-fast rule including whitespace-only URL, in-memory preservation for local/test/development, injected-repository seam, readiness 503, pooler connect args, Dockerfile and .dockerignore contents).
+- Validation (local, this device): `py_compile` on changed Python files passes; the real `asyncpg_connect_args` function and the Dockerfile/.dockerignore assertions pass under a stdlib harness; changed Python files respect the ruff 100 character line limit. Full pytest/ruff/mypy and `docker build` were not run locally because Termux/Android has no compatible wheels for `pydantic-core`/`cryptography` and no Docker; they run in backend CI on the push that follows review approval. Nothing committed, pushed, deployed, or changed on hosted resources; presented for review first.
+
 ## Pending tasks
 
 - Yearly billing/discount is not in the docs and the toggle was removed per owner (monthly only until a yearly offer is proposed).
