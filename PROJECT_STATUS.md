@@ -189,7 +189,7 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 - Disposable Supabase Auth verification against hosted staging `postkore-staging` passed in GitHub Actions run 52803102180: signup PASS, login PASS, JWT validation PASS, invalid JWT rejected PASS, authenticated protected API PASS, RLS isolation between users PASS, token refresh PASS, logout PASS, and temporary users/sessions/workspace cleanup PASS. Requests made: signup 2, login 2, refresh 2, logout 1. No passwords or tokens were printed.
 - Earlier runs were blocked by staging email rate limiting (`mailer_autoconfirm=false`, no custom SMTP, `rate_limit_email_sent=2`, HTTP 429). For this single run only, staging `mailer_autoconfirm` was temporarily set to `true`, then restored to `false` immediately afterwards and confirmed read-only (`mailer_autoconfirm=false`, `rate_limit_email_sent=2` unchanged). Production was not touched.
-- `supabase/migrations/002_align_persona_memory_source.sql` exists locally and is applied to staging only; it remains untracked and uncommitted pending separate approval to commit and push it alone.
+- `supabase/migrations/002_align_persona_memory_source.sql` was applied to staging first and is now tracked in commit `1264c68`, so the repository matches staging. Committing it made no hosted changes.
 
 ## Pending tasks
 
@@ -207,4 +207,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`97fbaca` style(backend): fix verification import grouping. Staging database run 52322874386 and auth run 52803102180 passed.
+`1264c68` feat(supabase): align persona memory source check with backend vocabulary
