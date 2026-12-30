@@ -1,6 +1,6 @@
 # PostKore — Project Status
 
-_Last updated: 2026-12-18_
+_Last updated: 2026-12-30_
 
 ## Current phase
 
@@ -176,7 +176,7 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 - ADR-036 confirms FastAPI plus PostgreSQL/Supabase, Supabase Auth, and Supabase Storage as the implementation target.
 - The current Next.js API routes, JSON files, and browser localStorage workspace remain temporary preview scaffolding while the backend foundation is built beside the frontend.
 - Backend foundation work is isolated in `backend/` and `supabase/`; frontend cutover follows Step 2 verification.
-- Hosted staging `postkore-staging` (`kiwbqfsgquulnqpttvbx`) is linked and migration `001_initial_schema.sql` is applied. Read-only and transactional verification confirmed 18 public tables, RLS enabled on all of them with 72 policies, the private `media-assets` bucket with 4 storage policies, EC JWKS availability, approval invalidation on edit, authenticated-role workspace isolation, storage-object isolation, and complete rollback/cleanup of temporary verification rows. Direct backend `DATABASE_URL` connectivity and real SQLAlchemy queries remain unverified until backend env credentials are configured privately.
+- Hosted staging `postkore-staging` (`kiwbqfsgquulnqpttvbx`) is linked and migration `001_initial_schema.sql` is applied. Read-only and transactional verification confirmed 18 public tables, RLS enabled on all of them with 72 policies, the private `media-assets` bucket with 4 storage policies, EC JWKS availability, approval invalidation on edit, authenticated-role workspace isolation, storage-object isolation, and complete rollback/cleanup of temporary verification rows. Direct backend `DATABASE_URL` connectivity and real SQLAlchemy queries were later verified in GitHub Actions run 52322874386 (connected, 18 public tables, 72 policies, approval trigger, cross-workspace denial, repository memory/post creation, temporary rows cleaned).
 
 ### Backend foundation note (2026-12-27)
 
@@ -184,6 +184,12 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 - `backend/` contains FastAPI configuration, Supabase JWT verification, SQLAlchemy and repository layers, workspace/post/campaign/persona/brand/media/connection/notification/export routers, and an in-memory repository for isolated tests.
 - `supabase/migrations/001_initial_schema.sql` contains the initial schema, per-version approval trigger, indexes, RLS policies, and private `media-assets` bucket policies.
 - The current Next.js workspace API, JSON stores, and browser localStorage remain the active preview path until frontend cutover after Step 2 verification.
+
+### Backend staging auth verification (2026-12-30)
+
+- Disposable Supabase Auth verification against hosted staging `postkore-staging` passed in GitHub Actions run 52803102180: signup PASS, login PASS, JWT validation PASS, invalid JWT rejected PASS, authenticated protected API PASS, RLS isolation between users PASS, token refresh PASS, logout PASS, and temporary users/sessions/workspace cleanup PASS. Requests made: signup 2, login 2, refresh 2, logout 1. No passwords or tokens were printed.
+- Earlier runs were blocked by staging email rate limiting (`mailer_autoconfirm=false`, no custom SMTP, `rate_limit_email_sent=2`, HTTP 429). For this single run only, staging `mailer_autoconfirm` was temporarily set to `true`, then restored to `false` immediately afterwards and confirmed read-only (`mailer_autoconfirm=false`, `rate_limit_email_sent=2` unchanged). Production was not touched.
+- `supabase/migrations/002_align_persona_memory_source.sql` exists locally and is applied to staging only; it remains untracked and uncommitted pending separate approval to commit and push it alone.
 
 ## Pending tasks
 
@@ -201,4 +207,4 @@ Premium light-first landing-page redesign and visual QA on `redesign/premium-lig
 
 ## Latest commit
 
-`6c9a7d5` — fix(landing): widen hero wrapper so line two fits at desktop (CI 68/68 passed)
+`97fbaca` style(backend): fix verification import grouping. Staging database run 52322874386 and auth run 52803102180 passed.
