@@ -79,6 +79,45 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/api/v1/me)" = "401"
           test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer invalid.token.value' http://127.0.0.1:8000/api/v1/me)" = "401"
           curl -s -i -X OPTIONS -H 'Origin: http://localhost:3100' -H 'Access-Control-Request-Method: GET' -H 'Access-Control-Request-Headers: authorization' http://127.0.0.1:8000/api/v1/me | grep -i 'access-control-allow-origin: http://localhost:3100'
+      - name: Diagnose backend request timings
+        working-directory: backend
+        continue-on-error: true
+        env:
+          SUPABASE_URL: https://kiwbqfsgquulnqpttvbx.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.STAGING_SUPABASE_PUBLISHABLE_KEY }}
+          TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
+          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import json, os, time, urllib.request, urllib.error
+          base = "http://127.0.0.1:8000"
+          supa = os.environ["SUPABASE_URL"]
+          key = os.environ["SUPABASE_PUBLISHABLE_KEY"]
+          def call(url, method="GET", headers=None, data=None, timeout=15):
+              req = urllib.request.Request(url, method=method, headers=headers or {}, data=data)
+              started = time.time()
+              try:
+                  with urllib.request.urlopen(req, timeout=timeout) as resp:
+                      body = resp.read().decode()
+                      return resp.status, time.time() - started, body
+              except urllib.error.HTTPError as e:
+                  return e.code, time.time() - started, ""
+              except Exception as e:
+                  return type(e).__name__, time.time() - started, ""
+          login_body = json.dumps({"email": os.environ["TEST_USER_EMAIL"], "password": os.environ["TEST_USER_PASSWORD"]}).encode()
+          status, elapsed, body = call(supa + "/auth/v1/token?grant_type=password", method="POST", headers={"apikey": key, "Content-Type": "application/json"}, data=login_body)
+          print(f"DIAG login {status} {elapsed:.2f}s")
+          token = json.loads(body).get("access_token", "") if body else ""
+          headers = {"Authorization": f"Bearer {token}", "apikey": key}
+          status, elapsed, body = call(base + "/api/v1/me", headers=headers)
+          print(f"DIAG me#1 {status} {elapsed:.2f}s")
+          wid = json.loads(body)["data"]["workspace_id"] if body else ""
+          print("DIAG workspace resolved:", bool(wid))
+          paths = ["posts", "persona", "persona/memories", "persona/suggestions", "learning/consent", "learning/consent", "brand-profile", "brand-profile/resources", "brand-profile/examples", "media", "connections", "notifications", "notification-preferences", "persona", "posts"]
+          for path in paths:
+              status, elapsed, _ = call(f"{base}/api/v1/workspaces/{wid}/{path}", headers=headers)
+              print(f"DIAG GET {path} {status} {elapsed:.2f}s")
+          PY
       - uses: actions/setup-node@v4
         with:
           node-version: 24
