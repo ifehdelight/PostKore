@@ -10,6 +10,7 @@ import {
   PLATFORM_IDS,
   SOURCE_IDS,
   isPlatformVersionApproved,
+  sanitizeWorkspaceState,
   type BrandProfile,
   type ConnectionMap,
   type MediaAsset,
@@ -560,6 +561,7 @@ async function diffAndSync(
     );
   }
 
+  console.log("[diag-sync] persona check", prev.persona.toneStyle !== next.persona.toneStyle);
   if (
     prev.persona.toneStyle !== next.persona.toneStyle ||
     prev.persona.writingNotes !== next.persona.writingNotes ||
@@ -842,7 +844,9 @@ export function createWorkspaceSync(callbacks: {
 
   return {
     async hydrate() {
-      const state = await fetchWorkspaceStateFromApi();
+      const state = sanitizeWorkspaceState(
+        await fetchWorkspaceStateFromApi(),
+      );
       lastSynced = structuredClone(state);
       return state;
     },

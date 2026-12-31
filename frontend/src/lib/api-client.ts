@@ -21,6 +21,7 @@ interface ApiErrorBody {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  console.log(`[diag-api] enter ${init?.method ?? "GET"} ${path}`);
   const headers = new Headers(init?.headers);
   const token = await getAccessToken();
   if (token) headers.set("Authorization", `Bearer ${token}`);
