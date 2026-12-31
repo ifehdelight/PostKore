@@ -61,7 +61,7 @@ def _get_signing_key(token: str, settings: Settings) -> Any:
         if cached is not None:
             return cached
         fetched = _fetch_jwks_keys(settings.jwks_url)
-        with _JWK_LOCK:
+        with _JWKS_LOCK:
             _JWKS_CACHE.update(fetched)
             _JWKS_CACHE_EXPIRES = time.monotonic() + 600
         key = _JWKS_CACHE.get(kid) if kid else None
