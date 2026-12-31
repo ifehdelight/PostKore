@@ -44,7 +44,13 @@ test.describe("api integration (supabase auth + fastapi backend)", () => {
     );
     await page.getByRole("button", { name: /^X$/ }).first().click();
     await page.getByLabel("X version").fill("API draft version!");
+    const postSaved = page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/posts") &&
+        response.request().method() === "POST",
+    );
     await page.getByRole("button", { name: "Save Draft", exact: true }).click();
+    await postSaved;
     await expect(page.getByText(/Draft saved\./)).toBeVisible();
     await page.getByRole("link", { name: "View drafts", exact: true }).click();
     await page.waitForURL("**/app/library?tab=drafts");
@@ -94,7 +100,13 @@ test.describe("api integration (supabase auth + fastapi backend)", () => {
     await page.goto("/app/profile#persona");
     await page.getByLabel("Tone style", { exact: true }).fill("Calm and direct");
     await page.getByLabel("Writing notes", { exact: true }).fill("Short sentences.");
+    const personaSaved = page.waitForResponse(
+      (response) =>
+        response.url().includes("/persona") &&
+        response.request().method() === "PATCH",
+    );
     await page.getByRole("button", { name: "Save voice", exact: true }).click();
+    await personaSaved;
     await expect(page.getByText("Voice saved.", { exact: true })).toBeVisible();
     await page.reload();
     await expect(page.getByLabel("Tone style", { exact: true })).toHaveValue(

@@ -85,6 +85,18 @@ function LegacyWorkspaceProvider({
   return <>{children}</>;
 }
 
+async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(new Error("Timed out.")), ms);
+  });
+  try {
+    return await Promise.race([promise, timeout]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 function ApiWorkspaceProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "/app/home";
   const [ready, setReady] = useState(false);
@@ -110,14 +122,20 @@ function ApiWorkspaceProvider({ children }: { children: React.ReactNode }) {
         window.location.assign(loginTarget);
         return;
       }
-      const { data } = await client.auth.getSession();
+      let hasSession = false;
+      try {
+        const { data } = await withTimeout(client.auth.getSession(), 8000);
+        hasSession = Boolean(data.session);
+      } catch {
+        hasSession = false;
+      }
       if (cancelled) return;
-      if (!data.session) {
+      if (!hasSession) {
         window.location.assign(loginTarget);
         return;
       }
       try {
-        const state = await sync.hydrate();
+        const state = await withTimeout(sync.hydrate(), 15000);
         if (cancelled) return;
         hydrateWorkspace(state);
         setWorkspacePersister((nextState) => {

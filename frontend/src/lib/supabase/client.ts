@@ -20,14 +20,43 @@ export function getSupabaseClient(): SupabaseClient | null {
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: true,
+      // Single-tab app: bypass the cross-tab navigator lock, whose
+      // contention with concurrent getSession() calls can stall boot.
+      lock: async (_name, _acquireTimeout, fn) => fn(),
     },
   });
   return browserClient;
 }
 
+let cachedToken: { token: string; expiresAt: number } | null = null;
+let tokenFlight: Promise<string | null> | null = null;
+
+export function clearAccessTokenCache(): void {
+  cachedToken = null;
+}
+
 export async function getAccessToken(): Promise<string | null> {
   const client = getSupabaseClient();
   if (!client) return null;
-  const { data } = await client.auth.getSession();
-  return data.session?.access_token ?? null;
+  const nowSeconds = Math.floor(Date.now() / 1000);
+  if (cachedToken && cachedToken.expiresAt > nowSeconds + 30) {
+    return cachedToken.token;
+  }
+  if (tokenFlight) return tokenFlight;
+  tokenFlight = (async () => {
+    const { data } = await client.auth.getSession();
+    const session = data.session;
+    if (!session) {
+      cachedToken = null;
+      return null;
+    }
+    cachedToken = {
+      token: session.access_token,
+      expiresAt: session.expires_at ?? nowSeconds + 3600,
+    };
+    return session.access_token;
+  })().finally(() => {
+    tokenFlight = null;
+  });
+  return tokenFlight;
 }

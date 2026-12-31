@@ -2,7 +2,11 @@ import {
   AUTH_BACKEND,
 } from "@/lib/integration-flags";
 import { API_BASE_URL, ApiError, apiGet, apiPatch } from "@/lib/api-client";
-import { getAccessToken, getSupabaseClient } from "@/lib/supabase/client";
+import {
+  clearAccessTokenCache,
+  getAccessToken,
+  getSupabaseClient,
+} from "@/lib/supabase/client";
 import {
   canonicalUsername,
   validateNextPath,
@@ -501,6 +505,7 @@ export async function signInWithGoogle(input: {
 export async function signOutUser(): Promise<void> {
   const client = getSupabaseClient();
   if (!client) return;
+  clearAccessTokenCache();
   await client.auth.signOut();
 }
 
