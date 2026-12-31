@@ -65,7 +65,7 @@ jobs:
           nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 --timeout-keep-alive 30 > /tmp/postkore-backend.log 2>&1 &
           ready=""
           for i in $(seq 1 30); do
-            if curl -sf http://127.0.0.1:8000/ready; then
+            if curl -sf --max-time 5 http://127.0.0.1:8000/ready; then
               ready="yes"
               break
             fi
@@ -75,10 +75,10 @@ jobs:
             cat /tmp/postkore-backend.log
             exit 1
           fi
-          curl -sf http://127.0.0.1:8000/health
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/api/v1/me)" = "401"
-          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer invalid.token.value' http://127.0.0.1:8000/api/v1/me)" = "401"
-          curl -s -i -X OPTIONS -H 'Origin: http://localhost:3100' -H 'Access-Control-Request-Method: GET' -H 'Access-Control-Request-Headers: authorization' http://127.0.0.1:8000/api/v1/me | grep -i 'access-control-allow-origin: http://localhost:3100'
+          curl -sf --max-time 10 http://127.0.0.1:8000/health
+          test "$(curl -s --max-time 15 -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/api/v1/me)" = "401"
+          test "$(curl -s --max-time 15 -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer invalid.token.value' http://127.0.0.1:8000/api/v1/me)" = "401"
+          curl -s --max-time 15 -i -X OPTIONS -H 'Origin: http://localhost:3100' -H 'Access-Control-Request-Method: GET' -H 'Access-Control-Request-Headers: authorization' http://127.0.0.1:8000/api/v1/me | grep -i 'access-control-allow-origin: http://localhost:3100'
       - name: Diagnose backend request timings
         working-directory: backend
         continue-on-error: true

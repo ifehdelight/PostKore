@@ -1,28 +1,49 @@
 from __future__ import annotations
 
+import asyncio
+import json
 import threading
+import time
+import urllib.request
 from dataclasses import dataclass
 from typing import Any
 
 import httpx
 import jwt
 from fastapi import Depends, Request
-from jwt import PyJWKClient
+from jwt.algorithms import ECAlgorithm, RSAAlgorithm
 
 from app.core.config import Settings
 from app.core.errors import unauthorized
 
-_JWK_CLIENTS: dict[str, PyJWKClient] = {}
-_JWK_LOCK = threading.Lock()
+_JWKS_CACHE: dict[str, Any] = {}
+_JWKS_CACHE_EXPIRES = 0.0
+_JWKS_LOCK = threading.Lock()
 
 
-def _jwks_client(jwks_url: str) -> PyJWKClient:
-    with _JWK_LOCK:
-        client = _JWK_CLIENTS.get(jwks_url)
-        if client is None:
-            client = PyJWKClient(jwks_url, cache_keys=True)
-            _JWK_CLIENTS[jwks_url] = client
-        return client
+def _fetch_jwks_keys(jwks_url: str) -> dict[str, Any]:
+    """Fetch and build signing keys by kid. Network call; run in a thread."""
+    with urllib.request.urlopen(jwks_url, timeout=5) as response:
+        payload = json.loads(response.read().decode("utf-8"))
+    keys: dict[str, Any] = {}
+    for jwk in payload.get("keys", []):
+        kid = jwk.get("kid")
+        if not kid:
+            continue
+        try:
+            if jwk.get("kty") == "EC":
+                keys[kid] = ECAlgorithm.from_jwk_data(jwk)
+            elif jwk.get("kty") == "RSA":
+                keys[kid] = RSAAlgorithm.from_jwk_data(jwk)
+        except Exception:
+            continue
+    return keys
+
+
+def _cached_signing_key(kid: str | None) -> Any:
+    if kid is None or time.monotonic() >= _JWKS_CACHE_EXPIRES:
+        return None
+    return _JWKS_CACHE.get(kid)
 
 
 @dataclass(frozen=True)
@@ -32,12 +53,23 @@ class AuthenticatedUser:
 
 
 def _get_signing_key(token: str, settings: Settings) -> Any:
+    global _JWKS_CACHE_EXPIRES
     if settings.supabase_jwks_url or settings.supabase_url:
-        # Cached client: signing keys are reused across requests instead
-        # of a network fetch per request. Called on the event loop only.
+        header = jwt.get_unverified_header(token)
+        kid = header.get("kid")
+        cached = _cached_signing_key(kid)
+        if cached is not None:
+            return cached
+        fetched = _fetch_jwks_keys(settings.jwks_url)
         with _JWK_LOCK:
-            key = _jwks_client(settings.jwks_url).get_signing_key_from_jwt(token)
-        return key.key
+            _JWKS_CACHE.update(fetched)
+            _JWKS_CACHE_EXPIRES = time.monotonic() + 600
+        key = _JWKS_CACHE.get(kid) if kid else None
+        if key is None:
+            key = next(iter(fetched.values()), None)
+        if key is None:
+            raise unauthorized("Authentication is not configured.")
+        return key
     if settings.supabase_jwt_secret:
         return settings.supabase_jwt_secret
     raise unauthorized("Authentication is not configured.")
@@ -82,7 +114,8 @@ async def get_current_user(request: Request) -> AuthenticatedUser:
     if not authorization.startswith("Bearer "):
         raise unauthorized()
     token = authorization.removeprefix("Bearer ").strip()
-    return verify_supabase_token(token, settings)
+    # JWKS cache misses fetch over the network; keep that off the event loop.
+    return await asyncio.to_thread(verify_supabase_token, token, settings)
 
 
 def current_user_dependency() -> Any:
