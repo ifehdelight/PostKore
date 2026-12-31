@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth-form";
 import { OnboardingForm } from "@/components/onboarding-form";
+import { OnboardingGate } from "@/components/onboarding-gate";
 import { getCurrentUser } from "@/lib/auth";
+import { AUTH_BACKEND } from "@/lib/integration-flags";
 import { validateNextPath, validatePlan } from "@/lib/auth-validation";
 
 export default async function OnboardingUsernamePage({
@@ -17,6 +19,14 @@ export default async function OnboardingUsernamePage({
   const nextPath = validateNextPath(
     typeof params.next === "string" ? params.next : null,
   );
+
+  if (AUTH_BACKEND === "supabase") {
+    return (
+      <AuthShell>
+        <OnboardingGate plan={plan} nextPath={nextPath} />
+      </AuthShell>
+    );
+  }
 
   if (!user) {
     const next = plan

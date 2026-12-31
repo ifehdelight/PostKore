@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { getCurrentUser } from "@/lib/auth";
 import { validateNextPath, validatePlan } from "@/lib/auth-validation";
+import { AUTH_BACKEND } from "@/lib/integration-flags";
 import { MotionProvider } from "@/components/motion-provider";
 import { SiteChrome } from "@/components/site-chrome";
 import "@fontsource-variable/inter";
@@ -29,7 +30,8 @@ export const viewport: Viewport = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const user = await getCurrentUser();
+  const user =
+    AUTH_BACKEND === "supabase" ? null : await getCurrentUser();
   const pathname = (await headers()).get("x-pathname") ?? "";
   const authSwitchHref =
     pathname === "/signup"

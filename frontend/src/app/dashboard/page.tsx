@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
+import { DashboardRedirect } from "@/components/dashboard-redirect";
 import { getCurrentUser } from "@/lib/auth";
+import { AUTH_BACKEND } from "@/lib/integration-flags";
 
 export const metadata = {
   title: "Dashboard",
@@ -9,6 +11,9 @@ export const metadata = {
 // /app/home (docs/03 route map); /dashboard stays as a signed-in redirect
 // shim so existing login, signup and header links keep working.
 export default async function DashboardPage() {
+  if (AUTH_BACKEND === "supabase") {
+    return <DashboardRedirect />;
+  }
   const user = await getCurrentUser();
   if (!user) {
     redirect("/login?next=/dashboard");

@@ -13,6 +13,7 @@ const AUTH_ROUTES = [
   "/forgot-password",
   "/reset-password",
   "/verify-email",
+  "/auth/callback",
 ];
 
 type ChromeUser = { username: string | null; email: string } | null;

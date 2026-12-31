@@ -5,6 +5,9 @@ import { Menu, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { SignOutButton } from "@/components/sign-out-button";
+import { AUTH_BACKEND } from "@/lib/integration-flags";
+import { useSupabaseSessionUser } from "@/lib/supabase/session";
 
 const navLinks = [
   { label: "Features", href: "/#capabilities" },
@@ -21,6 +24,8 @@ export function SiteHeader({
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeHref, setActiveHref] = useState<string | null>(null);
+  const { user: sessionUser } = useSupabaseSessionUser();
+  const displayUser = AUTH_BACKEND === "supabase" ? sessionUser : user;
 
   // Scrollspy: highlight the nav link for the section in the middle of the viewport.
   useEffect(() => {
@@ -132,11 +137,11 @@ export function SiteHeader({
           </nav>
 
           <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
-            {user ? (
+            {displayUser ? (
               <>
-                {user.username ? (
+                {displayUser.username ? (
                   <span className="hidden h-8 items-center rounded-full border border-black/[0.06] bg-surface px-3.5 text-[13px] font-semibold whitespace-nowrap md:inline-flex">
-                    @{user.username}
+                    @{displayUser.username}
                   </span>
                 ) : (
                   <Link
@@ -146,14 +151,9 @@ export function SiteHeader({
                     Finish setup
                   </Link>
                 )}
-                <form action="/api/auth/logout" method="post">
-                  <button
-                    type="submit"
-                    className="inline-flex h-8 cursor-pointer items-center rounded-full px-3 text-[13px] font-semibold whitespace-nowrap text-foreground/80 transition-colors hover:bg-surface hover:text-foreground"
-                  >
-                    Log out
-                  </button>
-                </form>
+                <SignOutButton className="inline-flex h-8 cursor-pointer items-center rounded-full px-3 text-[13px] font-semibold whitespace-nowrap text-foreground/80 transition-colors hover:bg-surface hover:text-foreground">
+                  Log out
+                </SignOutButton>
                 <Link
                   href="/dashboard"
                   className="inline-flex h-8 cursor-pointer items-center rounded-full bg-primary px-4 text-[13px] font-semibold whitespace-nowrap text-primary-foreground shadow-sm transition-[background-color,opacity] duration-200 hover:bg-primary-hover"
@@ -230,7 +230,7 @@ export function SiteHeader({
                   </li>
                 ))}
               </ul>
-              {user ? (
+              {displayUser ? (
                 <div className="flex gap-3 px-4 pb-5 sm:px-5">
                   <Link
                     href="/dashboard"
@@ -239,14 +239,12 @@ export function SiteHeader({
                   >
                     Open app
                   </Link>
-                  <form action="/api/auth/logout" method="post" className="flex-1">
-                    <button
-                      type="submit"
-                      className="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full border border-border bg-surface px-4 py-3 text-sm font-semibold transition-colors hover:bg-surface-muted"
-                    >
-                      Log out
-                    </button>
-                  </form>
+                  <SignOutButton
+                    formClassName="flex-1"
+                    className="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full border border-border bg-surface px-4 py-3 text-sm font-semibold transition-colors hover:bg-surface-muted"
+                  >
+                    Log out
+                  </SignOutButton>
                 </div>
               ) : (
                 <div className="flex gap-3 px-4 pb-5 sm:px-5">

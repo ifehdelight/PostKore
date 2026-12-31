@@ -5,7 +5,8 @@ import { motion } from "motion/react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { checkUsername } from "@/lib/auth-client";
+import { checkUsername, signInWithGoogle } from "@/lib/auth-client";
+import { AUTH_BACKEND } from "@/lib/integration-flags";
 import {
   passwordChecks,
   validateUsername,
@@ -416,6 +417,26 @@ export function GoogleButton({
   plan?: string | null;
   from?: "login" | "signup";
 }) {
+  const [error, setError] = useState<string | null>(null);
+  if (AUTH_BACKEND === "supabase") {
+    return (
+      <div>
+        <button
+          type="button"
+          onClick={async () => {
+            setError(null);
+            const result = await signInWithGoogle({ next, plan, from });
+            if (!result.ok) setError(result.message);
+          }}
+          className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-black/10 bg-white text-sm font-semibold whitespace-nowrap text-foreground transition-[border-color,transform] duration-150 hover:border-primary/50 active:scale-[0.985]"
+        >
+          <GoogleGlyph />
+          Continue with Google
+        </button>
+        <AuthErrorBanner message={error} />
+      </div>
+    );
+  }
   const params = new URLSearchParams();
   if (plan) params.set("plan", plan);
   if (next) params.set("next", next);

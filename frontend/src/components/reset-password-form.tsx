@@ -11,6 +11,7 @@ import {
   shakeElement,
 } from "@/components/auth-form";
 import { resetPassword } from "@/lib/auth-client";
+import { AUTH_BACKEND } from "@/lib/integration-flags";
 import { validatePassword } from "@/lib/auth-validation";
 
 export function ResetPasswordForm({ token }: { token?: string }) {
@@ -23,10 +24,14 @@ export function ResetPasswordForm({ token }: { token?: string }) {
   const [isExpired, setIsExpired] = useState(false);
   const [isDone, setIsDone] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  // Supabase recovery links establish a session instead of carrying a
+  // token query param; treat that session as the reset credential.
+  const effectiveToken =
+    AUTH_BACKEND === "supabase" ? "supabase-session" : token;
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!token) {
+    if (!effectiveToken) {
       setIsExpired(true);
       return;
     }
@@ -48,7 +53,7 @@ export function ResetPasswordForm({ token }: { token?: string }) {
     }
 
     setIsSubmitting(true);
-    const result = await resetPassword(token, password);
+    const result = await resetPassword(effectiveToken ?? "", password);
     setIsSubmitting(false);
     if (!result.ok) {
       if (result.code === "invalid_token") {
@@ -87,7 +92,7 @@ export function ResetPasswordForm({ token }: { token?: string }) {
     );
   }
 
-  if (!token || isExpired) {
+  if (!effectiveToken || isExpired) {
     return (
       <div className="auth-rise-item">
         <span

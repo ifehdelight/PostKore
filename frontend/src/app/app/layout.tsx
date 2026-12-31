@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { LogOut, User } from "lucide-react";
 import {
   AppBottomTabs,
   AppSettingsNav,
@@ -10,6 +9,8 @@ import {
 } from "@/components/app-nav";
 import { AppLogoLink } from "@/components/app-logo-link";
 import { NotificationBell } from "@/components/notification-bell";
+import { AppAccountCard } from "@/components/app-account-card";
+import { AppAvatar } from "@/components/app-avatar";
 import { WorkspaceProvider } from "@/components/workspace-provider";
 import { readWorkspaceForUser } from "@/lib/app-workspace-server";
 import { getCurrentUser } from "@/lib/auth";
@@ -30,7 +31,6 @@ export default async function AppLayout({
     redirect(`/onboarding/username?next=${encodeURIComponent(pathname)}`);
   }
 
-  const displayName = user?.username ? `@${user.username}` : null;
   const initialWorkspace = user ? await readWorkspaceForUser(user.id) : null;
   const currentPath = (await headers()).get("x-pathname") ?? "";
   const isCreateRoute = currentPath === "/app/create";
@@ -73,23 +73,10 @@ export default async function AppLayout({
 
         <div className="mt-auto flex flex-col gap-4">
           <AppSettingsNav />
-          {user && (
-            <div className="rounded-3xl border border-[rgba(15,10,40,0.08)] bg-background p-4 shadow-none">
-              <p className="truncate text-sm font-semibold">{displayName}</p>
-              <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                {user.email}
-              </p>
-              <form action="/api/auth/logout" method="post" className="mt-3.5">
-                <button
-                  type="submit"
-                  className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[rgba(15,10,40,0.12)] bg-surface px-3 text-[13px] font-semibold whitespace-nowrap transition-colors hover:border-primary/50"
-                >
-                  <LogOut aria-hidden="true" className="size-4 shrink-0" />
-                  Log out
-                </button>
-              </form>
-            </div>
-          )}
+          <AppAccountCard
+            username={user?.username ?? null}
+            email={user?.email ?? null}
+          />
         </div>
       </aside>
 
@@ -102,22 +89,7 @@ export default async function AppLayout({
             <AppLogoLink />
             <div className="ml-auto flex shrink-0 items-center gap-2">
               <NotificationBell />
-              <Link
-                href="/app/profile"
-                aria-label={displayName ? `Profile ${displayName}` : "Profile"}
-                className="grid size-8 shrink-0 place-items-center rounded-full border border-[rgba(15,10,40,0.08)] bg-surface-accent text-primary shadow-none transition-transform duration-150 active:scale-95"
-              >
-                {user?.username ? (
-                  <span
-                    aria-hidden="true"
-                    className="text-[13px] leading-none font-bold"
-                  >
-                    {user.username.charAt(0).toUpperCase()}
-                  </span>
-                ) : (
-                  <User aria-hidden="true" className="size-4" />
-                )}
-              </Link>
+              <AppAvatar username={user?.username ?? null} />
             </div>
           </div>
         </header>
