@@ -62,7 +62,7 @@ jobs:
             echo "STAGING_DATABASE_URL secret not configured; api-mode specs will skip."
             exit 0
           fi
-          nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/postkore-backend.log 2>&1 &
+          nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 --timeout-keep-alive 30 > /tmp/postkore-backend.log 2>&1 &
           ready=""
           for i in $(seq 1 30); do
             if curl -sf http://127.0.0.1:8000/ready; then

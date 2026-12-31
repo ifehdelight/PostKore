@@ -61,8 +61,16 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return payload as T;
 }
 
-export function apiGet<T>(path: string): Promise<T> {
-  return request<T>(path);
+export async function apiGet<T>(path: string): Promise<T> {
+  try {
+    return await request<T>(path);
+  } catch (error) {
+    // Idempotent reads get one retry for transient connection resets.
+    if (error instanceof ApiError && error.code === "NETWORK_ERROR") {
+      return request<T>(path);
+    }
+    throw error;
+  }
 }
 
 export function apiPost<T>(path: string, body?: unknown): Promise<T> {
