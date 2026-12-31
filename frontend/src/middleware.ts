@@ -10,7 +10,13 @@ export function middleware(request: NextRequest) {
   const isProtected =
     pathname.startsWith("/dashboard") || pathname.startsWith("/onboarding/");
 
-  if (isProtected && !request.cookies.has(SESSION_COOKIE)) {
+  // Supabase sessions live in the browser client, not an HttpOnly cookie,
+  // so in Supabase mode route gating happens client-side (onboarding
+  // gate, dashboard redirect, app AuthGate) instead of here.
+  const useLegacySessionGuard =
+    process.env.NEXT_PUBLIC_AUTH_BACKEND !== "supabase";
+
+  if (useLegacySessionGuard && isProtected && !request.cookies.has(SESSION_COOKIE)) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.search = "";
