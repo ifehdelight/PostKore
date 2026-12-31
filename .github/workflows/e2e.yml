@@ -32,3 +32,68 @@ jobs:
           name: playwright-test-results
           path: frontend/test-results/
           if-no-files-found: ignore
+
+  playwright-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+      - name: Install backend dependencies
+        working-directory: backend
+        run: python -m pip install -q .
+      - name: Start backend (staging)
+        working-directory: backend
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          SUPABASE_URL: https://kiwbqfsgquulnqpttvbx.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.STAGING_SUPABASE_PUBLISHABLE_KEY }}
+          ENVIRONMENT: staging
+          ALLOWED_ORIGINS: http://localhost:3100
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "STAGING_DATABASE_URL secret not configured; api-mode specs will skip."
+            exit 0
+          fi
+          nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/postkore-backend.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8000/ready; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/postkore-backend.log
+          exit 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run API integration E2E tests
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://kiwbqfsgquulnqpttvbx.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.STAGING_SUPABASE_PUBLISHABLE_KEY }}
+          NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:8000
+          NEXT_PUBLIC_AUTH_BACKEND: supabase
+          NEXT_PUBLIC_WORKSPACE_BACKEND: api
+          TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
+          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+        run: npx playwright test api-integration.spec.ts
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-api-test-results
+          path: frontend/test-results/
+          if-no-files-found: ignore
