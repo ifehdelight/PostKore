@@ -102,7 +102,8 @@ test.describe("api integration (supabase auth + fastapi backend)", () => {
   test("writing voice persists after reload", async ({ page }) => {
     await loginAndEnterApp(page);
     await page.goto("/app/profile#persona");
-    await page.getByLabel("Tone style", { exact: true }).fill("Calm and direct");
+    const toneValue = `Calm and direct ${UNIQUE}`;
+    await page.getByLabel("Tone style", { exact: true }).fill(toneValue);
     await page.getByLabel("Writing notes", { exact: true }).fill("Short sentences.");
     const personaSaved = page.waitForResponse(
       (response) =>
@@ -114,7 +115,7 @@ test.describe("api integration (supabase auth + fastapi backend)", () => {
     await expect(page.getByText("Voice saved.", { exact: true })).toBeVisible();
     await page.reload();
     await expect(page.getByLabel("Tone style", { exact: true })).toHaveValue(
-      "Calm and direct",
+      toneValue,
     );
   });
 });

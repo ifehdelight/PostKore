@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+import time
 from datetime import datetime
 from typing import Any
 from uuid import UUID
@@ -327,16 +328,27 @@ def notification_prefs_payload(prefs: NotificationPreferencesRecord) -> dict[str
 class WorkspaceService:
     def __init__(self, repository: WorkspaceRepository) -> None:
         self.repository = repository
+        # Short-lived (user, workspace) resolution cache: membership checks
+        # would otherwise cost several cross-region DB round trips on every
+        # single API request. Membership is owner-only and changes are
+        # picked up within the TTL.
+        self._workspace_cache: dict[tuple[UUID, UUID], tuple[WorkspaceRecord, float]] = {}
 
     async def require_workspace(
         self, user: AuthenticatedUser, workspace_id: UUID
     ) -> WorkspaceRecord:
         user_uuid = UUID(user.id)
+        cache_key = (user_uuid, workspace_id)
+        now = time.monotonic()
+        cached = self._workspace_cache.get(cache_key)
+        if cached is not None and cached[1] > now:
+            return cached[0]
         workspace = await self.repository.get_workspace_for_user(workspace_id, user_uuid)
         if workspace is None:
             # Conceal cross-workspace resources as missing while keeping a
             # clear forbidden response for workspaces the caller cannot use.
             raise forbidden()
+        self._workspace_cache[cache_key] = (workspace, now + 60)
         return workspace
 
     async def get_me(self, user: AuthenticatedUser) -> dict[str, Any]:
