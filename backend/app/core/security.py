@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import time
+import asyncio
 from dataclasses import dataclass
 from typing import Any
 
@@ -12,8 +12,15 @@ from jwt import PyJWKClient
 from app.core.config import Settings
 from app.core.errors import unauthorized
 
-_JWK_CACHE: dict[str, Any] = {}
-_JWK_CACHE_EXPIRES = 0.0
+_JWK_CLIENTS: dict[str, PyJWKClient] = {}
+
+
+def _jwks_client(jwks_url: str) -> PyJWKClient:
+    client = _JWK_CLIENTS.get(jwks_url)
+    if client is None:
+        client = PyJWKClient(jwks_url, cache_keys=True)
+        _JWK_CLIENTS[jwks_url] = client
+    return client
 
 
 @dataclass(frozen=True)
@@ -23,13 +30,8 @@ class AuthenticatedUser:
 
 
 def _get_signing_key(token: str, settings: Settings) -> Any:
-    global _JWK_CACHE_EXPIRES
     if settings.supabase_jwks_url or settings.supabase_url:
-        if time.monotonic() > _JWK_CACHE_EXPIRES:
-            _JWK_CACHE.clear()
-        client = PyJWKClient(settings.jwks_url, cache_keys=True)
-        key = client.get_signing_key_from_jwt(token)
-        _JWK_CACHE_EXPIRES = time.monotonic() + 600
+        key = _jwks_client(settings.jwks_url).get_signing_key_from_jwt(token)
         return key.key
     if settings.supabase_jwt_secret:
         return settings.supabase_jwt_secret
@@ -75,7 +77,8 @@ async def get_current_user(request: Request) -> AuthenticatedUser:
     if not authorization.startswith("Bearer "):
         raise unauthorized()
     token = authorization.removeprefix("Bearer ").strip()
-    return verify_supabase_token(token, settings)
+    # JWKS retrieval can block on network I/O; keep it off the event loop.
+    return await asyncio.to_thread(verify_supabase_token, token, settings)
 
 
 def current_user_dependency() -> Any:
