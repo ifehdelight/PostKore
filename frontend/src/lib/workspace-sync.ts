@@ -304,53 +304,44 @@ export async function fetchWorkspaceStateFromApi(): Promise<WorkspaceState> {
   if (!workspaceId) throw new Error("Workspace is not ready yet.");
   activeWorkspaceId = workspaceId;
   const base = `/api/v1/workspaces/${workspaceId}`;
-  const [
-    posts,
-    persona,
-    memories,
-    suggestions,
-    consent,
-    brand,
-    resources,
-    examples,
-    media,
-    connections,
-    notifications,
-    prefs,
-  ] = await Promise.all([
-    apiGet<BackendPost[]>(`${base}/posts`),
-    apiGet<{
-      tone_style?: string;
-      writing_notes?: string;
-      avoid_phrases?: string;
-      updated_at?: string | null;
-    }>(`${base}/persona`),
-    apiGet<PersonaMemory[]>(`${base}/persona/memories`),
-    apiGet<
-      Array<{
-        id: string;
-        category: PersonaMemory["category"];
-        text: string;
-        source: string;
-        confidence: "High" | "Medium" | "Low";
-        created_at?: string | null;
-      }>
-    >(`${base}/persona/suggestions`),
-    apiGet<{ personal_learning?: boolean; collective_learning?: boolean }>(
-      `${base}/learning/consent`,
-    ),
-    apiGet<BackendBrand>(`${base}/brand-profile`),
-    apiGet<BackendBrandItem[]>(`${base}/brand-profile/resources`),
-    apiGet<BackendBrandItem[]>(`${base}/brand-profile/examples`),
-    apiGet<BackendMedia[]>(`${base}/media`),
-    apiGet<BackendConnection[]>(`${base}/connections`),
-    apiGet<BackendNotification[]>(`${base}/notifications`),
-    apiGet<{
-      approval_reminders?: boolean;
-      schedule_updates?: boolean;
-      account_alerts?: boolean;
-    }>(`${base}/notification-preferences`),
-  ]);
+  const [posts, persona, memories, suggestions, consent, brand] =
+    await Promise.all([
+      apiGet<BackendPost[]>(`${base}/posts`),
+      apiGet<{
+        tone_style?: string;
+        writing_notes?: string;
+        avoid_phrases?: string;
+        updated_at?: string | null;
+      }>(`${base}/persona`),
+      apiGet<PersonaMemory[]>(`${base}/persona/memories`),
+      apiGet<
+        Array<{
+          id: string;
+          category: PersonaMemory["category"];
+          text: string;
+          source: string;
+          confidence: "High" | "Medium" | "Low";
+          created_at?: string | null;
+        }>
+      >(`${base}/persona/suggestions`),
+      apiGet<{ personal_learning?: boolean; collective_learning?: boolean }>(
+        `${base}/learning/consent`,
+      ),
+      apiGet<BackendBrand>(`${base}/brand-profile`),
+    ]);
+  const [resources, examples, media, connections, notifications, prefs] =
+    await Promise.all([
+      apiGet<BackendBrandItem[]>(`${base}/brand-profile/resources`),
+      apiGet<BackendBrandItem[]>(`${base}/brand-profile/examples`),
+      apiGet<BackendMedia[]>(`${base}/media`),
+      apiGet<BackendConnection[]>(`${base}/connections`),
+      apiGet<BackendNotification[]>(`${base}/notifications`),
+      apiGet<{
+        approval_reminders?: boolean;
+        schedule_updates?: boolean;
+        account_alerts?: boolean;
+      }>(`${base}/notification-preferences`),
+    ]);
 
   mediaStoragePaths.clear();
   registeredMediaIds.clear();
