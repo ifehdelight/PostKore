@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import time
+import threading
 from dataclasses import dataclass
 from typing import Any
 
@@ -12,8 +12,17 @@ from jwt import PyJWKClient
 from app.core.config import Settings
 from app.core.errors import unauthorized
 
-_JWK_CACHE: dict[str, Any] = {}
-_JWK_CACHE_EXPIRES = 0.0
+_JWK_CLIENTS: dict[str, PyJWKClient] = {}
+_JWK_LOCK = threading.Lock()
+
+
+def _jwks_client(jwks_url: str) -> PyJWKClient:
+    with _JWK_LOCK:
+        client = _JWK_CLIENTS.get(jwks_url)
+        if client is None:
+            client = PyJWKClient(jwks_url, cache_keys=True)
+            _JWK_CLIENTS[jwks_url] = client
+        return client
 
 
 @dataclass(frozen=True)
@@ -23,13 +32,11 @@ class AuthenticatedUser:
 
 
 def _get_signing_key(token: str, settings: Settings) -> Any:
-    global _JWK_CACHE_EXPIRES
     if settings.supabase_jwks_url or settings.supabase_url:
-        if time.monotonic() > _JWK_CACHE_EXPIRES:
-            _JWK_CACHE.clear()
-        client = PyJWKClient(settings.jwks_url, cache_keys=True)
-        key = client.get_signing_key_from_jwt(token)
-        _JWK_CACHE_EXPIRES = time.monotonic() + 600
+        # Cached client: signing keys are reused across requests instead
+        # of a network fetch per request. Called on the event loop only.
+        with _JWK_LOCK:
+            key = _jwks_client(settings.jwks_url).get_signing_key_from_jwt(token)
         return key.key
     if settings.supabase_jwt_secret:
         return settings.supabase_jwt_secret
