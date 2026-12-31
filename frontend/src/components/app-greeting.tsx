@@ -3,6 +3,8 @@
 import { PenLine } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useWorkspaceState } from "@/components/workspace-provider";
+import { WORKSPACE_BACKEND } from "@/lib/integration-flags";
 
 function timeGreeting(hour: number): string {
   if (hour >= 5 && hour < 12) return "Good morning";
@@ -18,11 +20,18 @@ function timeGreeting(hour: number): string {
 export function AppGreeting({ username }: { username?: string | null }) {
   const [greeting, setGreeting] = useState("Hey there");
   const [dateLabel, setDateLabel] = useState("");
+  const state = useWorkspaceState();
+  const effectiveUsername =
+    username ??
+    (WORKSPACE_BACKEND === "api"
+      ? state.personalInfo.displayName ||
+        (state.personalInfo.handle ? `@${state.personalInfo.handle}` : null)
+      : null);
 
   useEffect(() => {
     const now = new Date();
     const base = timeGreeting(now.getHours());
-    setGreeting(username ? `${base}, ${username}` : base);
+    setGreeting(effectiveUsername ? `${base}, ${effectiveUsername}` : base);
     setDateLabel(
       new Intl.DateTimeFormat("en-US", {
         weekday: "long",
@@ -30,7 +39,7 @@ export function AppGreeting({ username }: { username?: string | null }) {
         day: "numeric",
       }).format(now),
     );
-  }, [username]);
+  }, [effectiveUsername]);
 
   return (
     <section aria-label="Greeting">

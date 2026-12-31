@@ -53,6 +53,9 @@ import {
   type SourceId,
 } from "@/lib/workspace";
 import { useWorkspaceState } from "@/components/workspace-provider";
+import { SignOutButton } from "@/components/sign-out-button";
+import { WORKSPACE_BACKEND } from "@/lib/integration-flags";
+import { useSupabaseSessionUser } from "@/lib/supabase/session";
 
 const sheetLoading = (
   <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/25 sm:items-center sm:p-4">
@@ -338,6 +341,15 @@ export function ProfileWorkspace({
   email: string | null;
 }) {
   const state = useWorkspaceState();
+  const { user: sessionUser } = useSupabaseSessionUser();
+  const effectiveEmail =
+    email ??
+    (WORKSPACE_BACKEND === "api" ? (sessionUser?.email ?? null) : null);
+  const effectiveUsername =
+    username ??
+    (WORKSPACE_BACKEND === "api"
+      ? sessionUser?.username ?? (state.personalInfo.handle || null)
+      : null);
   const [connectionTarget, setConnectionTarget] =
     useState<ConnectionTarget | null>(null);
   const [showPersonalInfo, setShowPersonalInfo] = useState(false);
@@ -502,9 +514,9 @@ export function ProfileWorkspace({
           aria-hidden="true"
           className="grid size-11 shrink-0 place-items-center rounded-full bg-surface-accent text-primary shadow-none"
         >
-          {username ? (
+          {effectiveUsername ? (
             <span className="text-base font-bold">
-              {username.charAt(0).toUpperCase()}
+              {effectiveUsername.charAt(0).toUpperCase()}
             </span>
           ) : (
             <User className="size-5" />
@@ -512,17 +524,17 @@ export function ProfileWorkspace({
         </span>
         <span className="min-w-0 flex-1">
           <h2 className="truncate text-sm font-semibold">
-            {email
-              ? username
-                ? `@${username}`
-                : email
+            {effectiveEmail
+              ? effectiveUsername
+                ? `@${effectiveUsername}`
+                : effectiveEmail
               : state.personalInfo.displayName.trim()
                 ? state.personalInfo.displayName
                 : "Workspace preview"}
           </h2>
           <p className="truncate text-xs text-muted-foreground">
-            {email
-              ? `Signed in as ${email}`
+            {effectiveEmail
+              ? `Signed in as ${effectiveEmail}`
               : "Account signup is paused right now."}
           </p>
         </span>
@@ -534,7 +546,7 @@ export function ProfileWorkspace({
           >
             Edit
           </button>
-          {!email && (
+          {!effectiveEmail && (
             <Link
               href="/signup"
               className="inline-flex h-8 items-center rounded-full border border-black/[0.12] bg-white px-3 text-xs font-semibold whitespace-nowrap shadow-none transition-colors hover:border-primary/50"
@@ -542,16 +554,11 @@ export function ProfileWorkspace({
               Sign up
             </Link>
           )}
-          {email && (
-            <form action="/api/auth/logout" method="post">
-              <button
-                type="submit"
-                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-black/[0.12] bg-white px-3 text-xs font-semibold whitespace-nowrap shadow-none transition-colors hover:border-primary/50"
-              >
-                <LogOut aria-hidden="true" className="size-3.5 shrink-0" />
-                Log out
-              </button>
-            </form>
+          {effectiveEmail && (
+            <SignOutButton className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-black/[0.12] bg-white px-3 text-xs font-semibold whitespace-nowrap shadow-none transition-colors hover:border-primary/50">
+              <LogOut aria-hidden="true" className="size-3.5 shrink-0" />
+              Log out
+            </SignOutButton>
           )}
         </span>
       </section>

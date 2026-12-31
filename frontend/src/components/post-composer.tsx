@@ -37,6 +37,11 @@ import {
   type PostWorkflow,
 } from "@/lib/workspace";
 import { useWorkspaceState } from "@/components/workspace-provider";
+import { WORKSPACE_BACKEND } from "@/lib/integration-flags";
+import {
+  registerAndUploadMedia,
+  resolveMediaPreviewUrl,
+} from "@/lib/workspace-sync";
 import { defaultScheduleParts } from "@/components/schedule-sheet";
 import dynamic from "next/dynamic";
 
@@ -207,6 +212,8 @@ export function PostComposer({
   const [activePlatform, setActivePlatform] = useState<PlatformId | null>(null);
   const [viewMode, setViewMode] = useState<"edit" | "preview" | "compare">("edit");
   const [mediaAssets, setMediaAssets] = useState<MediaAsset[]>([]);
+  const pendingMediaFiles = useRef(new Map<string, File>());
+  const [mediaUploadError, setMediaUploadError] = useState<string | null>(null);
   const [editedSinceApproval, setEditedSinceApproval] = useState<Set<PlatformId>>(
     new Set(),
   );
@@ -445,8 +452,9 @@ export function PostComposer({
           reader.readAsDataURL(file);
         });
       }
+      const assetId = createWorkspaceId();
       assets.push({
-        id: createWorkspaceId(),
+        id: assetId,
         name: file.name,
         kind,
         mimeType: file.type,
@@ -454,9 +462,52 @@ export function PostComposer({
         previewUrl,
         source: "upload",
       });
+      pendingMediaFiles.current.set(assetId, file);
     }
     setMediaAssets((current) => [...current, ...assets].slice(0, 12));
+    if (WORKSPACE_BACKEND === "api") {
+      for (const asset of assets) {
+        const file = pendingMediaFiles.current.get(asset.id);
+        if (!file) continue;
+        try {
+          await registerAndUploadMedia(asset, file);
+          pendingMediaFiles.current.delete(asset.id);
+        } catch {
+          setMediaUploadError(
+            `${asset.name} could not be uploaded. It will not be attached to the post until the upload succeeds.`,
+          );
+        }
+      }
+    }
   }
+
+  // In API mode, hydrated assets have no local preview; resolve a signed
+  // Storage URL for display (component state only, never persisted).
+  useEffect(() => {
+    if (WORKSPACE_BACKEND !== "api") return;
+    let cancelled = false;
+    void (async () => {
+      const updates = new Map<string, string>();
+      for (const asset of mediaAssets) {
+        if (!asset.previewUrl) {
+          const url = await resolveMediaPreviewUrl(asset);
+          if (url) updates.set(asset.id, url);
+        }
+      }
+      if (!cancelled && updates.size > 0) {
+        setMediaAssets((current) =>
+          current.map((asset) =>
+            updates.has(asset.id)
+              ? { ...asset, previewUrl: updates.get(asset.id) }
+              : asset,
+          ),
+        );
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [mediaAssets]);
 
   const activeVersion = activePlatform
     ? (versions[activePlatform] ?? emptyVersion(""))
@@ -815,6 +866,11 @@ export function PostComposer({
                 event.target.value = "";
               }}
             />
+            {mediaUploadError && (
+              <p role="alert" className="mb-2 text-sm text-[#B42332]">
+                {mediaUploadError}
+              </p>
+            )}
             {mediaAssets.length === 0 ? (
               <>
                 <button

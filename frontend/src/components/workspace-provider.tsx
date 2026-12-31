@@ -1,15 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   getServerWorkspaceSnapshot,
   getWorkspaceSnapshot,
   hydrateWorkspace,
   loadLocalWorkspace,
+  setLocalPersistenceEnabled,
+  setServerOwnedNotifications,
   setWorkspacePersister,
   subscribeWorkspace,
   type WorkspaceState,
 } from "@/lib/workspace";
+import { WORKSPACE_BACKEND } from "@/lib/integration-flags";
+import { getSupabaseClient } from "@/lib/supabase/client";
+import { createWorkspaceSync } from "@/lib/workspace-sync";
 
 export function useWorkspaceState(): WorkspaceState {
   return useSyncExternalStore(
@@ -24,7 +30,9 @@ export function useWorkspaceState(): WorkspaceState {
 //   layout and persist every change back through /api/app/workspace.
 // - Without a session, state hydrates from localStorage after mount (the
 //   server snapshot stays empty, so hydration never mismatches).
-export function WorkspaceProvider({
+// - In API mode (WORKSPACE_BACKEND=api) the store hydrates from and syncs
+//   to the FastAPI backend instead, with a client-side session gate.
+function LegacyWorkspaceProvider({
   hasSession,
   initialState,
   children,
@@ -75,4 +83,118 @@ export function WorkspaceProvider({
   }, []);
 
   return <>{children}</>;
+}
+
+function ApiWorkspaceProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname() ?? "/app/home";
+  const [ready, setReady] = useState(false);
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const didBoot = useRef(false);
+
+  useEffect(() => {
+    if (didBoot.current) return;
+    didBoot.current = true;
+    let cancelled = false;
+    setLocalPersistenceEnabled(false);
+    setServerOwnedNotifications(true);
+    const sync = createWorkspaceSync({
+      onError: (message) => {
+        if (!cancelled) setSyncError(message);
+      },
+    });
+
+    async function boot() {
+      const client = getSupabaseClient();
+      const loginTarget = `/login?next=${encodeURIComponent(pathname)}`;
+      if (!client) {
+        window.location.assign(loginTarget);
+        return;
+      }
+      const { data } = await client.auth.getSession();
+      if (cancelled) return;
+      if (!data.session) {
+        window.location.assign(loginTarget);
+        return;
+      }
+      try {
+        const state = await sync.hydrate();
+        if (cancelled) return;
+        hydrateWorkspace(state);
+        setWorkspacePersister((nextState) => {
+          sync.enqueue(nextState);
+        });
+        if (!state.personalInfo.handle) {
+          window.location.assign(
+            `/onboarding/username?next=${encodeURIComponent(pathname)}`,
+          );
+          return;
+        }
+        setReady(true);
+      } catch {
+        if (!cancelled) window.location.assign(loginTarget);
+      }
+    }
+    void boot();
+
+    return () => {
+      cancelled = true;
+      setWorkspacePersister(null);
+    };
+    // Boot once per mount; soft navigations keep the hydrated store.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (!ready) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-background px-4">
+        <p role="status" className="text-sm text-muted-foreground">
+          Loading your workspace...
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {syncError && (
+        <div
+          role="alert"
+          className="fixed inset-x-3 bottom-24 z-[60] mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl border border-[#B42332]/25 bg-[#FEF3F2] px-4 py-3 text-sm text-[#B42332] shadow-none sm:bottom-6"
+        >
+          <span>{syncError} Your next change will retry saving.</span>
+          <button
+            type="button"
+            onClick={() => setSyncError(null)}
+            aria-label="Dismiss save warning"
+            className="shrink-0 rounded-full border border-[#B42332]/30 px-2.5 py-1 text-xs font-semibold"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+      {children}
+    </>
+  );
+}
+
+export function WorkspaceProvider({
+  hasSession,
+  initialState,
+  children,
+}: {
+  hasSession: boolean;
+  initialState: WorkspaceState | null;
+  children: React.ReactNode;
+}) {
+  if (WORKSPACE_BACKEND === "api") {
+    return <ApiWorkspaceProvider>{children}</ApiWorkspaceProvider>;
+  }
+  return (
+    <LegacyWorkspaceProvider
+      hasSession={hasSession}
+      initialState={initialState}
+    >
+      {children}
+    </LegacyWorkspaceProvider>
+  );
 }

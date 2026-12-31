@@ -24,6 +24,11 @@ import {
   updateNotificationPrefs,
 } from "@/lib/workspace";
 import { useWorkspaceState } from "@/components/workspace-provider";
+import { WORKSPACE_BACKEND } from "@/lib/integration-flags";
+import { apiGet } from "@/lib/api-client";
+import { signOutUser } from "@/lib/auth-client";
+import { getActiveWorkspaceId } from "@/lib/workspace-sync";
+import { useSupabaseSessionUser } from "@/lib/supabase/session";
 import { SheetShell } from "@/components/profile-sheets";
 
 const ClearDataSheet = dynamic(
@@ -117,6 +122,15 @@ export function SettingsWorkspace({
   email: string | null;
 }) {
   const state = useWorkspaceState();
+  const { user: sessionUser } = useSupabaseSessionUser();
+  const effectiveEmail =
+    email ??
+    (WORKSPACE_BACKEND === "api" ? (sessionUser?.email ?? null) : null);
+  const effectiveUsername =
+    username ??
+    (WORKSPACE_BACKEND === "api"
+      ? sessionUser?.username ?? (state.personalInfo.handle || null)
+      : null);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
   const [browserLabel, setBrowserLabel] = useState("Current browser session");
@@ -146,21 +160,49 @@ export function SettingsWorkspace({
     setBrowserLabel(`Current browser session · ${browser} on ${os}`);
   }, []);
 
-  function handleExport() {
-    const json = exportWorkspaceJson();
-    const blob = new Blob([json], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "postkore-workspace.json";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
+  async function handleExport() {
+    const downloadJson = (json: string) => {
+      const blob = new Blob([json], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "postkore-workspace.json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    };
+    if (WORKSPACE_BACKEND === "api") {
+      const workspaceId = getActiveWorkspaceId();
+      if (!workspaceId) {
+        setExportNotice("Export is not ready yet. Please try again.");
+        return;
+      }
+      try {
+        const data = await apiGet<unknown>(
+          `/api/v1/workspaces/${workspaceId}/export`,
+        );
+        downloadJson(JSON.stringify(data, null, 2));
+        setExportNotice("Workspace exported.");
+      } catch {
+        setExportNotice("Export failed. Please try again.");
+      }
+      return;
+    }
+    downloadJson(exportWorkspaceJson());
     setExportNotice("Workspace exported.");
   }
 
   function handleClearLocal() {
+    if (WORKSPACE_BACKEND === "api") {
+      try {
+        window.localStorage.removeItem("postkore-workspace-v1");
+      } catch {
+        // Storage may be unavailable; signing out still clears the session.
+      }
+      void signOutUser().then(() => window.location.assign("/login"));
+      return;
+    }
     hydrateWorkspace({
       posts: [],
       notifications: [],
@@ -198,9 +240,9 @@ export function SettingsWorkspace({
       </div>
 
       <SectionCard title="Account and security" icon={Lock}>
-        {email ? (
+        {effectiveEmail ? (
           <p className="text-sm text-muted-foreground">
-            Signed in as {username ? `@${username}` : email}. Password and
+            Signed in as {effectiveUsername ? `@${effectiveUsername}` : effectiveEmail}. Password and
             two factor controls activate once live account security is
             enabled.
           </p>

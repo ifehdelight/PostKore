@@ -769,6 +769,18 @@ const STORAGE_KEY = "postkore-workspace-v1";
 let cachedState: WorkspaceState = EMPTY_WORKSPACE;
 const listeners = new Set<() => void>();
 let remotePersister: ((state: WorkspaceState) => void) | null = null;
+let localPersistenceEnabled = true;
+let serverOwnedNotifications = false;
+
+/** Enable or disable localStorage persistence (API mode disables it). */
+export function setLocalPersistenceEnabled(enabled: boolean) {
+  localPersistenceEnabled = enabled;
+}
+
+/** When true, addNotification is a no-op because the backend owns notifications. */
+export function setServerOwnedNotifications(enabled: boolean) {
+  serverOwnedNotifications = enabled;
+}
 
 function notify() {
   for (const listener of listeners) listener();
@@ -824,7 +836,7 @@ export function setWorkspacePersister(
 }
 
 function persist(state: WorkspaceState) {
-  saveLocalWorkspace(state);
+  if (localPersistenceEnabled) saveLocalWorkspace(state);
   if (remotePersister) remotePersister(state);
 }
 
@@ -982,6 +994,16 @@ export function addNotification(input: {
   body: string;
   href: string;
 }) {
+  if (serverOwnedNotifications) {
+    return {
+      id: createWorkspaceId(),
+      title: input.title,
+      body: input.body,
+      href: sanitizeHref(input.href),
+      read: false,
+      createdAt: new Date().toISOString(),
+    };
+  }
   const notification: WorkspaceNotification = {
     id: createWorkspaceId(),
     title: input.title,
