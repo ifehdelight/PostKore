@@ -6,6 +6,7 @@ import {
   clearAccessTokenCache,
   getAccessToken,
   getSupabaseClient,
+  setAccessTokenSession,
 } from "@/lib/supabase/client";
 import {
   canonicalUsername,
@@ -171,6 +172,7 @@ async function signInSupabase(input: {
     }
     return { ok: false, message: "Invalid email or password." };
   }
+  setAccessTokenSession(data.session);
   const metadataUsername =
     typeof data.user?.user_metadata?.username === "string"
       ? (data.user.user_metadata.username as string)
@@ -228,6 +230,7 @@ async function signUpSupabase(input: {
     };
   }
   if (data.session) {
+    setAccessTokenSession(data.session);
     try {
       await apiPatch("/api/v1/me", { handle: validation.canonical });
     } catch {

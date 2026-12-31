@@ -1,72 +1,51 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { apiGet } from "@/lib/api-client";
-import { getSupabaseClient } from "@/lib/supabase/client";
+import { useSupabaseSessionUser } from "@/lib/supabase/session";
 import { validateNextPath } from "@/lib/auth-validation";
 
 /**
  * Single return target for Supabase email confirmation, password recovery
  * (fallback) and OAuth redirects. supabase-js detects the returning
- * session from the URL; we then route by profile handle state.
+ * session from the URL; we then route by profile handle state, which the
+ * session hook resolves from the backend profile.
  */
 export default function AuthCallbackPage() {
+  const { user, loading } = useSupabaseSessionUser();
   const [message, setMessage] = useState("Signing you in...");
+  const [timedOut, setTimedOut] = useState(false);
 
   useEffect(() => {
-    let cancelled = false;
-    async function run() {
-      if (window.location.hash.includes("type=recovery")) {
-        window.location.assign("/reset-password");
-        return;
-      }
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("error")) {
-        setMessage("This link has expired or is no longer valid.");
-        return;
-      }
-      const next = validateNextPath(params.get("next"));
-      const client = getSupabaseClient();
-      if (!client) {
-        window.location.assign("/login");
-        return;
-      }
-      for (let attempt = 0; attempt < 12 && !cancelled; attempt += 1) {
-        const { data } = await client.auth.getSession();
-        if (data.session) {
-          let handle: string | null = null;
-          try {
-            const me = await apiGet<{ handle?: string | null }>("/api/v1/me");
-            handle = me.handle ?? null;
-          } catch {
-            handle = null;
-          }
-          const metadata = data.session.user.user_metadata?.username;
-          if (!handle && typeof metadata === "string" && metadata) {
-            handle = metadata;
-          }
-          if (!handle) {
-            window.location.assign(
-              `/onboarding/username${
-                next ? `?next=${encodeURIComponent(next)}` : ""
-              }`,
-            );
-            return;
-          }
-          window.location.assign(next ?? "/dashboard");
-          return;
-        }
-        await new Promise((resolve) => setTimeout(resolve, 300));
-      }
-      if (!cancelled) {
-        setMessage("This link has expired or is no longer valid.");
-      }
-    }
-    void run();
-    return () => {
-      cancelled = true;
-    };
+    const timer = setTimeout(() => setTimedOut(true), 10000);
+    return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (window.location.hash.includes("type=recovery")) {
+      window.location.assign("/reset-password");
+      return;
+    }
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("error")) {
+      setMessage("This link has expired or is no longer valid.");
+      return;
+    }
+    if (loading) return;
+    if (!user) {
+      if (timedOut) {
+        setMessage("This link has expired or is no longer valid.");
+      }
+      return;
+    }
+    const next = validateNextPath(params.get("next"));
+    window.location.assign(
+      user.username
+        ? (next ?? "/dashboard")
+        : `/onboarding/username${
+            next ? `?next=${encodeURIComponent(next)}` : ""
+          }`,
+    );
+  }, [loading, user, timedOut]);
 
   return (
     <main className="flex min-h-[50dvh] items-center justify-center px-4">

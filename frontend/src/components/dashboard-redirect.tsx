@@ -1,47 +1,31 @@
 "use client";
 
-import { useEffect } from "react";
-import { apiGet } from "@/lib/api-client";
-import { getSupabaseClient } from "@/lib/supabase/client";
+import { useEffect, useState } from "react";
+import { useSupabaseSessionUser } from "@/lib/supabase/session";
 
 /**
  * Supabase-mode /dashboard shim: signed-out users go to login, users
  * without a profile handle go to onboarding, everyone else to /app/home.
  */
 export function DashboardRedirect() {
+  const { user, loading } = useSupabaseSessionUser();
+  const [timedOut, setTimedOut] = useState(false);
+
   useEffect(() => {
-    let cancelled = false;
-    async function run() {
-      const client = getSupabaseClient();
-      if (!client) {
-        window.location.assign("/login?next=/dashboard");
-        return;
-      }
-      const { data } = await client.auth.getSession();
-      if (cancelled) return;
-      if (!data.session) {
-        window.location.assign("/login?next=/dashboard");
-        return;
-      }
-      let handle: string | null = null;
-      try {
-        const me = await apiGet<{ handle?: string | null }>("/api/v1/me");
-        handle = me.handle ?? null;
-      } catch {
-        handle = null;
-      }
-      if (cancelled) return;
-      const metadata = data.session.user.user_metadata?.username;
-      if (!handle && typeof metadata === "string" && metadata) {
-        handle = metadata;
-      }
-      window.location.assign(handle ? "/app/home" : "/onboarding/username");
-    }
-    void run();
-    return () => {
-      cancelled = true;
-    };
+    const timer = setTimeout(() => setTimedOut(true), 10000);
+    return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (loading) return;
+    if (!user) {
+      if (timedOut) {
+        window.location.assign("/login?next=/dashboard");
+      }
+      return;
+    }
+    window.location.assign(user.username ? "/app/home" : "/onboarding/username");
+  }, [loading, user, timedOut]);
 
   return (
     <p role="status" className="text-sm text-muted-foreground">

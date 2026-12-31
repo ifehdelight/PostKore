@@ -64,9 +64,6 @@ export function useSupabaseSessionUser(): {
       }
     }
 
-    void client.auth
-      .getSession()
-      .then(({ data }) => resolve(data.session?.user ?? null));
     const { data: subscription } = client.auth.onAuthStateChange(
       (_event, session) => {
         void resolve(session?.user ?? null);

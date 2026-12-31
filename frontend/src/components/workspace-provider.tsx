@@ -14,7 +14,10 @@ import {
   type WorkspaceState,
 } from "@/lib/workspace";
 import { WORKSPACE_BACKEND } from "@/lib/integration-flags";
-import { getSupabaseClient } from "@/lib/supabase/client";
+import {
+  getSupabaseClient,
+  waitForAccessToken,
+} from "@/lib/supabase/client";
 import { createWorkspaceSync } from "@/lib/workspace-sync";
 
 export function useWorkspaceState(): WorkspaceState {
@@ -122,15 +125,9 @@ function ApiWorkspaceProvider({ children }: { children: React.ReactNode }) {
         window.location.assign(loginTarget);
         return;
       }
-      let hasSession = false;
-      try {
-        const { data } = await withTimeout(client.auth.getSession(), 8000);
-        hasSession = Boolean(data.session);
-      } catch {
-        hasSession = false;
-      }
+      const token = await waitForAccessToken(8000).catch(() => null);
       if (cancelled) return;
-      if (!hasSession) {
+      if (!token) {
         window.location.assign(loginTarget);
         return;
       }
