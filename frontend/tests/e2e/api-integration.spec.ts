@@ -6,6 +6,10 @@ const HAS_TEST_USER = Boolean(
 );
 
 async function loginAndEnterApp(page: Page) {
+  page.on("console", (message) => {
+    const text = message.text();
+    if (text.startsWith("[diag")) console.log(`BROWSER: ${text}`);
+  });
   const email = process.env.TEST_USER_EMAIL as string;
   const password = process.env.TEST_USER_PASSWORD as string;
   await page.goto("/login");

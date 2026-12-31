@@ -42,9 +42,14 @@ export async function getAccessToken(): Promise<string | null> {
   if (cachedToken && cachedToken.expiresAt > nowSeconds + 30) {
     return cachedToken.token;
   }
-  if (tokenFlight) return tokenFlight;
+  if (tokenFlight) {
+    console.log("[diag] token flight join");
+    return tokenFlight;
+  }
+  console.log("[diag] token flight start");
   tokenFlight = (async () => {
     const { data } = await client.auth.getSession();
+    console.log("[diag] token flight resolved", Boolean(data.session));
     const session = data.session;
     if (!session) {
       cachedToken = null;

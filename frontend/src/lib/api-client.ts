@@ -32,6 +32,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ? AbortSignal.any([init.signal, timeoutSignal])
     : timeoutSignal;
   let response: Response;
+  console.log(`[diag-api] ${init?.method ?? "GET"} ${path}`);
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...init,

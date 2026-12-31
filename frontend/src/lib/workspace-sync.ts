@@ -518,6 +518,7 @@ async function diffAndSync(
   prev: WorkspaceState,
   next: WorkspaceState,
 ): Promise<void> {
+  console.log("[diag-sync] diff start");
   const workspaceId = activeWorkspaceId;
   if (!workspaceId) throw new Error("Workspace is not ready yet.");
   const base = `/api/v1/workspaces/${workspaceId}`;
@@ -846,6 +847,7 @@ export function createWorkspaceSync(callbacks: {
       return state;
     },
     enqueue(next: WorkspaceState) {
+      console.log("[diag-sync] enqueue");
       const snapshot = structuredClone(next);
       queue = queue
         .then(async () => {
