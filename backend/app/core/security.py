@@ -11,7 +11,7 @@ from typing import Any
 import httpx
 import jwt
 from fastapi import Depends, Request
-from jwt.algorithms import ECAlgorithm, RSAAlgorithm
+from jwt import PyJWK
 
 from app.core.config import Settings
 from app.core.errors import unauthorized
@@ -31,10 +31,7 @@ def _fetch_jwks_keys(jwks_url: str) -> dict[str, Any]:
         if not kid:
             continue
         try:
-            if jwk.get("kty") == "EC":
-                keys[kid] = ECAlgorithm.from_jwk_data(jwk)
-            elif jwk.get("kty") == "RSA":
-                keys[kid] = RSAAlgorithm.from_jwk_data(jwk)
+            keys[kid] = PyJWK.from_dict(jwk).key
         except Exception:
             continue
     return keys
