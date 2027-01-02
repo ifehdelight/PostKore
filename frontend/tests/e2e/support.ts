@@ -28,9 +28,9 @@ export async function loginAndEnterApp(page: Page) {
     await page.getByRole("button", { name: "Continue", exact: true }).click();
   }
   await page.waitForURL("**/app/home", { timeout: 60_000 });
-  await expect(page.getByText(/Drop an idea for a post/)).toBeVisible({
-    timeout: 60_000,
-  });
+  await expect(
+    page.getByRole("link", { name: /Drop an idea for a post/ }),
+  ).toBeVisible({ timeout: 60_000 });
 }
 
 export const TEST_USER_GATE_MESSAGE =

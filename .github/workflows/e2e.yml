@@ -6,9 +6,36 @@ on:
   workflow_dispatch:
 
 jobs:
-  playwright:
+  playwright-public:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run public E2E tests
+        run: npx playwright test landing.spec.ts legal.spec.ts pricing-demo.spec.ts
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-public-test-results
+          path: frontend/test-results/
+          if-no-files-found: ignore
+
+  playwright-app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: frontend
@@ -61,7 +88,7 @@ jobs:
         run: npm ci
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
-      - name: Run E2E tests
+      - name: Run app E2E tests
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://kiwbqfsgquulnqpttvbx.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.STAGING_SUPABASE_PUBLISHABLE_KEY }}
@@ -80,6 +107,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-test-results
+          name: playwright-app-test-results
           path: frontend/test-results/
           if-no-files-found: ignore
