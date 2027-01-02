@@ -299,50 +299,63 @@ function brandUpdatePayload(brand: BrandProfile): Record<string, unknown> {
   };
 }
 
+interface BackendBootstrap {
+  workspace_id: string;
+  posts: BackendPost[];
+  persona: {
+    tone_style?: string;
+    writing_notes?: string;
+    avoid_phrases?: string;
+    updated_at?: string | null;
+  };
+  memories: PersonaMemory[];
+  suggestions: Array<{
+    id: string;
+    category: PersonaMemory["category"];
+    text: string;
+    source: string;
+    confidence: "High" | "Medium" | "Low";
+    created_at?: string | null;
+  }>;
+  learning_consent: {
+    personal_learning?: boolean;
+    collective_learning?: boolean;
+  };
+  brand_profile: BackendBrand;
+  brand_resources: BackendBrandItem[];
+  brand_examples: BackendBrandItem[];
+  media_assets: BackendMedia[];
+  connections: BackendConnection[];
+  notifications: BackendNotification[];
+  notification_preferences: {
+    approval_reminders?: boolean;
+    schedule_updates?: boolean;
+    account_alerts?: boolean;
+  };
+}
+
 export async function fetchWorkspaceStateFromApi(): Promise<WorkspaceState> {
   const me = await apiGet<BackendMe>("/api/v1/me");
   const workspaceId = me.workspace_id;
   if (!workspaceId) throw new Error("Workspace is not ready yet.");
   activeWorkspaceId = workspaceId;
-  const base = `/api/v1/workspaces/${workspaceId}`;
-  const [posts, persona, memories, suggestions, consent, brand] =
-    await Promise.all([
-      apiGet<BackendPost[]>(`${base}/posts`),
-      apiGet<{
-        tone_style?: string;
-        writing_notes?: string;
-        avoid_phrases?: string;
-        updated_at?: string | null;
-      }>(`${base}/persona`),
-      apiGet<PersonaMemory[]>(`${base}/persona/memories`),
-      apiGet<
-        Array<{
-          id: string;
-          category: PersonaMemory["category"];
-          text: string;
-          source: string;
-          confidence: "High" | "Medium" | "Low";
-          created_at?: string | null;
-        }>
-      >(`${base}/persona/suggestions`),
-      apiGet<{ personal_learning?: boolean; collective_learning?: boolean }>(
-        `${base}/learning/consent`,
-      ),
-      apiGet<BackendBrand>(`${base}/brand-profile`),
-    ]);
-  const [resources, examples, media, connections, notifications, prefs] =
-    await Promise.all([
-      apiGet<BackendBrandItem[]>(`${base}/brand-profile/resources`),
-      apiGet<BackendBrandItem[]>(`${base}/brand-profile/examples`),
-      apiGet<BackendMedia[]>(`${base}/media`),
-      apiGet<BackendConnection[]>(`${base}/connections`),
-      apiGet<BackendNotification[]>(`${base}/notifications`),
-      apiGet<{
-        approval_reminders?: boolean;
-        schedule_updates?: boolean;
-        account_alerts?: boolean;
-      }>(`${base}/notification-preferences`),
-    ]);
+  const boot = await apiGet<BackendBootstrap>(
+    `/api/v1/workspaces/${workspaceId}/bootstrap`,
+  );
+  const {
+    posts,
+    persona,
+    memories,
+    suggestions,
+    media_assets: media,
+    connections,
+    notifications,
+  } = boot;
+  const consent = boot.learning_consent;
+  const brand = boot.brand_profile;
+  const resources = boot.brand_resources;
+  const examples = boot.brand_examples;
+  const prefs = boot.notification_preferences;
 
   mediaStoragePaths.clear();
   registeredMediaIds.clear();

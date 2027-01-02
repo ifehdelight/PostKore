@@ -9,3 +9,4 @@ playwright-report/
 .auth-data/
 .env
 .env*.local
+tests/e2e/.auth/

@@ -646,6 +646,18 @@ async def update_notification_preferences(
     )
 
 
+@router.get("/workspaces/{workspace_id}/bootstrap")
+async def workspace_bootstrap(
+    workspace_id: UUID,
+    request: Request,
+    user: AuthenticatedUser = Depends(get_current_user),
+) -> dict[str, Any]:
+    return success_payload(
+        await get_service(request).get_workspace_bootstrap(user, workspace_id),
+        request,
+    )
+
+
 @router.get("/workspaces/{workspace_id}/export")
 async def export_workspace(
     workspace_id: UUID,

@@ -1067,6 +1067,41 @@ class WorkspaceService:
         prefs = await self.repository.update_notification_preferences(workspace_id, fields)
         return notification_prefs_payload(prefs)
 
+    async def get_workspace_bootstrap(
+        self, user: AuthenticatedUser, workspace_id: UUID
+    ) -> dict[str, Any]:
+        """Aggregate read for client hydration (one request, many queries)."""
+        workspace = await self.require_workspace(user, workspace_id)
+        posts = await self.repository.list_posts(workspace_id)
+        persona = await self.repository.get_persona(workspace_id)
+        memories = await self.repository.list_memories(workspace_id)
+        suggestions = await self.repository.list_suggestions(
+            workspace_id, pending_only=True
+        )
+        consent = await self.repository.get_consent(workspace_id)
+        brand = await self.repository.get_brand_profile(workspace_id)
+        resources = await self.repository.list_brand_resources(workspace_id)
+        examples = await self.repository.list_brand_examples(workspace_id)
+        media = await self.repository.list_media(workspace_id)
+        connections = await self.repository.list_connections(workspace_id)
+        notifications = await self.repository.list_notifications(workspace_id)
+        prefs = await self.repository.get_notification_preferences(workspace_id)
+        return {
+            "workspace_id": str(workspace.id),
+            "posts": [post_payload(item) for item in posts],
+            "persona": persona_payload(persona),
+            "memories": [memory_payload(item) for item in memories],
+            "suggestions": [suggestion_payload(item) for item in suggestions],
+            "learning_consent": consent_payload(consent),
+            "brand_profile": brand_payload(brand),
+            "brand_resources": [brand_resource_payload(item) for item in resources],
+            "brand_examples": [brand_example_payload(item) for item in examples],
+            "media_assets": [media_payload(item) for item in media],
+            "connections": [connection_payload(item) for item in connections],
+            "notifications": [notification_payload(item) for item in notifications],
+            "notification_preferences": notification_prefs_payload(prefs),
+        }
+
     async def export_workspace(self, user: AuthenticatedUser, workspace_id: UUID) -> dict[str, Any]:
         workspace = await self.require_workspace(user, workspace_id)
         posts = await self.repository.list_posts(workspace_id)
