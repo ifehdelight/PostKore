@@ -11,7 +11,6 @@ import {
   shakeElement,
 } from "@/components/auth-form";
 import { resetPassword } from "@/lib/auth-client";
-import { AUTH_BACKEND } from "@/lib/integration-flags";
 import { validatePassword } from "@/lib/auth-validation";
 
 export function ResetPasswordForm({ token }: { token?: string }) {
@@ -26,8 +25,7 @@ export function ResetPasswordForm({ token }: { token?: string }) {
   const formRef = useRef<HTMLFormElement>(null);
   // Supabase recovery links establish a session instead of carrying a
   // token query param; treat that session as the reset credential.
-  const effectiveToken =
-    AUTH_BACKEND === "supabase" ? "supabase-session" : token;
+  const effectiveToken = "supabase-session";
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

@@ -18,13 +18,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import {
-  exportWorkspaceJson,
-  hydrateWorkspace,
   setLearningConsent,
   updateNotificationPrefs,
 } from "@/lib/workspace";
 import { useWorkspaceState } from "@/components/workspace-provider";
-import { WORKSPACE_BACKEND } from "@/lib/integration-flags";
 import { apiGet } from "@/lib/api-client";
 import { signOutUser } from "@/lib/auth-client";
 import { getActiveWorkspaceId } from "@/lib/workspace-sync";
@@ -123,14 +120,9 @@ export function SettingsWorkspace({
 }) {
   const state = useWorkspaceState();
   const { user: sessionUser } = useSupabaseSessionUser();
-  const effectiveEmail =
-    email ??
-    (WORKSPACE_BACKEND === "api" ? (sessionUser?.email ?? null) : null);
+  const effectiveEmail = email ?? sessionUser?.email ?? null;
   const effectiveUsername =
-    username ??
-    (WORKSPACE_BACKEND === "api"
-      ? sessionUser?.username ?? (state.personalInfo.handle || null)
-      : null);
+    username ?? sessionUser?.username ?? (state.personalInfo.handle || null);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
   const [browserLabel, setBrowserLabel] = useState("Current browser session");
@@ -161,8 +153,18 @@ export function SettingsWorkspace({
   }, []);
 
   async function handleExport() {
-    const downloadJson = (json: string) => {
-      const blob = new Blob([json], { type: "application/json" });
+    const workspaceId = getActiveWorkspaceId();
+    if (!workspaceId) {
+      setExportNotice("Export is not ready yet. Please try again.");
+      return;
+    }
+    try {
+      const data = await apiGet<unknown>(
+        `/api/v1/workspaces/${workspaceId}/export`,
+      );
+      const blob = new Blob([JSON.stringify(data, null, 2)], {
+        type: "application/json",
+      });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
@@ -171,59 +173,22 @@ export function SettingsWorkspace({
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
-    };
-    if (WORKSPACE_BACKEND === "api") {
-      const workspaceId = getActiveWorkspaceId();
-      if (!workspaceId) {
-        setExportNotice("Export is not ready yet. Please try again.");
-        return;
-      }
-      try {
-        const data = await apiGet<unknown>(
-          `/api/v1/workspaces/${workspaceId}/export`,
-        );
-        downloadJson(JSON.stringify(data, null, 2));
-        setExportNotice("Workspace exported.");
-      } catch {
-        setExportNotice("Export failed. Please try again.");
-      }
-      return;
+      setExportNotice("Workspace exported.");
+    } catch {
+      setExportNotice("Export failed. Please try again.");
     }
-    downloadJson(exportWorkspaceJson());
-    setExportNotice("Workspace exported.");
   }
 
   function handleClearLocal() {
-    if (WORKSPACE_BACKEND === "api") {
-      try {
-        window.localStorage.removeItem("postkore-workspace-v1");
-      } catch {
-        // Storage may be unavailable; signing out still clears the session.
-      }
-      void signOutUser().then(() => window.location.assign("/login"));
-      return;
+    // API mode: data lives server-side, so "clear" clears the local
+    // session and signs out. Legacy local data cleanup is retained below
+    // for any pre-integration browser storage.
+    try {
+      window.localStorage.removeItem("postkore-workspace-v1");
+    } catch {
+      // Storage may be unavailable; signing out still clears the session.
     }
-    hydrateWorkspace({
-      posts: [],
-      notifications: [],
-      voice: { tone: "", notes: "", avoid: "" },
-      personalInfo: { displayName: "", handle: "", bio: "", updatedAt: null },
-      brandProfile: state.brandProfile,
-      memories: [],
-      persona: {
-        toneStyle: "",
-        writingNotes: "",
-        avoidPhrases: "",
-        suggestions: [],
-        updatedAt: null,
-      },
-      learningConsent: state.learningConsent,
-      notificationPrefs: state.notificationPrefs,
-      connectionMeta: {},
-      connections: state.connections,
-    });
-    setShowClearConfirm(false);
-    setExportNotice("Local preview data cleared.");
+    void signOutUser().then(() => window.location.assign("/login"));
   }
 
   return (
@@ -412,7 +377,7 @@ export function SettingsWorkspace({
               className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-black/[0.12] bg-white px-4 text-sm font-medium whitespace-nowrap text-[#B42332] shadow-none transition-colors hover:border-[#B42332]/50"
             >
               <Trash2 aria-hidden="true" className="size-4 shrink-0" />
-              Clear local preview data
+              Clear local session data
             </button>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-muted-foreground">
               <User aria-hidden="true" className="size-3.5 shrink-0" />
@@ -423,11 +388,10 @@ export function SettingsWorkspace({
       </SectionCard>
 
       {showClearConfirm && (
-        <ClearDataSheet title="Clear local preview data" onClose={() => setShowClearConfirm(false)}>
+        <ClearDataSheet title="Clear local session data" onClose={() => setShowClearConfirm(false)}>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            This removes drafts, memories, voice notes, and notifications
-            stored on this device. Your brand profile, connections, and
-            preferences stay. Server data is not affected.
+            This clears the session stored on this device and signs you out.
+            Your drafts, memories, and preferences stay safely on the server.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <button
@@ -435,7 +399,7 @@ export function SettingsWorkspace({
               onClick={handleClearLocal}
               className="inline-flex h-10 cursor-pointer items-center rounded-full bg-[#B42332] px-4 text-sm font-semibold whitespace-nowrap text-white shadow-none"
             >
-              Clear local data
+              Clear and sign out
             </button>
             <button
               type="button"

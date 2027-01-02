@@ -4,7 +4,6 @@ import { PenLine } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useWorkspaceState } from "@/components/workspace-provider";
-import { WORKSPACE_BACKEND } from "@/lib/integration-flags";
 
 function timeGreeting(hour: number): string {
   if (hour >= 5 && hour < 12) return "Good morning";
@@ -23,10 +22,8 @@ export function AppGreeting({ username }: { username?: string | null }) {
   const state = useWorkspaceState();
   const effectiveUsername =
     username ??
-    (WORKSPACE_BACKEND === "api"
-      ? state.personalInfo.displayName ||
-        (state.personalInfo.handle ? `@${state.personalInfo.handle}` : null)
-      : null);
+    state.personalInfo.displayName ??
+    (state.personalInfo.handle ? `@${state.personalInfo.handle}` : null);
 
   useEffect(() => {
     const now = new Date();

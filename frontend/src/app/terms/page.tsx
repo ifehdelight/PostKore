@@ -45,7 +45,7 @@ export default function TermsPage() {
             "Keep your login details private and use a strong, unique password.",
             "You are responsible for activity that happens under your account.",
             "Tell us promptly if you believe your account has been accessed without permission.",
-            "Workspace preview mode stores drafts and settings in your browser on this device. Keep access to your device secure.",
+            "Keep access to your signed-in devices secure, and sign out on shared devices.",
           ]}
         />
       </LegalSection>

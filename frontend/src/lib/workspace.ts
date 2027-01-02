@@ -1,11 +1,9 @@
 // Shared PostKore workspace state (posts, notifications, writing voice,
-// connections). One store backs every /app/* screen:
-// - Signed-in sessions hydrate from and persist to the authenticated API
-//   (/api/app/workspace), registered by WorkspaceProvider.
-// - Without a session (signup debugging paused), the same store persists
-//   to localStorage so the full workflow works across routes and reloads.
-// Server rendering always uses EMPTY_WORKSPACE, so hydration never reads
-// localStorage or the local clock during the first client paint.
+// connections). One store backs every /app/* screen. The store is
+// hydrated from and persisted to the FastAPI backend through
+// workspace-sync by WorkspaceProvider (signed-in sessions only; /app/*
+// redirects to login without one). Server rendering always uses
+// EMPTY_WORKSPACE so hydration never mismatches.
 
 export const PLATFORM_IDS = [
   "x",
@@ -764,23 +762,9 @@ export function localDateKey(iso: string): string {
 
 // --- External store -------------------------------------------------------
 
-const STORAGE_KEY = "postkore-workspace-v1";
-
 let cachedState: WorkspaceState = EMPTY_WORKSPACE;
 const listeners = new Set<() => void>();
 let remotePersister: ((state: WorkspaceState) => void) | null = null;
-let localPersistenceEnabled = true;
-let serverOwnedNotifications = false;
-
-/** Enable or disable localStorage persistence (API mode disables it). */
-export function setLocalPersistenceEnabled(enabled: boolean) {
-  localPersistenceEnabled = enabled;
-}
-
-/** When true, addNotification is a no-op because the backend owns notifications. */
-export function setServerOwnedNotifications(enabled: boolean) {
-  serverOwnedNotifications = enabled;
-}
 
 function notify() {
   for (const listener of listeners) listener();
@@ -801,28 +785,7 @@ export function getServerWorkspaceSnapshot(): WorkspaceState {
   return EMPTY_WORKSPACE;
 }
 
-export function loadLocalWorkspace(): WorkspaceState {
-  if (typeof window === "undefined") return structuredClone(EMPTY_WORKSPACE);
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return structuredClone(EMPTY_WORKSPACE);
-    return sanitizeWorkspaceState(JSON.parse(raw) as unknown);
-  } catch {
-    return structuredClone(EMPTY_WORKSPACE);
-  }
-}
-
-function saveLocalWorkspace(state: WorkspaceState) {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Storage can be unavailable (private browsing, quota). The in-memory
-    // store still serves the current session.
-  }
-}
-
-/** Replace the cached state without persisting (hydration from server/local). */
+/** Replace the cached state without persisting (hydration from the backend). */
 export function hydrateWorkspace(state: WorkspaceState) {
   cachedState = sanitizeWorkspaceState(state);
   notify();
@@ -836,7 +799,6 @@ export function setWorkspacePersister(
 }
 
 function persist(state: WorkspaceState) {
-  if (localPersistenceEnabled) saveLocalWorkspace(state);
   if (remotePersister) remotePersister(state);
 }
 
@@ -994,17 +956,9 @@ export function addNotification(input: {
   body: string;
   href: string;
 }) {
-  if (serverOwnedNotifications) {
-    return {
-      id: createWorkspaceId(),
-      title: input.title,
-      body: input.body,
-      href: sanitizeHref(input.href),
-      read: false,
-      createdAt: new Date().toISOString(),
-    };
-  }
-  const notification: WorkspaceNotification = {
+  // Notifications are created server-side when the triggering action is
+  // synced; local creation is a no-op returning an unsaved stub.
+  return {
     id: createWorkspaceId(),
     title: input.title,
     body: input.body,
@@ -1012,11 +966,6 @@ export function addNotification(input: {
     read: false,
     createdAt: new Date().toISOString(),
   };
-  mutate((state) => ({
-    ...state,
-    notifications: [notification, ...state.notifications].slice(0, 50),
-  }));
-  return notification;
 }
 
 export function markAllNotificationsRead() {

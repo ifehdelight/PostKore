@@ -6,7 +6,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SignOutButton } from "@/components/sign-out-button";
-import { AUTH_BACKEND } from "@/lib/integration-flags";
 import { useSupabaseSessionUser } from "@/lib/supabase/session";
 
 const navLinks = [
@@ -25,7 +24,7 @@ export function SiteHeader({
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeHref, setActiveHref] = useState<string | null>(null);
   const { user: sessionUser } = useSupabaseSessionUser();
-  const displayUser = AUTH_BACKEND === "supabase" ? sessionUser : user;
+  const displayUser = sessionUser ?? user;
 
   // Scrollspy: highlight the nav link for the section in the middle of the viewport.
   useEffect(() => {

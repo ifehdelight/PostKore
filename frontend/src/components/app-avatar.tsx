@@ -3,20 +3,12 @@
 import { User } from "lucide-react";
 import Link from "next/link";
 import { useWorkspaceState } from "@/components/workspace-provider";
-import { WORKSPACE_BACKEND } from "@/lib/integration-flags";
 
-/**
- * Mobile header profile avatar. Legacy mode uses the server-provided
- * username; API mode prefers the hydrated backend profile handle.
- */
-export function AppAvatar({ username }: { username: string | null }) {
+/** Mobile header profile avatar from the hydrated backend profile. */
+export function AppAvatar() {
   const state = useWorkspaceState();
-  const isApi = WORKSPACE_BACKEND === "api";
-  const handle = isApi
-    ? state.personalInfo.handle ||
-      state.personalInfo.displayName ||
-      username
-    : username;
+  const handle =
+    state.personalInfo.handle || state.personalInfo.displayName || "";
   const label = handle
     ? `Profile ${handle.startsWith("@") ? handle : `@${handle}`}`
     : "Profile";

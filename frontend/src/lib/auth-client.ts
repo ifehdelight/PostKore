@@ -1,6 +1,3 @@
-import {
-  AUTH_BACKEND,
-} from "@/lib/integration-flags";
 import { API_BASE_URL, ApiError, apiGet, apiPatch } from "@/lib/api-client";
 import {
   clearAccessTokenCache,
@@ -40,98 +37,6 @@ export type UsernameAvailability =
 
 const UNAVAILABLE_MESSAGE =
   "Sign-in is not available right now. Please try again later.";
-
-// --- Legacy Next.js auth (retained until the integration cutover) ---------
-
-async function postJson(
-  path: string,
-  body: Record<string, unknown>,
-): Promise<AuthClientResult> {
-  try {
-    const response = await fetch(path, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const data = (await response.json().catch(() => null)) as
-      | (AuthClientResult & { message?: string })
-      | null;
-    if (!response.ok || !data?.ok) {
-      return {
-        ok: false,
-        message:
-          data && "message" in data && data.message
-            ? data.message
-            : "Something went wrong. Please try again.",
-        code: data && "code" in data ? data.code : undefined,
-        email: data && "email" in data ? data.email : undefined,
-        fieldErrors:
-          data && "fieldErrors" in data ? data.fieldErrors : undefined,
-      };
-    }
-    return data;
-  } catch {
-    return { ok: false, message: "Something went wrong. Please try again." };
-  }
-}
-
-function signInLegacy(input: {
-  identifier: string;
-  password: string;
-  next?: string | null;
-  plan?: string | null;
-}): Promise<AuthClientResult> {
-  return postJson("/api/auth/login", input);
-}
-
-function signUpLegacy(input: {
-  username: string;
-  email: string;
-  password: string;
-  plan?: string | null;
-}): Promise<AuthClientResult> {
-  return postJson("/api/auth/signup", { ...input, termsAccepted: true });
-}
-
-function requestPasswordResetLegacy(email: string): Promise<AuthClientResult> {
-  return postJson("/api/auth/forgot", { email });
-}
-
-function resetPasswordLegacy(
-  token: string,
-  password: string,
-): Promise<AuthClientResult> {
-  return postJson("/api/auth/reset", { token, password });
-}
-
-function resendVerificationLegacy(email: string): Promise<AuthClientResult> {
-  return postJson("/api/auth/resend-verification", { email });
-}
-
-function saveOnboardingUsernameLegacy(input: {
-  username: string;
-  termsAccepted: boolean;
-  plan?: string | null;
-}): Promise<AuthClientResult> {
-  return postJson("/api/auth/onboarding", input);
-}
-
-async function checkUsernameLegacy(
-  username: string,
-  signal?: AbortSignal,
-): Promise<UsernameAvailability> {
-  try {
-    const response = await fetch(
-      `/api/auth/username?username=${encodeURIComponent(username)}`,
-      { signal },
-    );
-    const data = (await response.json().catch(() => null)) as UsernameAvailability | null;
-    if (!data) return { status: "error", message: "Could not check. Try again soon." };
-    return data;
-  } catch {
-    return { status: "error", message: "Could not check. Try again soon." };
-  }
-}
 
 // --- Supabase auth ----------------------------------------------------------
 
@@ -410,74 +315,13 @@ async function checkUsernameSupabase(
   }
 }
 
-// --- Dispatchers ------------------------------------------------------------
-
-export function signIn(input: {
-  identifier: string;
-  password: string;
-  next?: string | null;
-  plan?: string | null;
-}): Promise<AuthClientResult> {
-  return AUTH_BACKEND === "supabase"
-    ? signInSupabase(input)
-    : signInLegacy(input);
-}
-
-export function signUp(input: {
-  username: string;
-  email: string;
-  password: string;
-  plan?: string | null;
-}): Promise<AuthClientResult> {
-  return AUTH_BACKEND === "supabase"
-    ? signUpSupabase(input)
-    : signUpLegacy(input);
-}
-
-export function requestPasswordReset(
-  email: string,
-): Promise<AuthClientResult> {
-  return AUTH_BACKEND === "supabase"
-    ? requestPasswordResetSupabase(email)
-    : requestPasswordResetLegacy(email);
-}
-
-export function resetPassword(
-  token: string,
-  password: string,
-): Promise<AuthClientResult> {
-  return AUTH_BACKEND === "supabase"
-    ? resetPasswordSupabase(token, password)
-    : resetPasswordLegacy(token, password);
-}
-
-export function resendVerification(
-  email: string,
-): Promise<AuthClientResult> {
-  return AUTH_BACKEND === "supabase"
-    ? resendVerificationSupabase(email)
-    : resendVerificationLegacy(email);
-}
-
-export function saveOnboardingUsername(input: {
-  username: string;
-  termsAccepted: boolean;
-  plan?: string | null;
-}): Promise<AuthClientResult> {
-  return AUTH_BACKEND === "supabase"
-    ? saveOnboardingUsernameSupabase(input)
-    : saveOnboardingUsernameLegacy(input);
-}
-
-export function checkUsername(
-  username: string,
-  signal?: AbortSignal,
-): Promise<UsernameAvailability> {
-  if (AUTH_BACKEND === "supabase") {
-    return checkUsernameSupabase(username, signal);
-  }
-  return checkUsernameLegacy(username, signal);
-}
+export const signIn = signInSupabase;
+export const signUp = signUpSupabase;
+export const requestPasswordReset = requestPasswordResetSupabase;
+export const resetPassword = resetPasswordSupabase;
+export const resendVerification = resendVerificationSupabase;
+export const saveOnboardingUsername = saveOnboardingUsernameSupabase;
+export const checkUsername = checkUsernameSupabase;
 
 export async function signInWithGoogle(input: {
   next?: string | null;

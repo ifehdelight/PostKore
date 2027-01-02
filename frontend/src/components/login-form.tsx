@@ -15,7 +15,6 @@ import {
   withAuthParams,
 } from "@/components/auth-form";
 import { signIn } from "@/lib/auth-client";
-import { AUTH_BACKEND } from "@/lib/integration-flags";
 
 export function LoginForm({
   nextPath,
@@ -38,9 +37,7 @@ export function LoginForm({
     event.preventDefault();
     const nextIdentifierError = identifier.trim()
       ? undefined
-      : AUTH_BACKEND === "supabase"
-        ? "Enter your email."
-        : "Enter your email or username.";
+      : "Enter your email.";
     const nextPasswordError = password ? undefined : "Enter your password.";
     setIdentifierError(nextIdentifierError);
     setPasswordError(nextPasswordError);
@@ -111,18 +108,14 @@ export function LoginForm({
         style={{ animationDelay: "120ms" }}
       >
         <AuthErrorBanner message={formError} />
-        <AuthField
-          id="identifier"
-          label={AUTH_BACKEND === "supabase" ? "Email" : "Email or username"}
-          error={identifierError}
-        >
+        <AuthField id="identifier" label="Email" error={identifierError}>
           <input
             id="identifier"
             name="identifier"
-            type={AUTH_BACKEND === "supabase" ? "email" : "text"}
-            autoComplete={AUTH_BACKEND === "supabase" ? "email" : "username"}
+            type="email"
+            autoComplete="email"
             spellCheck={false}
-            placeholder={AUTH_BACKEND === "supabase" ? "Email" : "Email or username"}
+            placeholder="Email"
             value={identifier}
             onChange={(event) => {
               setIdentifier(event.target.value);

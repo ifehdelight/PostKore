@@ -6,14 +6,10 @@ import {
   getServerWorkspaceSnapshot,
   getWorkspaceSnapshot,
   hydrateWorkspace,
-  loadLocalWorkspace,
-  setLocalPersistenceEnabled,
-  setServerOwnedNotifications,
   setWorkspacePersister,
   subscribeWorkspace,
   type WorkspaceState,
 } from "@/lib/workspace";
-import { WORKSPACE_BACKEND } from "@/lib/integration-flags";
 import {
   getSupabaseClient,
   waitForAccessToken,
@@ -28,66 +24,6 @@ export function useWorkspaceState(): WorkspaceState {
   );
 }
 
-// Bridges the shared client store to persistence:
-// - Signed-in sessions hydrate from the server workspace passed by the app
-//   layout and persist every change back through /api/app/workspace.
-// - Without a session, state hydrates from localStorage after mount (the
-//   server snapshot stays empty, so hydration never mismatches).
-// - In API mode (WORKSPACE_BACKEND=api) the store hydrates from and syncs
-//   to the FastAPI backend instead, with a client-side session gate.
-function LegacyWorkspaceProvider({
-  hasSession,
-  initialState,
-  children,
-}: {
-  hasSession: boolean;
-  initialState: WorkspaceState | null;
-  children: React.ReactNode;
-}) {
-  const didHydrate = useRef(false);
-
-  useEffect(() => {
-    if (didHydrate.current) return;
-    didHydrate.current = true;
-
-    if (!hasSession) {
-      hydrateWorkspace(loadLocalWorkspace());
-      return;
-    }
-
-    setWorkspacePersister((state) => {
-      void fetch("/api/app/workspace", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ state }),
-      }).catch(() => {
-        // Local copy still holds the change; the next edit retries the sync.
-      });
-    });
-
-    if (initialState) {
-      hydrateWorkspace(initialState);
-    } else {
-      void fetch("/api/app/workspace")
-        .then((response) => (response.ok ? response.json() : null))
-        .then((data) => {
-          if (data && data.state) hydrateWorkspace(data.state);
-        })
-        .catch(() => {
-          hydrateWorkspace(loadLocalWorkspace());
-        });
-    }
-
-    return () => {
-      setWorkspacePersister(null);
-    };
-    // Hydration runs once per mount; later soft navigations keep the store.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  return <>{children}</>;
-}
-
 async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_resolve, reject) => {
@@ -100,7 +36,14 @@ async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   }
 }
 
-function ApiWorkspaceProvider({ children }: { children: React.ReactNode }) {
+// Hydrates the shared store from the FastAPI backend and gates /app/* on a
+// Supabase session (no unauthenticated preview mode). The store compiles
+// and renders empty until ready, so server and first client paint agree.
+export function WorkspaceProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const pathname = usePathname() ?? "/app/home";
   const [ready, setReady] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -110,8 +53,6 @@ function ApiWorkspaceProvider({ children }: { children: React.ReactNode }) {
     if (didBoot.current) return;
     didBoot.current = true;
     let cancelled = false;
-    setLocalPersistenceEnabled(false);
-    setServerOwnedNotifications(true);
     const sync = createWorkspaceSync({
       onError: (message) => {
         if (!cancelled) setSyncError(message);
@@ -189,27 +130,5 @@ function ApiWorkspaceProvider({ children }: { children: React.ReactNode }) {
       )}
       {children}
     </>
-  );
-}
-
-export function WorkspaceProvider({
-  hasSession,
-  initialState,
-  children,
-}: {
-  hasSession: boolean;
-  initialState: WorkspaceState | null;
-  children: React.ReactNode;
-}) {
-  if (WORKSPACE_BACKEND === "api") {
-    return <ApiWorkspaceProvider>{children}</ApiWorkspaceProvider>;
-  }
-  return (
-    <LegacyWorkspaceProvider
-      hasSession={hasSession}
-      initialState={initialState}
-    >
-      {children}
-    </LegacyWorkspaceProvider>
   );
 }

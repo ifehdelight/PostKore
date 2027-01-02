@@ -21,7 +21,6 @@ interface ApiErrorBody {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  console.log(`[diag-api] enter ${init?.method ?? "GET"} ${path}`);
   const headers = new Headers(init?.headers);
   const token = await getAccessToken();
   if (token) headers.set("Authorization", `Bearer ${token}`);
@@ -33,7 +32,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ? AbortSignal.any([init.signal, timeoutSignal])
     : timeoutSignal;
   let response: Response;
-  console.log(`[diag-api] ${init?.method ?? "GET"} ${path}`);
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...init,

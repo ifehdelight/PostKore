@@ -54,7 +54,6 @@ import {
 } from "@/lib/workspace";
 import { useWorkspaceState } from "@/components/workspace-provider";
 import { SignOutButton } from "@/components/sign-out-button";
-import { WORKSPACE_BACKEND } from "@/lib/integration-flags";
 import { useSupabaseSessionUser } from "@/lib/supabase/session";
 
 const sheetLoading = (
@@ -342,14 +341,9 @@ export function ProfileWorkspace({
 }) {
   const state = useWorkspaceState();
   const { user: sessionUser } = useSupabaseSessionUser();
-  const effectiveEmail =
-    email ??
-    (WORKSPACE_BACKEND === "api" ? (sessionUser?.email ?? null) : null);
+  const effectiveEmail = email ?? sessionUser?.email ?? null;
   const effectiveUsername =
-    username ??
-    (WORKSPACE_BACKEND === "api"
-      ? sessionUser?.username ?? (state.personalInfo.handle || null)
-      : null);
+    username ?? sessionUser?.username ?? (state.personalInfo.handle || null);
   const [connectionTarget, setConnectionTarget] =
     useState<ConnectionTarget | null>(null);
   const [showPersonalInfo, setShowPersonalInfo] = useState(false);

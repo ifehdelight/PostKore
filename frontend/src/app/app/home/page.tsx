@@ -5,19 +5,15 @@ import { AppAnalytics } from "@/components/app-analytics";
 import { AppGreeting } from "@/components/app-greeting";
 import { AppWeekStrip } from "@/components/app-week-strip";
 import { HomeWorkspace } from "@/components/home-workspace";
-import { getCurrentUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "Home",
 };
 
-export default async function AppHomePage() {
-  const user = await getCurrentUser();
-  const greetingName = user?.displayUsername ?? user?.username ?? null;
-
+export default function AppHomePage() {
   return (
     <div className="mx-auto w-full max-w-6xl">
-      <AppGreeting username={greetingName} />
+      <AppGreeting />
 
       <HomeWorkspace />
 

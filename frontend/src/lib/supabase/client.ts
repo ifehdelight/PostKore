@@ -88,13 +88,8 @@ export async function getAccessToken(): Promise<string | null> {
   const client = getSupabaseClient();
   if (!client) return null;
   const cached = getCachedAccessToken();
-  console.log("[diag-tok] enter", Boolean(cached), Boolean(tokenFlight));
   if (cached) return cached;
-  if (tokenFlight) {
-    console.log("[diag-tok] join flight");
-    return tokenFlight;
-  }
-  console.log("[diag-tok] start flight");
+  if (tokenFlight) return tokenFlight;
   tokenFlight = (async () => {
     try {
       const { data } = await Promise.race([

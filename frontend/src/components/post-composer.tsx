@@ -37,7 +37,6 @@ import {
   type PostWorkflow,
 } from "@/lib/workspace";
 import { useWorkspaceState } from "@/components/workspace-provider";
-import { WORKSPACE_BACKEND } from "@/lib/integration-flags";
 import {
   registerAndUploadMedia,
   resolveMediaPreviewUrl,
@@ -465,7 +464,7 @@ export function PostComposer({
       pendingMediaFiles.current.set(assetId, file);
     }
     setMediaAssets((current) => [...current, ...assets].slice(0, 12));
-    if (WORKSPACE_BACKEND === "api") {
+    {
       for (const asset of assets) {
         const file = pendingMediaFiles.current.get(asset.id);
         if (!file) continue;
@@ -484,7 +483,6 @@ export function PostComposer({
   // In API mode, hydrated assets have no local preview; resolve a signed
   // Storage URL for display (component state only, never persisted).
   useEffect(() => {
-    if (WORKSPACE_BACKEND !== "api") return;
     let cancelled = false;
     void (async () => {
       const updates = new Map<string, string>();

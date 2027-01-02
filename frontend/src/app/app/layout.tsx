@@ -12,32 +12,18 @@ import { NotificationBell } from "@/components/notification-bell";
 import { AppAccountCard } from "@/components/app-account-card";
 import { AppAvatar } from "@/components/app-avatar";
 import { WorkspaceProvider } from "@/components/workspace-provider";
-import { readWorkspaceForUser } from "@/lib/app-workspace-server";
-import { getCurrentUser } from "@/lib/auth";
 
-// TEMP: remove temporary homepage preview link once live signup is fixed.
-// The shell stays reachable without a session (calm empty states, no forged
-// cookies) so the UI can be reviewed while signup debugging is paused.
-// Signed-in users without a username still go to onboarding, and every API
-// route keeps its existing server-side guards. Remove this note (and the
-// /signup link) once live signup works end to end.
+// Session gating and username onboarding now happen client-side in
+// WorkspaceProvider (Supabase session plus backend profile handle).
 export default async function AppLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const user = await getCurrentUser();
-
-  if (user && !user.username) {
-    const pathname = (await headers()).get("x-pathname") ?? "/app/home";
-    redirect(`/onboarding/username?next=${encodeURIComponent(pathname)}`);
-  }
-
-  const initialWorkspace = user ? await readWorkspaceForUser(user.id) : null;
   const currentPath = (await headers()).get("x-pathname") ?? "";
   const isCreateRoute = currentPath === "/app/create";
   const mainBottomPadding = isCreateRoute ? "pb-24 sm:pb-28" : "pb-28 sm:pb-32";
 
   return (
-    <WorkspaceProvider hasSession={!!user} initialState={initialWorkspace}>
+    <WorkspaceProvider>
     <div className="flex w-full min-h-dvh overflow-x-clip bg-background">
       {/* Desktop sidebar */}
       <aside
@@ -73,10 +59,7 @@ export default async function AppLayout({
 
         <div className="mt-auto flex flex-col gap-4">
           <AppSettingsNav />
-          <AppAccountCard
-            username={user?.username ?? null}
-            email={user?.email ?? null}
-          />
+          <AppAccountCard />
         </div>
       </aside>
 
@@ -89,7 +72,7 @@ export default async function AppLayout({
             <AppLogoLink />
             <div className="ml-auto flex shrink-0 items-center gap-2">
               <NotificationBell />
-              <AppAvatar username={user?.username ?? null} />
+              <AppAvatar />
             </div>
           </div>
         </header>

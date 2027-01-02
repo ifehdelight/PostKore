@@ -3,38 +3,24 @@
 import { LogOut } from "lucide-react";
 import { SignOutButton } from "@/components/sign-out-button";
 import { useWorkspaceState } from "@/components/workspace-provider";
-import { WORKSPACE_BACKEND } from "@/lib/integration-flags";
 import { useSupabaseSessionUser } from "@/lib/supabase/session";
 
 /**
- * Sidebar account card. Legacy mode renders server-provided identity;
- * API mode prefers the hydrated backend profile and session email.
- * Renders nothing when signed out (matching the previous server layout).
+ * Sidebar account card from the hydrated backend profile and session.
+ * Renders nothing while signed out (the gate redirects before this paints
+ * in practice; this is only a defensive fallback).
  */
-export function AppAccountCard({
-  username,
-  email,
-}: {
-  username: string | null;
-  email: string | null;
-}) {
+export function AppAccountCard() {
   const state = useWorkspaceState();
   const { user: sessionUser } = useSupabaseSessionUser();
-  const isApi = WORKSPACE_BACKEND === "api";
 
-  const displayName = isApi
-    ? state.personalInfo.displayName ||
-      (state.personalInfo.handle ? `@${state.personalInfo.handle}` : "") ||
-      (sessionUser?.username ? `@${sessionUser.username}` : "") ||
-      sessionUser?.email ||
-      email ||
-      ""
-    : username
-      ? `@${username}`
-      : "";
-  const displayEmail = isApi
-    ? sessionUser?.email || email || ""
-    : (email ?? "");
+  const displayName =
+    state.personalInfo.displayName ||
+    (state.personalInfo.handle ? `@${state.personalInfo.handle}` : "") ||
+    (sessionUser?.username ? `@${sessionUser.username}` : "") ||
+    sessionUser?.email ||
+    "";
+  const displayEmail = sessionUser?.email || "";
 
   if (!displayName && !displayEmail) return null;
 

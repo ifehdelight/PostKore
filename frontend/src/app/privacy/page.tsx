@@ -30,13 +30,12 @@ export default function PrivacyPage() {
         />
       </LegalSection>
 
-      <LegalSection number={2} title="Workspace preview storage">
+      <LegalSection number={2} title="Workspace storage">
         <p>
-          During preview mode, before live sign-in is enabled, PostKore
-          stores your drafts, settings, memories, and connections choices
-          in your browser&apos;s local storage on this device. That data
-          stays on your device, is not sent to PostKore servers, and can
-          be removed any time with Clear local preview data in Settings.
+          Signed-in workspaces are stored on PostKore servers so your
+          drafts, settings, memories, and connections choices are available
+          across devices. Your browser keeps only your sign-in session,
+          which you can clear any time by signing out.
         </p>
       </LegalSection>
 
