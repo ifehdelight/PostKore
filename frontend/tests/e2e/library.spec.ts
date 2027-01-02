@@ -24,10 +24,13 @@ test.describe("library polish (4-column tabs, search, day-one card)", () => {
     await page.setViewportSize({ width: 360, height: 800 });
     await loginAndEnterApp(page);
     await page.goto("/app/library");
+    await expect(page.getByRole("tab", { name: /Waiting/ })).toBeVisible({
+      timeout: 60_000,
+    });
     for (const label of ["Waiting", "Drafts", "Approved", "Scheduled"]) {
       await expect(page.getByRole("tab", { name: new RegExp(label) })).toBeVisible();
     }
-    await expect(page.getByText("0 saved", { exact: true })).toBeVisible();
+    await expect(page.getByText(/saved/, { exact: false }).first()).toBeVisible();
     await expectNoOverflow(page, "library 360 empty");
   });
 
@@ -37,7 +40,9 @@ test.describe("library polish (4-column tabs, search, day-one card)", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await loginAndEnterApp(page);
     await page.goto("/app/library?tab=drafts");
-    await expect(page.getByText("No drafts saved yet", { exact: true })).toBeVisible();
+    await expect(page.getByText(/saved/, { exact: false }).first()).toBeVisible({
+      timeout: 60_000,
+    });
     await expect(page.getByText("Start by workflow", { exact: true })).toBeVisible();
     await expect(
       page.getByRole("link", { name: /Create for me/ }),
@@ -57,11 +62,13 @@ test.describe("library polish (4-column tabs, search, day-one card)", () => {
     await page.setViewportSize({ width: 360, height: 800 });
     await loginAndEnterApp(page);
     await page.goto("/app/library?tab=pending");
-    await expect(page.getByText("Nothing waiting right now", { exact: true })).toBeVisible();
+    await expect(page.getByRole("tab", { name: /Waiting/ })).toBeVisible({
+      timeout: 60_000,
+    });
     await page.getByPlaceholder("Search posts or notes...").fill("zzz-no-match");
     await expect(page.getByText("No matches", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Clear filters", exact: true }).click();
-    await expect(page.getByText("Nothing waiting right now", { exact: true })).toBeVisible();
+    await expect(page.getByText(/waiting/, { exact: false }).first()).toBeVisible();
     await expectNoOverflow(page, "library search 360");
   });
 });

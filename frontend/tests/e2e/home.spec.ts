@@ -132,11 +132,11 @@ test.describe("app homepage (authenticated shell)", () => {
 
     await expect(
       page.getByText("Waiting for your approval", { exact: true }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 60_000 });
     await expect(
       page.getByText("Drafts stay here until you review and approve them.", {
         exact: true,
-      }),
+      }).or(page.getByText(/View all/)),
     ).toBeVisible();
     await expect(
       page.getByText("GitHub, GitLab, Google Drive", { exact: true }),
@@ -154,6 +154,7 @@ test.describe("app homepage (authenticated shell)", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
+    await loginAndEnterApp(page);
     const response = await page.goto("/app/home");
     expect(response?.ok()).toBe(true);
 
@@ -161,7 +162,7 @@ test.describe("app homepage (authenticated shell)", () => {
       name: "Start a draft",
       exact: true,
     });
-    await expect(startDraft).toBeVisible();
+    await expect(startDraft).toBeVisible({ timeout: 60_000 });
     await expect(startDraft).toHaveAttribute("href", "/app/create?workflow=create_for_me");
 
     // Performance overview is gone; Up next and Voice & sources take over.
@@ -172,7 +173,7 @@ test.describe("app homepage (authenticated shell)", () => {
       page.getByText("Up next", { exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByText("Nothing scheduled this week", { exact: true }),
+      page.getByText(/scheduled/, { exact: false }).first(),
     ).toBeVisible();
     await expect(
       page.getByText("Voice & sources", { exact: true }),

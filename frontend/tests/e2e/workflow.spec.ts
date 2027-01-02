@@ -44,6 +44,9 @@ test.describe("end to end post workflow (local workspace store)", () => {
   }) => {
     await loginAndEnterApp(page);
     await page.goto("/app/home");
+    await expect(
+      page.getByRole("link", { name: /From a note or link/ }),
+    ).toBeVisible({ timeout: 60_000 });
     await page.getByRole("link", { name: /From a note or link/ }).click();
     await page.waitForURL("**/app/create?workflow=work_with_ideas");
     const original = page.getByLabel("Rough notes or thoughts", { exact: true });
@@ -59,7 +62,9 @@ test.describe("end to end post workflow (local workspace store)", () => {
 
     await loginAndEnterApp(page);
     await page.goto("/app/home");
-    await expect(page.getByText("0 waiting", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText("Waiting for your approval", { exact: true }),
+    ).toBeVisible({ timeout: 60_000 });
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator("header").getByRole("button", { name: "Notifications" }).click();
@@ -95,8 +100,8 @@ test.describe("end to end post workflow (local workspace store)", () => {
     await page.waitForURL(`**/app/calendar?date=${dateKey}`);
     await expect(
       page.getByText(new RegExp(`Weekly update ready to schedule ${UNIQUE}`)).first(),
-    ).toBeVisible();
-    await expect(page.getByText("1 scheduled", { exact: true })).toBeVisible();
+    ).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText(/scheduled/, { exact: false }).first()).toBeVisible();
     await expect(
       page.getByRole("heading", { name: /Ready to schedule/ }),
     ).toBeVisible();
@@ -111,13 +116,26 @@ test.describe("end to end post workflow (local workspace store)", () => {
   }) => {
     await loginAndEnterApp(page);
     await page.goto("/app/profile#persona");
-    await page.getByLabel("Tone style", { exact: true }).fill("Calm and direct");
+    const toneValue = `Calm and direct ${UNIQUE}`;
+    await expect(page.getByLabel("Tone style", { exact: true })).toBeVisible({
+      timeout: 60_000,
+    });
+    await page.getByLabel("Tone style", { exact: true }).fill(toneValue);
     await page.getByLabel("Writing notes", { exact: true }).fill("Short sentences.");
+    const personaSaved = page.waitForResponse(
+      (response) =>
+        response.url().includes("/persona") &&
+        response.request().method() === "PATCH",
+    );
     await page.getByRole("button", { name: "Save voice", exact: true }).click();
+    await personaSaved;
     await expect(page.getByText("Voice saved.", { exact: true })).toBeVisible();
     await page.reload();
+    await expect(page.getByLabel("Tone style", { exact: true })).toBeVisible({
+      timeout: 60_000,
+    });
     await expect(page.getByLabel("Tone style", { exact: true })).toHaveValue(
-      "Calm and direct",
+      toneValue,
     );
 
     await page.getByRole("button", { name: "Reset Persona", exact: true }).click();

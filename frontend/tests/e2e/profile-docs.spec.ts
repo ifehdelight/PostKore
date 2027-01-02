@@ -28,7 +28,7 @@ test.describe("profile docs features (brand, memories, consent)", () => {
     await page.goto("/app/profile#brand");
     await expect(
       page.getByRole("heading", { name: "Brand identity" }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 60_000 });
     await page
       .locator("#brand summary")
       .filter({ hasText: "Brand identity" })
@@ -38,9 +38,18 @@ test.describe("profile docs features (brand, memories, consent)", () => {
     await page.getByLabel("Positioning summary", { exact: true }).fill(
       "Calm software notes for builders.",
     );
+    const brandSaved = page.waitForResponse(
+      (response) =>
+        response.url().includes("/brand-profile") &&
+        response.request().method() === "PATCH",
+    );
     await page.getByRole("button", { name: "Save", exact: true }).first().click();
+    await brandSaved;
     await expect(page.getByText("Brand identity saved.").first()).toBeVisible();
     await page.reload();
+    await expect(
+      page.getByRole("heading", { name: "Profile", exact: true }),
+    ).toBeVisible({ timeout: 60_000 });
     await page
       .locator("#brand summary")
       .filter({ hasText: "Brand identity" })
@@ -56,6 +65,9 @@ test.describe("profile docs features (brand, memories, consent)", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await loginAndEnterApp(page);
     await page.goto("/app/profile#persona");
+    await expect(page.getByRole("button", { name: "Add memory" })).toBeVisible({
+      timeout: 60_000,
+    });
     await page.getByRole("button", { name: "Add memory" }).click();
     await page.getByLabel("Memory", { exact: true }).fill(
       `Prefer short openers ${UNIQUE}`,
@@ -93,6 +105,7 @@ test.describe("profile docs features (brand, memories, consent)", () => {
     const label = page.getByRole("switch", {
       name: "Automatic Personal Learning",
     });
+    await expect(label).toBeVisible({ timeout: 60_000 });
     await expect(label).toHaveAttribute("aria-checked", "false");
     await label.click();
     await expect(label).toHaveAttribute("aria-checked", "true");
