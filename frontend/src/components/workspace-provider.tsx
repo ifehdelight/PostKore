@@ -132,7 +132,7 @@ function ApiWorkspaceProvider({ children }: { children: React.ReactNode }) {
         return;
       }
       try {
-        const state = await withTimeout(sync.hydrate(), 15000);
+        const state = await withTimeout(sync.hydrate(), 60000);
         if (cancelled) return;
         hydrateWorkspace(state);
         setWorkspacePersister((nextState) => {

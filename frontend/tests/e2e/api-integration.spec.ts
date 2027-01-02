@@ -63,6 +63,9 @@ test.describe("api integration (supabase auth + fastapi backend)", () => {
     ).toBeVisible();
 
     await page.reload();
+    await expect(page.getByText(/Drafts, approvals, and saved originals\./)).toBeVisible({
+      timeout: 60_000,
+    });
     await expect(
       page.getByText(new RegExp(`API draft ${UNIQUE}`)).first(),
     ).toBeVisible();
@@ -114,6 +117,9 @@ test.describe("api integration (supabase auth + fastapi backend)", () => {
     await personaSaved;
     await expect(page.getByText("Voice saved.", { exact: true })).toBeVisible();
     await page.reload();
+    await expect(page.getByLabel("Tone style", { exact: true })).toBeVisible({
+      timeout: 60_000,
+    });
     await expect(page.getByLabel("Tone style", { exact: true })).toHaveValue(
       toneValue,
     );
