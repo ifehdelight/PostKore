@@ -37,3 +37,28 @@ jobs:
         run: mypy app
       - name: Test
         run: pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build backend image
+        run: docker build -t postkore-backend:ci ./backend
+      - name: Smoke test image
+        env:
+          ENVIRONMENT: local
+          ALLOWED_ORIGINS: http://localhost:3000
+        run: |
+          docker run -d --name postkore-smoke -e ENVIRONMENT \
+            -e ALLOWED_ORIGINS -p 8010:10000 postkore-backend:ci
+          for i in $(seq 1 20); do
+            if curl -sf --max-time 5 http://127.0.0.1:8010/health; then
+              break
+            fi
+            sleep 2
+          done
+          curl -sf --max-time 10 http://127.0.0.1:8010/health
+          curl -sf --max-time 10 http://127.0.0.1:8010/ready
+          docker logs postkore-smoke
+          docker rm -f postkore-smoke

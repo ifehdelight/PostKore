@@ -1,4 +1,9 @@
 import { expect, test } from "@playwright/test";
+import {
+  HAS_TEST_USER,
+  TEST_USER_GATE_MESSAGE,
+  loginAndEnterApp,
+} from "./support";
 
 const UNIQUE = Date.now().toString().slice(-6);
 
@@ -14,8 +19,12 @@ async function expectNoOverflow(page: import("@playwright/test").Page, label: st
 }
 
 test.describe("profile docs features (brand, memories, consent)", () => {
+  test.beforeAll(() => {
+    test.skip(!HAS_TEST_USER, TEST_USER_GATE_MESSAGE);
+  });
   test("brand identity saves and persists across reload", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    await loginAndEnterApp(page);
     await page.goto("/app/profile#brand");
     await expect(
       page.getByRole("heading", { name: "Brand identity" }),
@@ -45,6 +54,7 @@ test.describe("profile docs features (brand, memories, consent)", () => {
 
   test("memory add via sheet, edit and delete with source shown", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    await loginAndEnterApp(page);
     await page.goto("/app/profile#persona");
     await page.getByRole("button", { name: "Add memory" }).click();
     await page.getByLabel("Memory", { exact: true }).fill(
@@ -78,6 +88,7 @@ test.describe("profile docs features (brand, memories, consent)", () => {
   test("personal learning toggle persists across profile and settings", async ({
     page,
   }) => {
+    await loginAndEnterApp(page);
     await page.goto("/app/profile#persona");
     const label = page.getByRole("switch", {
       name: "Automatic Personal Learning",
@@ -86,6 +97,7 @@ test.describe("profile docs features (brand, memories, consent)", () => {
     await label.click();
     await expect(label).toHaveAttribute("aria-checked", "true");
 
+    await loginAndEnterApp(page);
     await page.goto("/app/settings#privacy");
     await expect(
       page.getByRole("switch", { name: "Personal Learning" }),

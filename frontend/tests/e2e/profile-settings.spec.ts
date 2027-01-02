@@ -1,4 +1,9 @@
 import { expect, test } from "@playwright/test";
+import {
+  HAS_TEST_USER,
+  TEST_USER_GATE_MESSAGE,
+  loginAndEnterApp,
+} from "./support";
 
 const UNIQUE = Date.now().toString().slice(-6);
 
@@ -14,8 +19,12 @@ async function expectNoOverflow(page: import("@playwright/test").Page, label: st
 }
 
 test.describe("profile alignment and settings route", () => {
+  test.beforeAll(() => {
+    test.skip(!HAS_TEST_USER, TEST_USER_GATE_MESSAGE);
+  });
   test("profile jump bar, settings button and sections at 360px", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
+    await loginAndEnterApp(page);
     await page.goto("/app/profile");
     await expect(
       page.getByRole("link", { name: "Settings", exact: true }),
@@ -37,6 +46,7 @@ test.describe("profile alignment and settings route", () => {
 
   test("brand accordion persists resources and examples", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    await loginAndEnterApp(page);
     await page.goto("/app/profile#brand");
     await page.getByText(/Reference resources/).click();
     await page.getByLabel("Label", { exact: true }).fill(`Guidelines ${UNIQUE}`);
@@ -60,6 +70,7 @@ test.describe("profile alignment and settings route", () => {
 
   test("connection details sheet is honest when disconnected", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    await loginAndEnterApp(page);
     await page.goto("/app/profile#socials");
     await page.getByRole("button", { name: "Connect", exact: true }).first().click();
     const dialog = page.getByRole("dialog", { name: "Connection details" });
@@ -75,6 +86,7 @@ test.describe("profile alignment and settings route", () => {
   });
 
   test("settings consent syncs with profile persona", async ({ page }) => {
+    await loginAndEnterApp(page);
     await page.goto("/app/settings#privacy");
     await expect(
       page.getByRole("heading", { name: "Privacy and learning consent" }),
@@ -89,6 +101,7 @@ test.describe("profile alignment and settings route", () => {
     await expect(personal).toHaveAttribute("aria-checked", "true");
     await expect(collective).toHaveAttribute("aria-checked", "false");
 
+    await loginAndEnterApp(page);
     await page.goto("/app/profile#persona");
     await expect(
       page.getByRole("switch", { name: "Automatic Personal Learning" }),
@@ -101,6 +114,7 @@ test.describe("profile alignment and settings route", () => {
   });
 
   test("export workspace data downloads JSON", async ({ page }) => {
+    await loginAndEnterApp(page);
     await page.goto("/app/profile#persona");
     await page.getByRole("button", { name: "Add memory" }).click();
     await page.getByLabel("Memory", { exact: true }).fill(
@@ -108,6 +122,7 @@ test.describe("profile alignment and settings route", () => {
     );
     await page.getByRole("button", { name: "Save memory", exact: true }).click();
 
+    await loginAndEnterApp(page);
     await page.goto("/app/settings");
     const downloadPromise = page.waitForEvent("download");
     await page.getByRole("button", { name: "Export workspace data" }).click();

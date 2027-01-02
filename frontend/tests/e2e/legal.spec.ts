@@ -1,4 +1,9 @@
 import { expect, test } from "@playwright/test";
+import {
+  HAS_TEST_USER,
+  TEST_USER_GATE_MESSAGE,
+  loginAndEnterApp,
+} from "./support";
 
 const LEGAL_ROUTES = [
   { href: "/terms", title: /Terms of Service/ },
@@ -109,6 +114,8 @@ test.describe("legal pages and default hero headline", () => {
   });
 
   test("settings legal card links to every policy", async ({ page }) => {
+    test.skip(!HAS_TEST_USER, TEST_USER_GATE_MESSAGE);
+    await loginAndEnterApp(page);
     await page.goto("/app/settings");
     await expect(page.getByText("Legal & policies", { exact: true })).toBeVisible();
     for (const route of LEGAL_ROUTES) {

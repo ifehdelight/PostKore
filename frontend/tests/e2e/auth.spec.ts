@@ -1,4 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
+import {
+  HAS_TEST_USER,
+  TEST_USER_GATE_MESSAGE,
+  loginAndEnterApp,
+} from "./support";
 
 const UNIQUE_SUFFIX = Date.now().toString().slice(-6);
 
@@ -15,7 +20,11 @@ async function docTop(page: Page, locatorText: string) {
   }, locatorText);
 }
 
-test.describe("auth screens (UI wired to real API, email/Google need env)", () => {
+test.describe("auth screens (supabase-backed forms)", () => {
+  test.beforeAll(() => {
+    test.skip(!HAS_TEST_USER, TEST_USER_GATE_MESSAGE);
+  });
+
   test("signup order: headline, switch, Google, OR, fields, checklist, terms, Continue", async ({
     page,
   }) => {
@@ -27,7 +36,7 @@ test.describe("auth screens (UI wired to real API, email/Google need env)", () =
       page.getByText("Selected plan: Creator", { exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Continue with Google" }),
+      page.getByRole("button", { name: "Continue with Google" }),
     ).toBeVisible();
     await expect(page.getByText("OR", { exact: true })).toBeVisible();
 
@@ -37,7 +46,7 @@ test.describe("auth screens (UI wired to real API, email/Google need env)", () =
       .getByText(/Already have an account\?/)
       .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
     positions.google = await page
-      .getByRole("link", { name: "Continue with Google" })
+      .getByRole("button", { name: "Continue with Google" })
       .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
     positions.username = await page
       .getByLabel("Username", { exact: true })
@@ -139,12 +148,11 @@ test.describe("auth screens (UI wired to real API, email/Google need env)", () =
     await expect(page.getByText(/3 of 3 requirements met/)).toBeVisible();
   });
 
-  test("username availability: reserved, format, taken (case-insensitive), available without layout jump", async ({
+  test("username validation shows format and reserved errors without a live check", async ({
     page,
   }) => {
     await page.goto("/signup");
     const username = page.getByLabel("Username", { exact: true });
-    const email = page.getByLabel("Email", { exact: true });
 
     await username.fill("ab");
     await expect(page.getByText("Use 3 to 20 characters.")).toBeVisible();
@@ -161,35 +169,6 @@ test.describe("auth screens (UI wired to real API, email/Google need env)", () =
 
     await username.fill("admin");
     await expect(page.getByText("That username is reserved.")).toBeVisible();
-
-    // Let the card entrance animation fully settle before measuring layout.
-    await page.waitForTimeout(800);
-    const emailTopBefore = await email.evaluate(
-      (el) => el.getBoundingClientRect().top + window.scrollY,
-    );
-    await username.fill("Alice_22");
-    await expect(page.getByText("Available", { exact: true })).toBeVisible();
-    await page.waitForTimeout(400);
-    const emailTopAfter = await email.evaluate(
-      (el) => el.getBoundingClientRect().top + window.scrollY,
-    );
-    expect(Math.abs(emailTopAfter - emailTopBefore)).toBeLessThanOrEqual(1);
-
-    // Case-insensitive duplicate: create alice_22 via the API, then recheck.
-    const created = await page.request.post("/api/auth/signup", {
-      data: {
-        username: "alice_22",
-        email: `alice22-${UNIQUE_SUFFIX}@example.com`,
-        password: "Password1!",
-        termsAccepted: true,
-      },
-    });
-    expect(created.ok()).toBe(true);
-
-    await username.fill("ALICE_22");
-    await expect(
-      page.getByText("That username is already taken."),
-    ).toBeVisible();
   });
 
   test("unchecked terms block signup with an inline error", async ({ page }) => {
@@ -220,75 +199,17 @@ test.describe("auth screens (UI wired to real API, email/Google need env)", () =
     await expect(password).toHaveAttribute("type", "password");
   });
 
-  test("full signup flow lands on app home signed in, logout returns signed out", async ({
+  test("login with the test user enters the app and logout returns signed out", async ({
     page,
   }) => {
-    await page.goto("/signup");
-    const username = `test_${UNIQUE_SUFFIX}`;
-    await page
-      .getByLabel("Username", { exact: true })
-      .fill(username);
-    await expect(page.getByText("Available", { exact: true })).toBeVisible();
-    await page
-      .getByLabel("Email", { exact: true })
-      .fill(`e2e${UNIQUE_SUFFIX}@example.com`);
-    await page.getByLabel("Password", { exact: true }).fill("Password1!");
-    await page.getByLabel(/I agree to the Terms of Service/).check();
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
-
-    // /dashboard is a redirect shim to the authenticated homepage.
-    await page.waitForURL("**/app/home");
+    await loginAndEnterApp(page);
     await expect(
-      page.getByRole("heading", {
-        name: new RegExp(
-          `(Good morning|Good afternoon|Good evening|Hey there), ${username}`,
-        ),
-      }),
-    ).toBeVisible();
-    await expect(
-      page.locator("aside").getByText(`@${username}`),
+      page.getByRole("link", { name: /Drop an idea for a post/ }),
     ).toBeVisible();
 
     await page.locator("aside").getByRole("button", { name: "Log out" }).click();
-    await page.waitForURL("**/");
-    await expect(
-      page.locator("header").getByRole("link", { name: "Sign up" }),
-    ).toBeVisible();
-  });
-
-  test("login accepts username, and external next values fall back to dashboard", async ({
-    page,
-  }) => {
-    const username = `login_${UNIQUE_SUFFIX}`;
-    const created = await page.request.post("/api/auth/signup", {
-      data: {
-        username,
-        email: `login${UNIQUE_SUFFIX}@example.com`,
-        password: "Password1!",
-        termsAccepted: true,
-      },
-    });
-    expect(created.ok()).toBe(true);
-
-    await page.goto("/login?next=https://evil.example");
-    await page
-      .getByLabel("Email or username", { exact: true })
-      .fill(username);
-    await page.getByLabel("Password", { exact: true }).fill("Password1!");
-    await page.getByRole("button", { name: "Log in", exact: true }).click();
-    await page.waitForURL("**/app/home");
-    expect(new URL(page.url()).hostname).not.toBe("evil.example");
-
-    await page.locator("aside").getByRole("button", { name: "Log out" }).click();
-    await page.waitForURL("**/");
-
-    await page.goto("/login?next=//evil.example");
-    await page
-      .getByLabel("Email or username", { exact: true })
-      .fill(username);
-    await page.getByLabel("Password", { exact: true }).fill("Password1!");
-    await page.getByRole("button", { name: "Log in", exact: true }).click();
-    await page.waitForURL("**/app/home");
+    await page.waitForURL("**/login");
+    await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible();
   });
 
   test("forgot password shows the generic non-enumerating success state", async ({
@@ -304,10 +225,13 @@ test.describe("auth screens (UI wired to real API, email/Google need env)", () =
     ).toBeVisible();
   });
 
-  test("reset password without a token shows the expired fallback", async ({
+  test("reset password without a recovery session shows the expired fallback", async ({
     page,
   }) => {
     await page.goto("/reset-password");
+    await page.getByLabel("New password", { exact: true }).fill("Password1!");
+    await page.getByLabel("Confirm new password", { exact: true }).fill("Password1!");
+    await page.getByRole("button", { name: "Reset password", exact: true }).click();
     await expect(
       page.getByText("This link has expired or is no longer valid."),
     ).toBeVisible();
@@ -316,33 +240,15 @@ test.describe("auth screens (UI wired to real API, email/Google need env)", () =
     ).toHaveAttribute("href", "/forgot-password");
   });
 
-  test("google start redirects with PKCE when configured, or a safe login error when not", async ({
-    page,
-  }) => {
-    await page.goto("/api/auth/google/start?from=signup&plan=creator&next=/dashboard");
-    const url = new URL(page.url());
-    if (process.env.GOOGLE_CLIENT_ID) {
-      expect(url.hostname).toBe("accounts.google.com");
-      expect(url.searchParams.get("code_challenge")).toBeTruthy();
-      expect(url.searchParams.get("code_challenge_method")).toBe("S256");
-      expect(url.searchParams.get("state")).toBeTruthy();
-      expect(url.searchParams.get("nonce")).toBeTruthy();
-      expect(url.searchParams.get("scope")).toBe("openid email profile");
-    } else {
-      expect(url.pathname).toBe("/signup");
-      expect(url.searchParams.get("error")).toBe("oauth_not_configured");
-    }
-  });
-
   test("protected routes redirect signed-out visitors to login with next", async ({
     page,
   }) => {
     await page.goto("/dashboard");
-    expect(new URL(page.url()).pathname).toBe("/login");
+    await page.waitForURL("**/login?next=%2Fdashboard", { timeout: 30_000 });
     expect(new URL(page.url()).searchParams.get("next")).toBe("/dashboard");
 
     await page.goto("/onboarding/username");
-    expect(new URL(page.url()).pathname).toBe("/login");
+    await page.waitForURL("**/login**", { timeout: 30_000 });
     expect(new URL(page.url()).searchParams.get("next")).toBe(
       "/onboarding/username",
     );

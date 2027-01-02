@@ -340,7 +340,7 @@ export function SettingsWorkspace({
 
       <SectionCard title="Subscription and usage" icon={Wallet}>
         <p className="text-sm text-muted-foreground">
-          Workspace preview
+          Free preview plan
         </p>
         <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
           Live plan billing and usage tracking activate after account

@@ -8,34 +8,7 @@ on:
 jobs:
   playwright:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - name: Install dependencies
-        run: npm ci
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
-      - name: Run E2E tests
-        run: npm run test:e2e
-      - name: Upload test results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-test-results
-          path: frontend/test-results/
-          if-no-files-found: ignore
-
-  playwright-api:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: frontend
@@ -59,7 +32,7 @@ jobs:
           ALLOWED_ORIGINS: http://localhost:3100
         run: |
           if [ -z "$DATABASE_URL" ]; then
-            echo "STAGING_DATABASE_URL secret not configured; api-mode specs will skip."
+            echo "STAGING_DATABASE_URL secret not configured; app specs will skip."
             exit 0
           fi
           nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 --timeout-keep-alive 0 > /tmp/postkore-backend.log 2>&1 &
@@ -79,45 +52,6 @@ jobs:
           test "$(curl -s --max-time 15 -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/api/v1/me)" = "401"
           test "$(curl -s --max-time 15 -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer invalid.token.value' http://127.0.0.1:8000/api/v1/me)" = "401"
           curl -s --max-time 15 -i -X OPTIONS -H 'Origin: http://localhost:3100' -H 'Access-Control-Request-Method: GET' -H 'Access-Control-Request-Headers: authorization' http://127.0.0.1:8000/api/v1/me | grep -i 'access-control-allow-origin: http://localhost:3100'
-      - name: Diagnose backend request timings
-        working-directory: backend
-        continue-on-error: true
-        env:
-          SUPABASE_URL: https://kiwbqfsgquulnqpttvbx.supabase.co
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.STAGING_SUPABASE_PUBLISHABLE_KEY }}
-          TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
-          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
-        run: |
-          python3 - <<'PY'
-          import json, os, time, urllib.request, urllib.error
-          base = "http://127.0.0.1:8000"
-          supa = os.environ["SUPABASE_URL"]
-          key = os.environ["SUPABASE_PUBLISHABLE_KEY"]
-          def call(url, method="GET", headers=None, data=None, timeout=15):
-              req = urllib.request.Request(url, method=method, headers=headers or {}, data=data)
-              started = time.time()
-              try:
-                  with urllib.request.urlopen(req, timeout=timeout) as resp:
-                      body = resp.read().decode()
-                      return resp.status, time.time() - started, body
-              except urllib.error.HTTPError as e:
-                  return e.code, time.time() - started, ""
-              except Exception as e:
-                  return type(e).__name__, time.time() - started, ""
-          login_body = json.dumps({"email": os.environ["TEST_USER_EMAIL"], "password": os.environ["TEST_USER_PASSWORD"]}).encode()
-          status, elapsed, body = call(supa + "/auth/v1/token?grant_type=password", method="POST", headers={"apikey": key, "Content-Type": "application/json"}, data=login_body)
-          print(f"DIAG login {status} {elapsed:.2f}s")
-          token = json.loads(body).get("access_token", "") if body else ""
-          headers = {"Authorization": f"Bearer {token}", "apikey": key}
-          status, elapsed, body = call(base + "/api/v1/me", headers=headers)
-          print(f"DIAG me#1 {status} {elapsed:.2f}s")
-          wid = json.loads(body)["data"]["workspace_id"] if body else ""
-          print("DIAG workspace resolved:", bool(wid))
-          paths = ["posts", "persona", "persona/memories", "persona/suggestions", "learning/consent", "learning/consent", "brand-profile", "brand-profile/resources", "brand-profile/examples", "media", "connections", "notifications", "notification-preferences", "persona", "posts"]
-          for path in paths:
-              status, elapsed, _ = call(f"{base}/api/v1/workspaces/{wid}/{path}", headers=headers)
-              print(f"DIAG GET {path} {status} {elapsed:.2f}s")
-          PY
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -127,16 +61,14 @@ jobs:
         run: npm ci
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
-      - name: Run API integration E2E tests
+      - name: Run E2E tests
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://kiwbqfsgquulnqpttvbx.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.STAGING_SUPABASE_PUBLISHABLE_KEY }}
           NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:8000
-          NEXT_PUBLIC_AUTH_BACKEND: supabase
-          NEXT_PUBLIC_WORKSPACE_BACKEND: api
           TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
           TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
-        run: npx playwright test api-integration.spec.ts
+        run: npm run test:e2e
       - name: Upload backend log
         if: always()
         uses: actions/upload-artifact@v4
@@ -148,6 +80,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-api-test-results
+          name: playwright-test-results
           path: frontend/test-results/
           if-no-files-found: ignore

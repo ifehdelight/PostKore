@@ -517,15 +517,15 @@ export function ProfileWorkspace({
           )}
         </span>
         <span className="min-w-0 flex-1">
-          <h2 className="truncate text-sm font-semibold">
+          <span className="block truncate text-sm font-semibold">
             {effectiveEmail
               ? effectiveUsername
                 ? `@${effectiveUsername}`
                 : effectiveEmail
               : state.personalInfo.displayName.trim()
                 ? state.personalInfo.displayName
-                : "Workspace preview"}
-          </h2>
+                : "Your workspace"}
+          </span>
           <p className="truncate text-xs text-muted-foreground">
             {effectiveEmail
               ? `Signed in as ${effectiveEmail}`

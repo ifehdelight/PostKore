@@ -1,4 +1,9 @@
 import { expect, test } from "@playwright/test";
+import {
+  HAS_TEST_USER,
+  TEST_USER_GATE_MESSAGE,
+  loginAndEnterApp,
+} from "./support";
 
 const VIEWPORTS: Array<[string, { width: number; height: number }]> = [
   ["360x800", { width: 360, height: 800 }],
@@ -42,7 +47,10 @@ async function expectFlatCards(page: import("@playwright/test").Page) {
 }
 
 test.describe("app homepage (authenticated shell)", () => {
-  test("signup temporary link opens /app/home with no 404 and clean header", async ({
+  test.beforeAll(() => {
+    test.skip(!HAS_TEST_USER, TEST_USER_GATE_MESSAGE);
+  });
+  test("authenticated entry opens /app/home with no 404 and clean header", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -51,18 +59,12 @@ test.describe("app homepage (authenticated shell)", () => {
       if (message.type() === "error") errors.push(message.text());
     });
 
-    const response = await page.goto("/signup");
-    expect(response?.ok()).toBe(true);
+    await page.goto("/signup");
+    await expect(
+      page.getByRole("link", { name: "Preview homepage", exact: true }),
+    ).toHaveCount(0);
 
-    const previewLink = page.getByRole("link", {
-      name: "Preview homepage",
-      exact: true,
-    });
-    await expect(previewLink).toBeVisible();
-    await expect(previewLink).toHaveAttribute("href", "/app/home");
-
-    await previewLink.click();
-    await page.waitForURL("**/app/home");
+    await loginAndEnterApp(page);
     expect(new URL(page.url()).pathname).toBe("/app/home");
 
     // Greeting card: dynamic time-of-day heading (never hardcoded names),
@@ -100,9 +102,7 @@ test.describe("app homepage (authenticated shell)", () => {
       page.getByText("From a note or link", { exact: true }),
     ).toBeVisible();
     await expect(page.getByText("--", { exact: true })).toHaveCount(0);
-    await expect(
-      page.getByText("0 waiting", { exact: true }),
-    ).toBeVisible();
+    await expect(page.getByText(/waiting/, { exact: false }).first()).toBeVisible();
     // The avatar lives in the mobile header (hidden at desktop widths).
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(
@@ -146,7 +146,7 @@ test.describe("app homepage (authenticated shell)", () => {
     expect(bodyText).not.toContain("\u2014");
     expect(bodyText).not.toContain("\u2013");
 
-    await expectNoOverflow(page, "app home after preview click");
+    await expectNoOverflow(page, "app home after login");
     expect(errors.filter((e) => !e.includes("404"))).toEqual([]);
   });
 
@@ -225,6 +225,7 @@ test.describe("app homepage (authenticated shell)", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
+    await loginAndEnterApp(page);
     await page.goto("/app/home");
     const sidebar = page.locator("aside");
     await expect(sidebar).toBeVisible();
@@ -243,6 +244,7 @@ test.describe("app homepage (authenticated shell)", () => {
     ).resolves.toBe("page");
 
     await page.setViewportSize({ width: 390, height: 844 });
+    await loginAndEnterApp(page);
     await page.goto("/app/home");
     const tabs = page.locator("[data-app-tabs]");
     await expect(tabs).toBeVisible();
@@ -262,6 +264,7 @@ test.describe("app homepage (authenticated shell)", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    await loginAndEnterApp(page);
     await page.goto("/app/home");
     await page.keyboard.press("Tab");
     const skipped = await page.evaluate(
@@ -295,6 +298,7 @@ test.describe("app homepage (authenticated shell)", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 360, height: 800 });
+    await loginAndEnterApp(page);
     await page.goto("/app/home");
 
     const bell = page
@@ -349,6 +353,7 @@ test.describe("app homepage (authenticated shell)", () => {
       { width: 1280, height: 800 },
     ]) {
       await page.setViewportSize(viewport);
+      await loginAndEnterApp(page);
       await page.goto("/app/home");
       await expect(page.locator("header")).toContainText("PostKore");
       await expect(

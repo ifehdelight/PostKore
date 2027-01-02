@@ -1,4 +1,9 @@
 import { expect, test } from "@playwright/test";
+import {
+  HAS_TEST_USER,
+  TEST_USER_GATE_MESSAGE,
+  loginAndEnterApp,
+} from "./support";
 
 async function expectNoOverflow(page: import("@playwright/test").Page, label: string) {
   const overflow = await page.evaluate(() => ({
@@ -22,17 +27,19 @@ const ROW_NAMES = [
 ] as const;
 
 test.describe("profile polish (grouped lists, no truncation)", () => {
+  test.beforeAll(() => {
+    test.skip(!HAS_TEST_USER, TEST_USER_GATE_MESSAGE);
+  });
   test("360px: hero, jump pills, account card and untruncated rows", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
+    await loginAndEnterApp(page);
     await page.goto("/app/profile");
     await expect(
       page.getByRole("heading", { name: "Profile", exact: true }),
     ).toBeVisible();
-    await expect(page.getByText("Workspace preview", { exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Sign up", exact: true })).toHaveAttribute(
-      "href",
-      "/signup",
-    );
+    await expect(page.getByText(/Signed in as/, { exact: false })).toBeVisible();
+    await expect(page.getByText("Workspace preview", { exact: true })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Sign up", exact: true })).toHaveCount(0);
     for (const label of ["Persona", "Brand", "Socials", "Sources"]) {
       await expect(page.getByRole("link", { name: label, exact: true })).toBeVisible();
     }
@@ -56,6 +63,7 @@ test.describe("profile polish (grouped lists, no truncation)", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    await loginAndEnterApp(page);
     await page.goto("/app/profile");
     await page.getByRole("link", { name: "Persona", exact: true }).click();
     await expect(page.getByRole("heading", { name: "AI Persona" })).toBeInViewport();
@@ -80,6 +88,7 @@ test.describe("profile polish (grouped lists, no truncation)", () => {
 
   test("connect buttons open the honest connection details sheet", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    await loginAndEnterApp(page);
     await page.goto("/app/profile#socials");
     await page.getByRole("button", { name: "Connect", exact: true }).first().click();
     const dialog = page.getByRole("dialog", { name: "Connection details" });

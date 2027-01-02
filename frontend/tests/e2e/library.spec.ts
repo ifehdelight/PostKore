@@ -1,4 +1,9 @@
 import { expect, test } from "@playwright/test";
+import {
+  HAS_TEST_USER,
+  TEST_USER_GATE_MESSAGE,
+  loginAndEnterApp,
+} from "./support";
 
 async function expectNoOverflow(page: import("@playwright/test").Page, label: string) {
   const overflow = await page.evaluate(() => ({
@@ -12,8 +17,12 @@ async function expectNoOverflow(page: import("@playwright/test").Page, label: st
 }
 
 test.describe("library polish (4-column tabs, search, day-one card)", () => {
+  test.beforeAll(() => {
+    test.skip(!HAS_TEST_USER, TEST_USER_GATE_MESSAGE);
+  });
   test("all four tabs fit at 360px with no horizontal scrollbar", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
+    await loginAndEnterApp(page);
     await page.goto("/app/library");
     for (const label of ["Waiting", "Drafts", "Approved", "Scheduled"]) {
       await expect(page.getByRole("tab", { name: new RegExp(label) })).toBeVisible();
@@ -26,6 +35,7 @@ test.describe("library polish (4-column tabs, search, day-one card)", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    await loginAndEnterApp(page);
     await page.goto("/app/library?tab=drafts");
     await expect(page.getByText("No drafts saved yet", { exact: true })).toBeVisible();
     await expect(page.getByText("Start by workflow", { exact: true })).toBeVisible();
@@ -45,6 +55,7 @@ test.describe("library polish (4-column tabs, search, day-one card)", () => {
 
   test("search yields clear-filters state separate from empty tab", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
+    await loginAndEnterApp(page);
     await page.goto("/app/library?tab=pending");
     await expect(page.getByText("Nothing waiting right now", { exact: true })).toBeVisible();
     await page.getByPlaceholder("Search posts or notes...").fill("zzz-no-match");

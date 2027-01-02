@@ -1,8 +1,14 @@
 import { expect, test } from "@playwright/test";
+import {
+  HAS_TEST_USER,
+  TEST_USER_GATE_MESSAGE,
+  loginAndEnterApp,
+} from "./support";
 
 const UNIQUE = Date.now().toString().slice(-6);
 
 async function createDraftFromHome(page: import("@playwright/test").Page) {
+  await loginAndEnterApp(page);
   await page.goto("/app/home");
   await page.getByRole("link", { name: /Write a post/ }).click();
   await page.waitForURL("**/app/create?workflow=create_for_me");
@@ -14,6 +20,9 @@ async function createDraftFromHome(page: import("@playwright/test").Page) {
 }
 
 test.describe("end to end post workflow (local workspace store)", () => {
+  test.beforeAll(() => {
+    test.skip(!HAS_TEST_USER, TEST_USER_GATE_MESSAGE);
+  });
   test("save draft persists in Library drafts after reload", async ({ page }) => {
     await createDraftFromHome(page);
     await page.getByRole("button", { name: "Save Draft", exact: true }).click();
@@ -33,6 +42,7 @@ test.describe("end to end post workflow (local workspace store)", () => {
   test("rough notes keep original intact and version approval notifies", async ({
     page,
   }) => {
+    await loginAndEnterApp(page);
     await page.goto("/app/home");
     await page.getByRole("link", { name: /From a note or link/ }).click();
     await page.waitForURL("**/app/create?workflow=work_with_ideas");
@@ -47,6 +57,7 @@ test.describe("end to end post workflow (local workspace store)", () => {
       .click();
     await expect(page.getByText("Approved", { exact: true }).first()).toBeVisible();
 
+    await loginAndEnterApp(page);
     await page.goto("/app/home");
     await expect(page.getByText("0 waiting", { exact: true })).toBeVisible();
 
@@ -60,6 +71,7 @@ test.describe("end to end post workflow (local workspace store)", () => {
   });
 
   test("approve version and schedule lands on the calendar day", async ({ page }) => {
+    await loginAndEnterApp(page);
     await page.goto("/app/create?workflow=create_for_me");
     await page.getByLabel("Topic or idea", { exact: true }).fill(
       `Weekly update ready to schedule ${UNIQUE}.`,
@@ -89,6 +101,7 @@ test.describe("end to end post workflow (local workspace store)", () => {
       page.getByRole("heading", { name: /Ready to schedule/ }),
     ).toBeVisible();
 
+    await loginAndEnterApp(page);
     await page.goto("/app/home");
     await expect(page.getByText("Nothing scheduled this week", { exact: true })).toHaveCount(0);
   });
@@ -96,6 +109,7 @@ test.describe("end to end post workflow (local workspace store)", () => {
   test("writing voice saves and resets, social drawer opens honestly", async ({
     page,
   }) => {
+    await loginAndEnterApp(page);
     await page.goto("/app/profile#persona");
     await page.getByLabel("Tone style", { exact: true }).fill("Calm and direct");
     await page.getByLabel("Writing notes", { exact: true }).fill("Short sentences.");
@@ -113,6 +127,7 @@ test.describe("end to end post workflow (local workspace store)", () => {
       .click();
     await expect(page.getByLabel("Tone style", { exact: true })).toHaveValue("");
 
+    await loginAndEnterApp(page);
     await page.goto("/app/profile#socials");
     await page.getByRole("button", { name: "Connect", exact: true }).first().click();
     const dialog = page.getByRole("dialog", { name: "Connection details" });
