@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import time
 from datetime import datetime
 from typing import Any
 from uuid import UUID
@@ -246,12 +247,20 @@ def _notification_prefs(row: NotificationPreferencesRow) -> NotificationPreferen
 class SqlAlchemyWorkspaceRepository:
     def __init__(self, session_factory: async_sessionmaker[AsyncSession]) -> None:
         self.sessions = session_factory
+        # Workspaces whose singleton rows are known to exist and memberships
+        # verified very recently. These fast paths remove several
+        # cross-region DB round trips from every request; entry expiry is
+        # short, and ensure_workspace always re-verifies on creation.
+        self._ensured_workspaces: set[UUID] = set()
+        self._membership_cache: dict[tuple[UUID, UUID], float] = {}
 
     async def ping(self) -> None:
         async with self.sessions() as session:
             await session.execute(select(func.now()))
 
     async def _ensure_singletons(self, session: AsyncSession, workspace_id: UUID) -> None:
+        if workspace_id in self._ensured_workspaces:
+            return
         persona_exists = await session.scalar(
             select(PersonaSettingsRow.id).where(
                 PersonaSettingsRow.workspace_id == workspace_id
@@ -281,6 +290,7 @@ class SqlAlchemyWorkspaceRepository:
         if prefs_exists is None:
             session.add(NotificationPreferencesRow(workspace_id=workspace_id))
         await session.flush()
+        self._ensured_workspaces.add(workspace_id)
 
     async def ensure_profile(self, user_id: UUID, email: str | None) -> ProfileRecord:
         async with self.sessions() as session:
@@ -341,9 +351,22 @@ class SqlAlchemyWorkspaceRepository:
     async def get_workspace_for_user(
         self, workspace_id: UUID, user_id: UUID
     ) -> WorkspaceRecord | None:
+        cache_key = (user_id, workspace_id)
+        now = time.monotonic()
+        member_cached = self._membership_cache.get(cache_key, 0.0) > now
         async with self.sessions() as session:
+            if member_cached:
+                row = await session.get(WorkspaceRow, workspace_id)
+                if row is None:
+                    return None
+                return _workspace(row)
             member = await session.scalar(
-                select(WorkspaceMemberRow.user_id).where(
+                select(WorkspaceMemberRow.user_id)
+                .join(
+                    WorkspaceRow,
+                    WorkspaceRow.id == WorkspaceMemberRow.workspace_id,
+                )
+                .where(
                     WorkspaceMemberRow.workspace_id == workspace_id,
                     WorkspaceMemberRow.user_id == user_id,
                 )
@@ -355,6 +378,7 @@ class SqlAlchemyWorkspaceRepository:
                 return None
             await self._ensure_singletons(session, workspace_id)
             await session.commit()
+            self._membership_cache[cache_key] = now + 60
             return _workspace(row)
 
     async def list_campaigns(self, workspace_id: UUID) -> list[CampaignRecord]:

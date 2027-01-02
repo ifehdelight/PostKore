@@ -34,6 +34,8 @@ def make_engine(database_url: str) -> Any:
         pool_size=5,
         max_overflow=10,
         pool_recycle=1800,
+        pool_timeout=30,
+        pool_pre_ping_timeout=10,
         connect_args=asyncpg_connect_args(database_url),
         future=True,
     )
